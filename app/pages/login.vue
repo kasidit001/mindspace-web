@@ -4,6 +4,7 @@ definePageMeta({ layout: false })
 
 const { t } = useLanguage()
 const { login } = useAuth()
+const toast = useToast()
 
 const email = ref('')
 const password = ref('')
@@ -20,6 +21,7 @@ async function submit() {
   try {
     await login({ email: email.value.trim(), password: password.value })
     password.value = ''
+    toast.success(t('toast.loginSuccess'))
     await navigateTo('/dashboard')
   } catch (err) {
     errorKey.value = authErrorKey(err)

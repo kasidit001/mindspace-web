@@ -36,5 +36,6 @@ onMounted(async () => {
     </NuxtLayout>
     <CommandPalette />
     <TutorPanel />
+    <ToastHost />
   </div>
 </template>

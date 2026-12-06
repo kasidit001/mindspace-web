@@ -92,12 +92,17 @@ export async function runCodePreview(learnerCode: string): Promise<CodePreviewRe
       try { return typeof v === "string" ? v : JSON.stringify(v); } catch { return String(v); }
     }
     console.log = (...args) => { __logs.push(args.map(__stringify).join(" ")); };
-    try {
-      ${transpiled.code}
-      postMessage({ ok: true, logs: __logs, error: null });
-    } catch (err) {
-      postMessage({ ok: false, logs: __logs, error: err && err.message ? String(err.message) : String(err) });
-    }
+    (async () => {
+      try {
+        ${transpiled.code}
+        // Let timers and promise callbacks the code scheduled run before reporting,
+        // so event-loop demos show their full output.
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        postMessage({ ok: true, logs: __logs, error: null });
+      } catch (err) {
+        postMessage({ ok: false, logs: __logs, error: err && err.message ? String(err.message) : String(err) });
+      }
+    })();
   `
 
   const { message, timedOut, workerError } = await executeInWorker(workerSource)
@@ -122,12 +127,16 @@ export async function runCodeLab(learnerCode: string, testCode: string): Promise
       const pass = JSON.stringify(actual) === JSON.stringify(expected);
       __results.push({ label, pass, actual, expected });
     }
-    try {
-      ${transpiled.code}
-      postMessage({ ok: true, checks: __results, error: null });
-    } catch (err) {
-      postMessage({ ok: false, checks: __results, error: err && err.message ? String(err.message) : String(err) });
-    }
+    (async () => {
+      try {
+        ${transpiled.code}
+        // Assertions may run inside promise/timer callbacks; give those a moment to settle.
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        postMessage({ ok: true, checks: __results, error: null });
+      } catch (err) {
+        postMessage({ ok: false, checks: __results, error: err && err.message ? String(err.message) : String(err) });
+      }
+    })();
   `
 
   const { message, timedOut, workerError } = await executeInWorker(workerSource)
