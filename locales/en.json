@@ -207,7 +207,9 @@
     "editor": "Code editor",
     "escHint": "then Tab leaves the editor",
     "pass": "Passed",
-    "fail": "Failed"
+    "fail": "Failed",
+    "expectedResult": "Expected result",
+    "yourResult": "Your result ({count} rows)"
   },
   "error": {
     "errorCode": "Error {code}",

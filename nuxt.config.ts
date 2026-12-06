@@ -54,7 +54,7 @@ export default defineNuxtConfig({
         default: 'github-light-default',
         dark: 'github-dark-default'
       },
-      langs: ['ts', 'typescript', 'js', 'javascript', 'json', 'bash', 'html', 'css', 'vue', 'md', 'java', 'mermaid']
+      langs: ['ts', 'typescript', 'js', 'javascript', 'json', 'bash', 'html', 'css', 'vue', 'md', 'java', 'mermaid', 'sql']
     }
   }
 })

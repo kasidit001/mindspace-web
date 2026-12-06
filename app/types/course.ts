@@ -51,8 +51,14 @@ export interface LessonLab {
   title: string
   instructions: string
   starterCode: string
-  testCode: string
+  testCode?: string
   hint: string | null
+  /** 'sql' labs run in-browser via sql.js and are graded by result table. */
+  kind?: 'code' | 'sql'
+  setupSql?: string
+  expected?: { columns: string[]; rows: unknown[][] }
+  orderMatters?: boolean
+  solution?: string
 }
 
 export interface LessonDetail {

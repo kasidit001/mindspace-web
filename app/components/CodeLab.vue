@@ -2,6 +2,7 @@
 import { Check, ChevronDown, CircleAlert, Lightbulb, Play, Send, Terminal, X } from '@lucide/vue'
 import type { LessonLab } from '~/types/course'
 import type { CodeLabResult, CodePreviewResult } from '~/utils/runCodeLab'
+import type { SqlResult } from '~/utils/runSqlLab'
 
 const props = defineProps<{ labs: LessonLab[] }>()
 const emit = defineEmits<{ passed: []; progress: [passedCount: number] }>()
@@ -38,6 +39,10 @@ const previewByLab = reactive<Record<string, CodePreviewResult | null>>(
 const previewRunningByLab = reactive<Record<string, boolean>>(
   Object.fromEntries(props.labs.map((l) => [l.id, false]))
 )
+// SQL labs show the learner's result table instead of console output.
+const sqlByLab = reactive<Record<string, SqlResult | null>>({})
+const isSql = computed(() => activeLab.value.kind === 'sql')
+const activeSql = computed(() => sqlByLab[activeLab.value.id] ?? null)
 const passedLabIds = ref(new Set<string>())
 
 const activeCode = computed({
@@ -64,6 +69,10 @@ async function runPreview() {
   previewRunningByLab[lab.id] = true
   previewByLab[lab.id] = null
   try {
+    if (lab.kind === 'sql') {
+      sqlByLab[lab.id] = await runSqlQuery(lab.setupSql ?? '', codeByLab[lab.id]!)
+      return
+    }
     previewByLab[lab.id] = await runCodePreview(codeByLab[lab.id]!)
   } finally {
     previewRunningByLab[lab.id] = false
@@ -75,7 +84,10 @@ async function submitAnswer() {
   runningByLab[lab.id] = true
   resultByLab[lab.id] = null
   try {
-    const result = await runCodeLab(codeByLab[lab.id]!, lab.testCode)
+    const result = lab.kind === 'sql'
+      ? await runSqlLab(lab.setupSql ?? '', codeByLab[lab.id]!, lab.expected!, lab.orderMatters ?? false)
+      : await runCodeLab(codeByLab[lab.id]!, lab.testCode ?? '')
+    if (lab.kind === 'sql') sqlByLab[lab.id] = (result as unknown as { actual: SqlResult }).actual
     resultByLab[lab.id] = result
     const total = result.checks.length
     const pass = result.ok && total > 0 && result.checks.every((c) => c.pass)
@@ -167,6 +179,8 @@ function syncGutterScroll(event: Event) {
         <div v-show="instructionsOpen" :id="instructionsId">
           <p class="mt-1 whitespace-pre-line font-reading text-sm leading-relaxed text-ink-2">{{ activeLab.instructions }}</p>
 
+          <SqlTable v-if="isSql && activeLab.expected" class="mt-3" :caption="t('lab.expectedResult')" :columns="activeLab.expected.columns" :rows="activeLab.expected.rows" />
+
           <template v-if="activeLab.hint">
             <p v-if="progress.hasUsedHint(activeLab.id)" class="mt-3 flex items-start gap-2 rounded-lg border border-edge bg-note px-3 py-2 font-reading text-sm">
               <Lightbulb :size="14" :stroke-width="2" class="mt-0.5 shrink-0" aria-hidden="true" />
@@ -225,7 +239,13 @@ function syncGutterScroll(event: Event) {
         </UiButton>
       </div>
 
-      <div v-if="activePreview" class="rounded-lg border border-line" role="status">
+      <div v-if="isSql && activeSql" role="status">
+        <p v-if="activeSql.timedOut" class="rounded-lg border border-edge bg-problem px-3 py-2 text-ui">{{ t('lab.timeout') }}</p>
+        <p v-else-if="activeSql.error" class="flex items-start gap-2 rounded-lg border border-edge bg-problem px-3 py-2 font-mono text-label"><CircleAlert :size="15" :stroke-width="2" class="mt-0.5 shrink-0" aria-hidden="true" />{{ activeSql.error }}</p>
+        <SqlTable v-else :caption="t('lab.yourResult', { count: activeSql.rows.length })" :columns="activeSql.columns" :rows="activeSql.rows" />
+      </div>
+
+      <div v-if="activePreview && !isSql" class="rounded-lg border border-line" role="status">
         <p class="flex items-center gap-1.5 border-b border-line px-3 py-1.5 text-label font-bold text-muted">
           <Terminal :size="12" :stroke-width="2" aria-hidden="true" />
           {{ t('lab.consoleOutput') }}
@@ -242,7 +262,7 @@ function syncGutterScroll(event: Event) {
 
       <!-- Announced as one block when a submission comes back. -->
       <div aria-live="polite" class="space-y-2 empty:!mt-0">
-        <p v-if="activeResult && !activeResult.ok && activeResult.timedOut" class="rounded-lg border border-edge bg-problem px-3 py-2 text-ui">
+        <p v-if="!isSql && activeResult && !activeResult.ok && activeResult.timedOut" class="rounded-lg border border-edge bg-problem px-3 py-2 text-ui">
           {{ t('lab.timeout') }}
         </p>
         <p v-else-if="activeAllPassed" class="rounded-lg border border-edge bg-done px-3 py-2 text-ui font-bold">
@@ -252,7 +272,7 @@ function syncGutterScroll(event: Event) {
           {{ t('lab.somePassed', { passed: passedCount, total: totalCount }) }}
         </p>
 
-        <div v-if="activeResult && !activeResult.ok && !activeResult.timedOut && activeResult.error" class="flex items-start gap-2 rounded-lg border border-edge bg-problem px-3 py-2 text-ui">
+        <div v-if="!isSql && activeResult && !activeResult.ok && !activeResult.timedOut && activeResult.error" class="flex items-start gap-2 rounded-lg border border-edge bg-problem px-3 py-2 text-ui">
           <CircleAlert :size="15" :stroke-width="2" class="mt-0.5 shrink-0" aria-hidden="true" />
           <div class="min-w-0">
             <p class="font-bold">{{ t('lab.errorTitle') }}</p>
