@@ -5,7 +5,7 @@ import type { CodeLabResult, CodePreviewResult } from '~/utils/runCodeLab'
 import type { SqlResult } from '~/utils/runSqlLab'
 
 const props = defineProps<{ labs: LessonLab[] }>()
-const emit = defineEmits<{ passed: []; progress: [passedCount: number] }>()
+const emit = defineEmits<{ passed: []; progress: [passedCount: number]; attempt: [labId: string, pass: boolean] }>()
 
 const { t } = useLanguage()
 const progress = useProgressStore()
@@ -42,6 +42,9 @@ const previewRunningByLab = reactive<Record<string, boolean>>(
 // SQL labs show the learner's result table instead of console output.
 const sqlByLab = reactive<Record<string, SqlResult | null>>({})
 const isSql = computed(() => activeLab.value.kind === 'sql')
+// Quiz and predict drills are answered, not coded: no editor, no Run button.
+const isDrill = computed(() => activeLab.value.kind === 'quiz' || activeLab.value.kind === 'predict')
+const isGated = (l: LessonLab) => l.kind !== 'quiz' && l.kind !== 'predict'
 const activeSql = computed(() => sqlByLab[activeLab.value.id] ?? null)
 const passedLabIds = ref(new Set<string>())
 
@@ -58,7 +61,22 @@ const passedCount = computed(() => activeResult.value?.checks.filter((c) => c.pa
 const totalCount = computed(() => activeResult.value?.checks.length ?? 0)
 const activeAllPassed = computed(() => activeResult.value?.ok && totalCount.value > 0 && passedCount.value === totalCount.value)
 
-const allLabsPassed = computed(() => props.labs.every((l) => passedLabIds.value.has(l.id)))
+// Marking a lesson read is gated on its coding labs; quizzes and predictions
+// are practice, so they only count when a lesson has nothing else.
+const allLabsPassed = computed(() => {
+  const gated = props.labs.filter(isGated)
+  return (gated.length ? gated : props.labs).every((l) => passedLabIds.value.has(l.id))
+})
+
+function onDrillAttempt(pass: boolean) {
+  const lab = activeLab.value
+  emit('attempt', lab.id, pass)
+  if (pass) {
+    const next = new Set(passedLabIds.value)
+    next.add(lab.id)
+    passedLabIds.value = next
+  }
+}
 watch(allLabsPassed, (passed) => {
   if (passed) emit('passed')
 })
@@ -91,6 +109,7 @@ async function submitAnswer() {
     resultByLab[lab.id] = result
     const total = result.checks.length
     const pass = result.ok && total > 0 && result.checks.every((c) => c.pass)
+    emit('attempt', lab.id, pass)
     if (pass) {
       const next = new Set(passedLabIds.value)
       next.add(lab.id)
@@ -142,7 +161,7 @@ function syncGutterScroll(event: Event) {
 <template>
   <UiSheet flush class="not-prose">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-      <h2 class="text-ui font-extrabold">{{ t('lab.title') }}</h2>
+      <h2 class="text-ui font-extrabold">{{ labs.every((l) => l.kind === 'quiz' || l.kind === 'predict') ? t('lab.drillTitle') : t('lab.title') }}</h2>
 
       <!-- One numbered switch per lab, only when there's more than one. -->
       <div v-if="labs.length > 1" class="flex items-center gap-2">
@@ -177,7 +196,7 @@ function syncGutterScroll(event: Event) {
           <ChevronDown :size="15" :stroke-width="2" class="shrink-0 transition-transform duration-300" :class="{ '-rotate-90': !instructionsOpen }" aria-hidden="true" />
         </button>
         <div v-show="instructionsOpen" :id="instructionsId">
-          <p class="mt-1 whitespace-pre-line font-reading text-sm leading-relaxed text-ink-2">{{ activeLab.instructions }}</p>
+          <p class="mt-1 whitespace-pre-line font-reading text-sm leading-relaxed text-ink-2"><LabInline :text="activeLab.instructions" /></p>
 
           <SqlTable v-if="isSql && activeLab.expected" class="mt-3" :caption="t('lab.expectedResult')" :columns="activeLab.expected.columns" :rows="activeLab.expected.rows" />
 
@@ -194,6 +213,10 @@ function syncGutterScroll(event: Event) {
         </div>
       </div>
 
+      <LabQuiz v-if="activeLab.kind === 'quiz'" :key="activeLab.id" :lab="activeLab" @attempt="onDrillAttempt" />
+      <LabPredict v-else-if="activeLab.kind === 'predict'" :key="activeLab.id" :lab="activeLab" @attempt="onDrillAttempt" />
+
+      <template v-if="!isDrill">
       <div>
         <div class="flex overflow-hidden rounded-lg border border-edge bg-raised focus-within:shadow-pop">
           <div
@@ -294,6 +317,7 @@ function syncGutterScroll(event: Event) {
           </li>
         </ul>
       </div>
+      </template>
     </div>
   </UiSheet>
 </template>

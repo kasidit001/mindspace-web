@@ -33,9 +33,11 @@ const hasLab = computed(() => !!lesson.value?.labs?.length)
 const labTotal = computed(() => lesson.value?.labs?.length ?? 0)
 const labsPassed = ref(0)
 const labPassed = ref(false)
-// A lesson with a lab can only be marked read once its tests pass; one
-// without a lab keeps the old self-reported behavior.
-const canMarkAsRead = computed(() => !hasLab.value || labPassed.value)
+// A lesson with a coding lab can only be marked read once its tests pass; one
+// without keeps the old self-reported behavior.
+// Quizzes and output predictions are practice and never block it.
+const hasGatedLab = computed(() => !!lesson.value?.labs?.some((l) => l.kind !== 'quiz' && l.kind !== 'predict'))
+const canMarkAsRead = computed(() => !hasGatedLab.value || labPassed.value)
 
 const siblingLessons = computed(() => {
   const course = courses.value?.find((c) => c.id === lesson.value?.courseId)
