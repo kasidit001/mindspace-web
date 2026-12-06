@@ -81,6 +81,59 @@ export const useProgressStore = defineStore('progress', {
       if (lessonId in this.completed) return
       this.completed = { ...this.completed, [lessonId]: new Date().toISOString() }
       this.persist()
+      void this.pushRemote(lessonId)
+    },
+    /** Records one completion on the server (POST /api/lessons/:id/complete,
+     *  an upsert). Silent no-op when logged out; a failure leaves the local
+     *  copy in place and the next syncRemote() retries it. */
+    async pushRemote(lessonId: string) {
+      if (!import.meta.client) return
+      const { token } = useAuth()
+      if (!token.value) return
+      try {
+        await $fetch(`/api/lessons/${lessonId}/complete`, {
+          method: 'POST',
+          baseURL: useRuntimeConfig().public.apiBase,
+          headers: { Authorization: `Bearer ${token.value}` }
+        })
+      } catch {
+        // offline or API asleep: retried on the next sync
+      }
+    },
+    /** Merges the account's saved progress into this browser (server rows
+     *  win on timestamps) and uploads any completions only this browser has,
+     *  so progress made before signing in is not lost. */
+    async syncRemote() {
+      if (!import.meta.client) return
+      const { token } = useAuth()
+      const current = token.value
+      if (!current) return
+      let rows: Array<{ lessonId: string; completed: boolean; completedAt: string }>
+      try {
+        rows = await $fetch('/api/progress', {
+          baseURL: useRuntimeConfig().public.apiBase,
+          headers: { Authorization: `Bearer ${current}` }
+        })
+      } catch {
+        return
+      }
+      if (token.value !== current) return
+      const remote = new Set<string>()
+      const merged = { ...this.completed }
+      for (const row of rows) {
+        if (!row.completed) continue
+        remote.add(row.lessonId)
+        merged[row.lessonId] = row.completedAt
+      }
+      this.completed = merged
+      this.persist()
+      await Promise.all(Object.keys(merged).filter((id) => !remote.has(id)).map((id) => this.pushRemote(id)))
+    },
+    /** Forget this browser's copy, e.g. on logout, so the next account that
+     *  signs in here does not inherit (and upload) it. */
+    clearLocal() {
+      this.completed = {}
+      this.persist()
     },
     /** Idempotent — revealing an already-revealed hint doesn't cost twice. */
     useHint(labId: string) {

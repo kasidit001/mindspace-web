@@ -6,7 +6,7 @@ useHead({
   script: [
     {
       key: 'theme-init',
-      innerHTML: `(function(){try{var t=localStorage.getItem('mindspace:theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}if(t==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})();(function(){var r=document.documentElement;function f(){var w=innerWidth,h=innerHeight,d=w>=1200&&h>=560;r.style.setProperty('--ui-zoom',d?Math.min(1,w/1672,h/920):1);r.dataset.layout=d?'desktop':w>=960&&h>=600?'tablet':'stack'}f();addEventListener('resize',f)})();`,
+      innerHTML: `(function(){try{var t=localStorage.getItem('mindspace:theme');if(!t){t='dark'}if(t==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})();(function(){var r=document.documentElement;function f(){var w=innerWidth,h=innerHeight,d=w>=1200&&h>=560;r.style.setProperty('--ui-zoom',d?Math.min(1,w/1672,h/920):1);r.dataset.layout=d?'desktop':w>=960&&h>=600?'tablet':'stack'}f();addEventListener('resize',f)})();`,
       tagPosition: 'head'
     }
   ]

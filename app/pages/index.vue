@@ -1,54 +1,57 @@
 <script setup lang="ts">
-import { ArrowRight, Bot, Check, Code2, Command, Dumbbell, Flame, Hammer, RotateCcw, Rocket, Sprout, Target, X, Zap } from '@lucide/vue'
+import { ArrowRight, ArrowUpRight, Check, X } from '@lucide/vue'
 import { getCourseTech } from '~/utils/courseTech'
 
-// Public entry point. Pitch: Mindspace keeps engineers' hands-on skills sharp in
-// the age of AI — ten minutes a day — and teaches beginners from the basics.
-// The hero is a real, playable drill (not a screenshot); every number below it
-// comes from the live catalog.
+// Landing page: a terminal-first bento. The hero is a playable drill; every
+// number outside the labelled samples comes from the live catalog.
 const { data: courses } = useCourses()
 const { data: drills } = useDrills()
 const { t } = useLanguage()
 
-// ---- hero: a playable predict-the-output drill ---------------------------
-// Answers verified by running the snippets in real Node.
-interface HeroDrill { level: 'beginner' | 'intermediate'; code: string; options: string[]; answer: number; why: string }
-const heroDrills: HeroDrill[] = [
-  {
-    level: 'intermediate',
-    code: "console.log('a')\nsetTimeout(() => console.log('b'), 0)\nPromise.resolve().then(() => console.log('c'))\nconsole.log('d')",
-    options: ['a b c d', 'a d b c', 'a d c b', 'a c d b'],
-    answer: 2,
-    why: 'home.drill1Why'
-  },
-  {
-    level: 'beginner',
-    code: 'const a = [1, 2, 3]\nconst b = a\nb.push(4)\nconsole.log(a.length)',
-    options: ['3', '4', 'undefined', 'Error'],
-    answer: 1,
-    why: 'home.drill2Why'
-  },
-  {
-    level: 'beginner',
-    code: 'console.log(typeof null)\nconsole.log(0.1 + 0.2 === 0.3)',
-    options: ['null / true', 'object / true', 'null / false', 'object / false'],
-    answer: 3,
-    why: 'home.drill3Why'
+// ---- retention chart (illustrative model) ---------------------------------
+const DAYS = 30
+const W = 900
+const H = 240
+const PAD = { l: 8, r: 8, t: 22, b: 30 }
+const xOf = (d: number) => PAD.l + (d / DAYS) * (W - PAD.l - PAD.r)
+const yOf = (r: number) => PAD.t + (1 - r) * (H - PAD.t - PAD.b)
+const reviewDays = [1, 3, 7, 16]
+const stability = [1.6, 3.4, 7.5, 17, 40]
+function retentionAt(day: number): number {
+  let k = 0
+  let last = 0
+  for (let i = 0; i < reviewDays.length; i++) if (day >= reviewDays[i]!) { k = i + 1; last = reviewDays[i]! }
+  return Math.exp(-(day - last) / stability[k]!)
+}
+const keptPath = computed(() => {
+  const pts: string[] = []
+  for (let d = 0; d <= DAYS; d += 0.25) {
+    if (reviewDays.includes(d)) pts.push(`${xOf(d).toFixed(1)},${yOf(retentionAt(d - 0.001)).toFixed(1)}`)
+    pts.push(`${xOf(d).toFixed(1)},${yOf(retentionAt(d)).toFixed(1)}`)
   }
+  return 'M' + pts.join(' L')
+})
+const idlePath = computed(() => {
+  const pts: string[] = []
+  for (let d = 0; d <= DAYS; d += 0.25) pts.push(`${xOf(d).toFixed(1)},${yOf(Math.exp(-d / stability[0]!)).toFixed(1)}`)
+  return 'M' + pts.join(' L')
+})
+
+// ---- playable drill (answers verified in real Node) -----------------------
+interface HeroDrill { level: 'landing.filterBeginner' | 'landing.filterIntermediate'; code: string; options: string[]; answer: number; why: string }
+const heroDrills: HeroDrill[] = [
+  { level: 'landing.filterIntermediate', code: "console.log('a')\nsetTimeout(() => console.log('b'), 0)\nPromise.resolve().then(() => console.log('c'))\nconsole.log('d')", options: ['a b c d', 'a d b c', 'a d c b', 'a c d b'], answer: 2, why: 'home.drill1Why' },
+  { level: 'landing.filterBeginner', code: 'const a = [1, 2, 3]\nconst b = a\nb.push(4)\nconsole.log(a.length)', options: ['3', '4', 'undefined', 'Error'], answer: 1, why: 'home.drill2Why' },
+  { level: 'landing.filterBeginner', code: 'console.log(typeof null)\nconsole.log(0.1 + 0.2 === 0.3)', options: ['null / true', 'object / true', 'null / false', 'object / false'], answer: 3, why: 'home.drill3Why' }
 ]
 const drillIndex = ref(0)
 const picked = ref<number | null>(null)
 const heroDrill = computed(() => heroDrills[drillIndex.value]!)
 const solved = computed(() => picked.value !== null)
-function pick(i: number) {
-  if (picked.value === null) picked.value = i
-}
-function nextDrill() {
-  drillIndex.value = (drillIndex.value + 1) % heroDrills.length
-  picked.value = null
-}
+function pick(i: number) { if (picked.value === null) picked.value = i }
+function nextDrill() { drillIndex.value = (drillIndex.value + 1) % heroDrills.length; picked.value = null }
 
-// ---- catalog numbers (all real) ------------------------------------------
+// ---- catalog numbers (real) -----------------------------------------------
 const totalCourses = computed(() => courses.value?.length ?? 0)
 const totalLessons = computed(() => (courses.value ?? []).reduce((sum, c) => sum + c.lessons.length, 0))
 const totalDrills = computed(() => drills.value?.length ?? 0)
@@ -58,16 +61,63 @@ const drillsByCourse = computed(() => {
   return map
 })
 
-// ---- course grid ----------------------------------------------------------
-const levelIcon = { Beginner: Sprout, Intermediate: Zap, Advanced: Rocket } as const
+// ---- motion: scroll reveal + count-up (both skipped for reduced motion) ----
+const root = ref<HTMLElement | null>(null)
+const motionOn = ref(false)
+const shown = reactive<Record<string, number>>({})
+function countUp(key: string, to: number) {
+  if (!to) { shown[key] = to; return }
+  const start = performance.now()
+  const tick = (now: number) => {
+    const p = Math.min(1, (now - start) / 900)
+    shown[key] = Math.round(to * (1 - Math.pow(1 - p, 3)))
+    if (p < 1) requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}
+let io: IntersectionObserver | null = null
+onMounted(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  motionOn.value = true
+  io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue
+      const el = e.target as HTMLElement
+      el.classList.add('in')
+      io?.unobserve(el)
+    }
+  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' })
+  root.value?.querySelectorAll('.rv').forEach((el) => io!.observe(el))
+})
+onBeforeUnmount(() => io?.disconnect())
+const stats = computed(() => [
+  { key: 'c', v: totalCourses.value, label: 'home.statCourses' },
+  { key: 'l', v: totalLessons.value, label: 'home.statLessons' },
+  { key: 'd', v: totalDrills.value, label: 'home.statDrills' }
+])
+const statsEl = ref<HTMLElement | null>(null)
+watch([statsEl, stats], ([el, list]) => {
+  if (!el || !motionOn.value || !list.every((x) => x.v > 0) || 'c' in shown) return
+  const o = new IntersectionObserver(([en]) => {
+    if (!en?.isIntersecting) return
+    o.disconnect()
+    list.forEach((x) => countUp(x.key, x.v))
+  }, { threshold: 0.5 })
+  o.observe(el)
+  for (const x of list) shown[x.key] = 0
+}, { immediate: true, flush: 'post' })
+const statValue = (x: { key: string; v: number }) => (motionOn.value && x.key in shown ? shown[x.key] : x.v)
+
+// ---- ticker: real course titles, repeated so the loop has no seam ---------
+const tickerItems = computed(() => {
+  const titles = (courses.value ?? []).map((c) => c.title)
+  return titles.length ? [...titles, ...titles] : []
+})
+
+// ---- course index ---------------------------------------------------------
 const levels = ['All', 'Beginner', 'Intermediate', 'Advanced'] as const
 type LevelFilter = (typeof levels)[number]
-const levelLabelKey: Record<LevelFilter, string> = {
-  All: 'landing.filterAll',
-  Beginner: 'landing.filterBeginner',
-  Intermediate: 'landing.filterIntermediate',
-  Advanced: 'landing.filterAdvanced'
-}
+const levelLabelKey: Record<LevelFilter, string> = { All: 'landing.filterAll', Beginner: 'landing.filterBeginner', Intermediate: 'landing.filterIntermediate', Advanced: 'landing.filterAdvanced' }
 const selectedLevel = ref<LevelFilter>('All')
 const filteredCourses = computed(() => {
   const list = courses.value ?? []
@@ -76,262 +126,283 @@ const filteredCourses = computed(() => {
 function firstLessonId(course: { lessons: { id: string; order: number }[] }): string | null {
   return [...course.lessons].sort((a, b) => a.order - b.order)[0]?.id ?? null
 }
-
-// ---- static copy blocks ---------------------------------------------------
-const steps = computed(() => [
-  { icon: Target, n: '01', title: t('home.step1Title'), body: t('home.step1Body') },
-  { icon: Hammer, n: '02', title: t('home.step2Title'), body: t('home.step2Body') },
-  { icon: RotateCcw, n: '03', title: t('home.step3Title'), body: t('home.step3Body') }
-])
-const features = computed(() => [
-  { icon: Bot, title: t('features.aiTutor.title'), body: t('features.aiTutor.body') },
-  { icon: Code2, title: t('features.highlightedCode.title'), body: t('features.highlightedCode.body') },
-  { icon: Check, title: t('features.progress.title'), body: t('features.progress.body') },
-  { icon: Command, title: t('features.search.title'), body: t('features.search.body') }
-])
-const { target: statsTarget, isInView: statsInView } = useInView(0.2)
 </script>
 
 <template>
-  <div class="min-h-app bg-paper text-ink">
-    <!-- Hero -->
-    <section class="relative overflow-hidden px-6 pb-10 pt-10 sm:pt-16">
-      <div class="home-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div class="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 [&>*]:min-w-0 lg:grid-cols-[1.05fr_0.95fr]">
-        <div class="reveal text-center lg:text-left" style="--delay: 0s">
-          <span class="tag tag-neutral !h-auto max-w-full !whitespace-normal py-1 text-left">
-            <Flame :size="12" :stroke-width="2.25" class="text-action-ink" aria-hidden="true" />
-            {{ t('home.badge') }}
-          </span>
-          <h1 class="text-balance mt-5 text-[2.5rem] font-extrabold leading-[1.05] sm:text-6xl [letter-spacing:-0.03em]">
-            {{ t('home.title1') }}<br>
-            <span class="term">{{ t('home.title2') }}</span>
-          </h1>
-          <p class="mx-auto mt-6 max-w-[34rem] text-balance text-base leading-relaxed text-muted sm:text-lg lg:mx-0">
-            {{ t('home.body') }}
-          </p>
-          <div class="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
-            <NuxtLink to="/practice" class="btn btn-primary btn-lg w-full sm:w-auto">
-              <Dumbbell :size="18" :stroke-width="2" aria-hidden="true" />
-              {{ t('home.ctaPrimary') }}
-            </NuxtLink>
-            <NuxtLink to="/courses" class="group inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2 transition-colors hover:text-ink">
-              {{ t('landing.exploreCourses') }}
-              <ArrowRight :size="14" :stroke-width="2" class="transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </NuxtLink>
+  <div ref="root" class="landing grid-paper min-h-app overflow-x-clip bg-paper text-ink" :class="{ 'rv-on': motionOn }">
+    <div v-if="tickerItems.length" class="ticker band" aria-hidden="true">
+      <div class="ticker-track"><span v-for="(title, i) in tickerItems" :key="i" class="ticker-item">{{ title }}<b>/</b></span></div>
+    </div>
+
+    <!-- Hero: headline left, playable terminal right -->
+    <section class="mx-auto max-w-6xl px-6 pb-10 pt-10 sm:pt-16">
+      <div class="grid items-start gap-10 [&>*]:min-w-0 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+        <div class="reveal" style="--delay: 0s">
+          <p class="tag">{{ t('home.kicker') }}</p>
+          <h1 class="mt-5 text-balance font-extrabold leading-[0.98] tracking-tight [font-size:clamp(2.5rem,6.2vw,5rem)]">{{ t('home.title') }}</h1>
+          <p class="mt-6 max-w-lg text-base leading-relaxed text-ink-2 sm:text-lg">{{ t('home.body') }}</p>
+          <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <NuxtLink to="/practice" class="btn btn-primary btn-lg">{{ t('home.ctaPrimary') }}<ArrowRight :size="18" :stroke-width="2.25" aria-hidden="true" /></NuxtLink>
+            <NuxtLink to="/courses" class="link-quiet text-sm font-semibold">{{ t('home.ctaSecondary') }}</NuxtLink>
           </div>
-          <ul class="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs font-medium text-muted lg:justify-start">
-            <li v-for="k in ['home.trust1', 'home.trust2', 'home.trust3']" :key="k" class="inline-flex items-center gap-1.5">
-              <Check :size="12" :stroke-width="3" class="text-action-ink" aria-hidden="true" />{{ t(k) }}
-            </li>
-          </ul>
         </div>
 
-        <!-- Playable drill, floating on isometric blocks -->
-        <div class="reveal relative mx-auto w-full max-w-lg" style="--delay: 0.12s">
-          <svg class="home-blocks pointer-events-none absolute -right-10 -top-12 hidden w-40 sm:block" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-            <g class="blk blk-a"><path d="M60 8 100 30 60 52 20 30Z" fill="rgb(var(--action))" stroke="rgb(var(--edge))" stroke-width="2"/><path d="M20 30v28l40 22V52Z" fill="rgb(var(--raised))" stroke="rgb(var(--edge))" stroke-width="2"/><path d="M100 30v28L60 80V52Z" fill="rgb(var(--done))" stroke="rgb(var(--edge))" stroke-width="2"/></g>
-          </svg>
-          <svg class="home-blocks pointer-events-none absolute -bottom-10 -left-8 hidden w-28 sm:block" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-            <g class="blk blk-b"><path d="M60 8 100 30 60 52 20 30Z" fill="rgb(var(--problem))" stroke="rgb(var(--edge))" stroke-width="2"/><path d="M20 30v28l40 22V52Z" fill="rgb(var(--raised))" stroke="rgb(var(--edge))" stroke-width="2"/><path d="M100 30v28L60 80V52Z" fill="rgb(var(--paper-2))" stroke="rgb(var(--edge))" stroke-width="2"/></g>
-          </svg>
-
-          <div class="sheet relative overflow-hidden">
-            <div class="flex items-center justify-between border-b border-line px-4 py-3">
-              <span class="tag tag-action">{{ t('home.drillTag') }}</span>
-              <span class="font-mono text-[11px] text-muted">{{ t(heroDrill.level === 'beginner' ? 'landing.filterBeginner' : 'landing.filterIntermediate') }} · Node.js</span>
+        <div class="reveal term" style="--delay: 0.1s">
+          <div class="term-bar"><i /><i /><i /><span>node predict-{{ drillIndex + 1 }}.js</span></div>
+          <div class="term-body">
+            <p class="term-dim">$ cat predict-{{ drillIndex + 1 }}.js · {{ t(heroDrill.level) }}</p>
+            <pre class="m-0 mt-2 overflow-x-auto text-[13.5px] leading-[1.8]"><code>{{ heroDrill.code }}</code></pre>
+            <p class="mt-5 font-bold">&gt; {{ t('home.drillQuestion') }}</p>
+            <div class="mt-3 grid gap-2 sm:grid-cols-2">
+              <button v-for="(opt, i) in heroDrill.options" :key="opt" type="button" :disabled="solved" class="opt" :class="[solved && i === heroDrill.answer ? 'opt-ok' : '', solved && i === picked && i !== heroDrill.answer ? 'opt-bad' : '', solved && i !== heroDrill.answer && i !== picked ? 'opacity-40' : '']" @click="pick(i)">
+                <span class="opt-key">{{ 'ABCD'[i] }}</span>{{ opt }}
+                <Check v-if="solved && i === heroDrill.answer" :size="14" :stroke-width="3.5" class="ml-auto" aria-hidden="true" />
+                <X v-else-if="solved && i === picked" :size="14" :stroke-width="3.5" class="ml-auto" aria-hidden="true" />
+              </button>
             </div>
-            <pre class="max-w-full overflow-x-auto bg-paper-2 px-5 py-4 font-mono text-[13px] leading-relaxed"><code>{{ heroDrill.code }}</code></pre>
-            <div class="p-4">
-              <p class="mb-3 text-label font-bold text-ink-2">{{ t('home.drillQuestion') }}</p>
-              <div class="grid grid-cols-2 gap-2">
-                <button
-                  v-for="(opt, i) in heroDrill.options"
-                  :key="opt"
-                  type="button"
-                  :disabled="solved"
-                  class="flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left font-mono text-sm transition-[transform,background-color,border-color] duration-150 enabled:hover:-translate-y-0.5 enabled:hover:border-edge"
-                  :class="solved ? (i === heroDrill.answer ? 'border-edge bg-done' : i === picked ? 'border-edge bg-problem' : 'border-line bg-raised opacity-60') : 'border-line bg-raised'"
-                  @click="pick(i)"
-                >
-                  <span>{{ opt }}</span>
-                  <Check v-if="solved && i === heroDrill.answer" :size="14" :stroke-width="3" aria-hidden="true" />
-                  <X v-else-if="solved && i === picked" :size="14" :stroke-width="3" aria-hidden="true" />
-                </button>
-              </div>
-              <div aria-live="polite">
-                <div v-if="solved" class="mt-4 space-y-3">
-                  <p class="font-reading text-sm leading-relaxed text-ink-2">
-                    <strong class="text-ink">{{ picked === heroDrill.answer ? t('lab.correct') : t('lab.notQuite') }}.</strong>
-                    {{ t(heroDrill.why) }}
-                  </p>
-                  <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" class="btn btn-secondary btn-sm" @click="nextDrill">{{ t('home.drillNext') }}</button>
-                    <NuxtLink to="/practice" class="inline-flex items-center gap-1 text-sm font-semibold text-action-ink hover:underline">
-                      {{ t('home.drillMore', { n: totalDrills || 100 }) }}
-                      <ArrowRight :size="14" :stroke-width="2" aria-hidden="true" />
-                    </NuxtLink>
-                  </div>
+            <div aria-live="polite" class="mt-4 min-h-[6rem] text-sm leading-relaxed">
+              <template v-if="solved">
+                <p class="fade-in"><strong :class="picked === heroDrill.answer ? 'term-ok' : 'term-bad'">{{ picked === heroDrill.answer ? t('lab.correct') : t('lab.notQuite') }}.</strong> <span class="term-dim">{{ t(heroDrill.why) }}</span></p>
+                <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 font-semibold">
+                  <button type="button" class="term-link" @click="nextDrill">{{ t('home.drillNext') }}</button>
+                  <NuxtLink to="/practice" class="term-link inline-flex items-center gap-1">{{ t('home.drillMore', { n: totalDrills || 100 }) }}<ArrowUpRight :size="14" :stroke-width="2.25" aria-hidden="true" /></NuxtLink>
                 </div>
-                <p v-else class="mt-4 text-xs text-muted">{{ t('home.drillHint') }}</p>
-              </div>
+              </template>
+              <p v-else class="term-dim">{{ t('home.drillHint') }}<span class="cursor" aria-hidden="true" /></p>
             </div>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- Numbers (live) -->
-    <section ref="statsTarget" class="px-6 pb-6 pt-6 sm:pt-10">
-      <dl class="sheet mx-auto grid max-w-6xl grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x">
-        <div v-for="(s, i) in [{ v: totalCourses, k: 'home.statCourses' }, { v: totalLessons, k: 'home.statLessons' }, { v: totalDrills, k: 'home.statDrills' }, { v: 10, k: 'home.statMinutes' }]" :key="s.k" class="reveal px-5 py-6 text-center" :style="{ '--delay': `${i * 0.06}s` }">
-          <dt class="text-xs font-medium uppercase tracking-[0.12em] text-muted">{{ t(s.k) }}</dt>
-          <dd class="mt-1.5 text-4xl font-extrabold tabular-nums tracking-tight transition-opacity duration-700" :class="statsInView ? 'opacity-100' : 'opacity-0'">{{ s.v }}</dd>
+      <!-- Live numbers -->
+      <dl ref="statsEl" class="reveal mt-14 grid grid-cols-3 border-2 border-ink bg-paper" style="--delay: 0.2s">
+        <div v-for="(n, i) in stats" :key="n.key" class="p-4 sm:p-6" :class="i ? 'border-l-2 border-ink' : ''">
+          <dt class="order-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{{ t(n.label) }}</dt>
+          <dd class="m-0 font-mono font-extrabold tabular-nums leading-none [font-size:clamp(2rem,6vw,4.5rem)]">{{ statValue(n) }}</dd>
         </div>
       </dl>
     </section>
 
-    <!-- How a session works -->
-    <section class="mx-auto max-w-6xl px-6 py-14 sm:py-20">
-      <p class="eyebrow text-center">{{ t('home.howEyebrow') }}</p>
-      <h2 class="text-balance mx-auto mt-2 max-w-2xl text-center text-3xl font-extrabold tracking-tight sm:text-4xl">{{ t('home.howTitle') }}</h2>
-      <ol class="mt-10 grid gap-4 md:grid-cols-3">
-        <li v-for="(s, i) in steps" :key="s.n" class="reveal card group relative p-6 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-pop" :style="{ '--delay': `${i * 0.08}s` }">
-          <span class="absolute right-5 top-4 font-mono text-5xl font-extrabold text-line-strong/60 select-none" aria-hidden="true">{{ s.n }}</span>
-          <span class="tile size-11 bg-action text-ink"><component :is="s.icon" :size="20" :stroke-width="1.9" aria-hidden="true" /></span>
-          <h3 class="mt-5 text-xl font-bold tracking-tight">{{ s.title }}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-muted">{{ s.body }}</p>
+    <!-- Bento: predict, build, recall, done -->
+    <section class="mx-auto max-w-6xl px-6 pt-16 sm:pt-24">
+      <p class="tag">{{ t('home.clockLabel') }}</p>
+      <div class="mt-6 grid gap-6 [&>*]:min-w-0 lg:grid-cols-6">
+        <article class="rv cell lg:col-span-2" style="--i: 0">
+          <p class="cell-tag"><b>01</b>{{ t('home.stage1') }}</p>
+          <h2 class="cell-title">{{ t('home.predictTitle') }}</h2>
+        </article>
+
+        <article class="rv cell lg:col-span-4" style="--i: 1">
+          <p class="cell-tag"><b>02</b>{{ t('home.stage2') }}</p>
+          <h2 class="cell-title">{{ t('home.buildTitle') }}</h2>
+          <p class="cell-body">{{ t('home.buildBody') }}</p>
+          <figure class="mt-5">
+            <div class="slip"><div class="slip-bar"><i /><i /><i /><span>once.test.js</span></div>
+              <pre class="m-0 overflow-x-auto p-5 font-mono text-[13px] leading-[1.9]"><code><span class="opacity-60">function once(fn) { ... }</span>
+
+<span class="bad">✗</span> calls fn only the first time        <span class="opacity-60">expected 1, got 3</span>
+<span class="bad">✗</span> returns the first result            <span class="opacity-60">expected "ready a", got "ready b"</span>
+<span class="good">✓</span> passes the arguments through
+
+<span class="bad">2 failing</span> · <span class="good">1 passing</span></code></pre></div>
+            <figcaption class="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{{ t('home.sampleNote') }}</figcaption>
+          </figure>
+        </article>
+
+        <article class="rv cell lg:col-span-4" style="--i: 0">
+          <p class="cell-tag"><b>03</b>{{ t('home.stage3') }}</p>
+          <h2 class="cell-title">{{ t('home.recallTitle') }}</h2>
+          <p class="cell-body">{{ t('home.recallBody') }}</p>
+          <figure class="rv chart mt-5">
+            <div class="-mx-5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:overflow-visible sm:px-0">
+              <svg :viewBox="`0 0 ${W} ${H}`" class="h-auto w-full min-w-[560px] overflow-visible sm:min-w-0" role="img" :aria-label="t('home.chartAlt')">
+                <g class="text-line-strong" stroke="currentColor" stroke-width="1">
+                  <line v-for="r in [0, 0.5, 1]" :key="r" :x1="PAD.l" :x2="W - PAD.r" :y1="yOf(r)" :y2="yOf(r)" :stroke-dasharray="r === 0 ? '' : '2 6'" />
+                </g>
+                <g class="fill-muted font-mono" font-size="11">
+                  <text v-for="d in [0, 7, 14, 21, 28]" :key="d" :x="xOf(d)" :y="H - 8" :text-anchor="d === 0 ? 'start' : 'middle'">{{ d === 0 ? t('home.chartDay0') : d }}</text>
+                  <text :x="W - PAD.r" :y="H - 8" text-anchor="end">{{ t('home.chartDays') }}</text>
+                  <text :x="W - PAD.r" :y="yOf(1) - 6" text-anchor="end">100%</text>
+                </g>
+                <path :d="idlePath" pathLength="1" class="draw draw-1" fill="none" stroke="rgb(var(--rust))" stroke-width="3" stroke-linecap="round" />
+                <path :d="keptPath" pathLength="1" class="draw draw-2" fill="none" stroke="rgb(var(--action-ink))" stroke-width="3.5" stroke-linejoin="round" />
+                <g v-for="d in reviewDays" :key="d">
+                  <line :x1="xOf(d)" :x2="xOf(d)" :y1="yOf(1)" :y2="yOf(0)" class="stroke-line-strong" stroke-width="1" stroke-dasharray="3 5" />
+                  <circle :cx="xOf(d)" :cy="yOf(1)" r="5.5" class="fill-paper stroke-ink" stroke-width="2.5" />
+                  <text :x="xOf(d)" :y="yOf(1) - 12" text-anchor="middle" class="fill-ink font-mono" font-size="11" font-weight="700">{{ t('home.chartReview', { d }) }}</text>
+                </g>
+              </svg>
+            </div>
+            <figcaption class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs text-muted">
+              <span class="inline-flex items-center gap-2"><i class="key key-idle" />{{ t('home.chartIdle') }}</span>
+              <span class="inline-flex items-center gap-2"><i class="key key-kept" />{{ t('home.chartKept') }}</span>
+              <span class="sm:ml-auto">{{ t('home.chartNote') }}</span>
+            </figcaption>
+          </figure>
+        </article>
+
+        <article class="rv cell cell-ink lg:col-span-2" style="--i: 1">
+          <p class="cell-tag"><b>04</b>{{ t('home.stage4') }}</p>
+          <h2 class="cell-title">{{ t('home.doneTitle') }}</h2>
+          <p class="cell-body">{{ t('home.doneBody') }}</p>
+          <NuxtLink to="/signup" class="link-quiet mt-5 inline-block text-sm font-semibold">{{ t('home.finalSecondary') }}</NuxtLink>
+        </article>
+      </div>
+    </section>
+
+    <!-- Courses as tiles -->
+    <section class="mx-auto mt-20 max-w-6xl px-6 sm:mt-28">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink pb-3">
+        <h2 class="text-2xl font-extrabold tracking-tight">{{ t('home.indexSection') }}</h2>
+        <div class="flex flex-wrap gap-x-6 gap-y-2" role="group" :aria-label="t('landing.filterLabel')">
+          <button v-for="level in levels" :key="level" type="button" class="level-tab text-sm font-semibold" :class="selectedLevel === level ? 'text-ink' : 'text-muted'" :aria-pressed="selectedLevel === level" @click="selectedLevel = level">{{ t(levelLabelKey[level]) }}</button>
+        </div>
+      </div>
+      <ul v-if="filteredCourses.length" :key="selectedLevel" class="mt-6 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        <li v-for="(course, ci) in filteredCourses" :key="course.id" class="tile-in" :style="{ '--i': Math.min(ci, 8) }">
+          <NuxtLink :to="firstLessonId(course) ? `/courses/${firstLessonId(course)}` : '/courses'" class="tile group flex h-full flex-col gap-4 p-5">
+            <div class="flex items-start justify-between gap-3">
+              <TechLogo :tech="getCourseTech(course)" :size="44" />
+              <ArrowUpRight :size="20" :stroke-width="2" class="tile-arrow" aria-hidden="true" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-lg font-bold leading-snug tracking-tight">{{ course.title }}</p>
+              <p v-if="course.descriptionEn" class="tile-meta mt-1 line-clamp-2 text-sm">{{ course.descriptionEn }}</p>
+            </div>
+            <p class="tile-meta border-t border-dashed border-current pt-3 font-mono text-[11px] uppercase tracking-wider">{{ t(levelLabelKey[getCourseLevel(course)]) }} · {{ course.lessons.length }} {{ t('home.lessonsShort') }}<template v-if="drillsByCourse.get(course.slug)"> · {{ drillsByCourse.get(course.slug) }} {{ t('home.drillsShort') }}</template></p>
+          </NuxtLink>
         </li>
-      </ol>
+      </ul>
+      <p v-else class="py-10 text-sm text-muted">{{ t('landing.noLevelMatches') }}</p>
     </section>
 
-    <!-- Two audiences -->
-    <section class="border-y border-line bg-paper-2 px-6 py-14 sm:py-20">
-      <div class="mx-auto grid max-w-6xl gap-5 md:grid-cols-2">
-        <article class="sheet p-7">
-          <span class="tag tag-action"><Sprout :size="12" :stroke-width="2" aria-hidden="true" />{{ t('home.newTag') }}</span>
-          <h3 class="mt-4 text-2xl font-extrabold tracking-tight">{{ t('home.newTitle') }}</h3>
-          <ul class="mt-4 space-y-2.5 text-sm text-ink-2">
-            <li v-for="k in ['home.new1', 'home.new2', 'home.new3']" :key="k" class="flex gap-2.5"><Check :size="16" :stroke-width="3" class="mt-0.5 shrink-0 text-action-ink" aria-hidden="true" />{{ t(k) }}</li>
-          </ul>
-          <NuxtLink to="/courses" class="btn btn-secondary btn-md mt-6">{{ t('home.newCta') }}</NuxtLink>
-        </article>
-        <article class="sheet p-7">
-          <span class="tag tag-neutral"><Rocket :size="12" :stroke-width="2" aria-hidden="true" />{{ t('home.proTag') }}</span>
-          <h3 class="mt-4 text-2xl font-extrabold tracking-tight">{{ t('home.proTitle') }}</h3>
-          <ul class="mt-4 space-y-2.5 text-sm text-ink-2">
-            <li v-for="k in ['home.pro1', 'home.pro2', 'home.pro3']" :key="k" class="flex gap-2.5"><Check :size="16" :stroke-width="3" class="mt-0.5 shrink-0 text-action-ink" aria-hidden="true" />{{ t(k) }}</li>
-          </ul>
-          <NuxtLink to="/practice" class="btn btn-primary btn-md mt-6">{{ t('home.proCta') }}</NuxtLink>
-        </article>
+    <!-- Close: a prompt -->
+    <section class="hatch band mt-24 px-6 py-20 sm:mt-32 sm:py-28">
+      <div class="mx-auto max-w-6xl">
+        <p class="font-mono text-sm opacity-60">$ {{ t('home.finalBody') }}</p>
+        <p class="mt-4 text-balance font-extrabold leading-[1] tracking-tight [font-size:clamp(2.25rem,6vw,5rem)]">{{ t('home.finalTitle') }}<span class="cursor cursor-lg" aria-hidden="true" /></p>
+        <NuxtLink to="/practice" class="btn btn-lg final-btn mt-10">{{ t('home.ctaPrimary') }}<ArrowRight :size="18" :stroke-width="2.25" aria-hidden="true" /></NuxtLink>
       </div>
     </section>
-
-    <!-- Courses -->
-    <section v-if="courses?.length" class="mx-auto max-w-6xl px-6 py-14 sm:py-20">
-      <div class="mb-6 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{{ t('landing.startWithACourse') }}</h2>
-        <NuxtLink to="/courses" class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-action-ink hover:underline">
-          {{ t('landing.viewAll') }}<ArrowRight :size="14" :stroke-width="1.75" aria-hidden="true" />
-        </NuxtLink>
-      </div>
-      <div class="mb-7 flex flex-wrap gap-2" role="group" :aria-label="t('landing.filterLabel')">
-        <button v-for="level in levels" :key="level" type="button" class="nav-tab" :class="{ 'nav-tab-active': selectedLevel === level }" :aria-pressed="selectedLevel === level" @click="selectedLevel = level">
-          {{ t(levelLabelKey[level]) }}
-        </button>
-      </div>
-      <div v-if="filteredCourses.length" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <NuxtLink
-          v-for="course in filteredCourses"
-          :key="course.id"
-          :to="firstLessonId(course) ? `/courses/${firstLessonId(course)}` : '/courses'"
-          class="sheet group flex flex-col gap-4 p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:border-edge hover:shadow-pop"
-        >
-          <div class="flex items-start justify-between gap-3">
-            <TechLogo :tech="getCourseTech(course)" :size="48" />
-            <span class="tag tag-action">
-              <component :is="levelIcon[getCourseLevel(course)]" :size="12" :stroke-width="2" aria-hidden="true" />
-              {{ t(levelLabelKey[getCourseLevel(course)]) }}
-            </span>
-          </div>
-          <div>
-            <h3 class="text-lg font-bold tracking-tight">{{ course.title }}</h3>
-            <p v-if="course.descriptionEn" class="mt-1.5 line-clamp-2 text-sm text-muted">{{ course.descriptionEn }}</p>
-          </div>
-          <div class="mt-auto flex items-center justify-between gap-2 text-xs text-muted">
-            <span class="font-mono">
-              {{ course.lessons.length }} {{ t(course.lessons.length === 1 ? 'common.lesson' : 'common.lessons') }}
-              <template v-if="drillsByCourse.get(course.slug)"> · {{ drillsByCourse.get(course.slug) }} {{ t('home.drillsWord') }}</template>
-            </span>
-            <span class="inline-flex items-center gap-1 text-sm font-semibold text-action-ink">
-              {{ t('landing.tryItYourself') }}<ArrowRight :size="14" :stroke-width="1.75" class="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-            </span>
-          </div>
-        </NuxtLink>
-      </div>
-      <p v-else class="sheet border-dashed p-10 text-center text-sm text-muted">{{ t('landing.noLevelMatches') }}</p>
-    </section>
-
-    <!-- Features -->
-    <section class="border-y border-line bg-paper-2 px-6 py-14 sm:py-20">
-      <div class="mx-auto max-w-5xl">
-        <h2 class="mb-8 text-center text-3xl font-extrabold tracking-tight sm:text-4xl">{{ t('landing.whyMindspace') }}</h2>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <article v-for="feature in features" :key="feature.title" class="card p-6 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-pop">
-            <span class="tile size-9 bg-action text-ink"><component :is="feature.icon" :size="18" :stroke-width="1.75" aria-hidden="true" /></span>
-            <h3 class="mt-4 text-lg font-bold tracking-tight">{{ feature.title }}</h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-muted">{{ feature.body }}</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Closing CTA -->
-    <section class="mx-auto max-w-6xl px-6 py-14 sm:py-20">
-      <div class="sheet relative overflow-hidden px-6 py-12 text-center sm:px-12">
-        <div class="home-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
-        <div class="relative">
-          <h2 class="text-balance mx-auto max-w-xl text-3xl font-extrabold tracking-tight sm:text-4xl">{{ t('home.finalTitle') }}</h2>
-          <p class="mx-auto mt-3 max-w-md text-sm text-muted sm:text-base">{{ t('home.finalBody') }}</p>
-          <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <NuxtLink to="/practice" class="btn btn-primary btn-lg w-full sm:w-auto">
-              <Dumbbell :size="18" :stroke-width="2" aria-hidden="true" />{{ t('home.ctaPrimary') }}
-            </NuxtLink>
-            <NuxtLink to="/signup" class="btn btn-secondary btn-lg w-full sm:w-auto">{{ t('home.finalSecondary') }}</NuxtLink>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <footer class="border-t border-line px-6 py-8 text-center">
-      <p class="text-sm text-muted">
-        {{ t('landing.readyToDiveIn') }}
-        <NuxtLink to="/courses" class="inline-flex items-center gap-1 font-semibold text-action-ink hover:underline">
-          {{ t('landing.openTheCourses') }}<ArrowRight :size="14" :stroke-width="1.75" aria-hidden="true" />
-        </NuxtLink>
-      </p>
-    </footer>
   </div>
 </template>
 
 <style scoped>
-/* Faint isometric grid, echoing the hero blocks. */
-.home-grid {
-  background-image:
-    linear-gradient(30deg, rgb(var(--line-soft)) 1px, transparent 1px),
-    linear-gradient(150deg, rgb(var(--line-soft)) 1px, transparent 1px);
-  background-size: 56px 32px;
-  mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
-  opacity: 0.8;
-}
-.blk { transform-box: fill-box; transform-origin: center; animation: blk-float 6s ease-in-out infinite; }
-.blk-b { animation-delay: -3s; animation-duration: 7s; }
-@keyframes blk-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
+.landing { --rust: 196 84 40; }
+.dark .landing { --rust: 234 106 79; }
+
+.grid-paper { background-image: linear-gradient(rgb(var(--line) / 0.55) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--line) / 0.55) 1px, transparent 1px); background-size: 32px 32px; background-position: -1px -1px; }
+.tag { display: inline-block; border: 2px solid rgb(var(--ink)); padding: 0.25rem 0.6rem; font-family: ui-monospace, monospace; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; background: rgb(var(--paper)); }
+
+.ticker { overflow: hidden; white-space: nowrap; font-family: ui-monospace, monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.18em; }
+.ticker-track { display: inline-flex; animation: tick 60s linear infinite; padding: 0.55rem 0; }
+.ticker-item { padding-right: 1.5rem; }
+.ticker-item b { padding-left: 1.5rem; color: rgb(var(--rust)); }
+@keyframes tick { to { transform: translateX(-50%); } }
+
+/* Terminal: always dark, in both themes, like a real one. */
+.term { background: #16140f; color: #efe8da; border: 2px solid rgb(var(--ink)); box-shadow: 10px 10px 0 rgb(var(--rust)); }
+.term-bar, .slip-bar { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.9rem; border-bottom: 2px solid rgb(239 232 218 / 0.2); font-family: ui-monospace, monospace; font-size: 0.6875rem; letter-spacing: 0.12em; }
+.term-bar i, .slip-bar i { width: 0.6rem; height: 0.6rem; border: 1.5px solid #efe8da; }
+.term-bar i:first-child, .slip-bar i:first-child { background: rgb(var(--rust)); border-color: rgb(var(--rust)); }
+.term-bar span, .slip-bar span { margin-left: auto; opacity: 0.6; }
+.term-body { padding: 1.25rem; font-family: ui-monospace, monospace; }
+.term-dim { color: #efe8da; opacity: 0.55; font-size: 0.8125rem; }
+.term-ok { color: #96e0a5; }
+.term-bad { color: #f4966e; }
+.term-link { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgb(var(--rust)); text-decoration-thickness: 2px; }
+.opt { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; border: 1.5px solid rgb(239 232 218 / 0.35); text-align: left; font-size: 0.8125rem; transition: background 0.15s, border-color 0.15s; }
+.opt:enabled:hover { background: #efe8da; color: #16140f; }
+.opt-key { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border: 1.5px solid currentColor; font-size: 0.6875rem; font-weight: 700; }
+.opt-ok { border-color: #96e0a5; color: #96e0a5; }
+.opt-bad { border-color: #f4966e; color: #f4966e; }
+.cursor { display: inline-block; width: 0.55em; height: 1.05em; vertical-align: text-bottom; margin-left: 4px; background: currentColor; animation: blink 1s steps(1) infinite; }
+.cursor-lg { width: 0.45em; height: 0.85em; background: rgb(var(--rust)); }
+@keyframes blink { 50% { opacity: 0; } }
+
+.cell { position: relative; padding: 1.5rem; border: 2px solid rgb(var(--ink)); background: rgb(var(--paper)); box-shadow: 6px 6px 0 rgb(var(--ink)); }
+.cell-ink { background: rgb(var(--ink)); color: rgb(var(--paper)); box-shadow: 6px 6px 0 rgb(var(--rust)); }
+.cell-tag { display: flex; align-items: center; gap: 0.6rem; font-family: ui-monospace, monospace; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.cell-tag b { display: grid; place-items: center; min-width: 2rem; height: 2rem; background: rgb(var(--rust)); color: #fff; letter-spacing: 0; }
+.cell-title { margin-top: 1rem; max-width: 30rem; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; }
+.cell-body { margin-top: 0.75rem; max-width: 34rem; line-height: 1.6; opacity: 0.75; }
+
+.slip { border: 2px solid rgb(var(--ink)); --slip-bad: 244 150 110; --slip-good: 150 224 165; }
+.dark .landing .slip { --slip-bad: 176 64 28; --slip-good: 30 100 48; }
+.slip .bad { color: rgb(var(--slip-bad)); font-weight: 700; }
+.slip .good { color: rgb(var(--slip-good)); font-weight: 700; }
+
+.key { display: inline-block; width: 1.75rem; height: 0.2rem; border-radius: 9999px; }
+.key-idle { background: rgb(var(--rust)); }
+.key-kept { background: rgb(var(--action-ink)); }
+
+.tile { border: 2px solid rgb(var(--ink)); background: rgb(var(--paper)); transition: transform 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s; box-shadow: 0 0 0 rgb(var(--rust)); }
+.tile:hover { transform: translate(-4px, -4px); box-shadow: 6px 6px 0 rgb(var(--rust)); background: rgb(var(--ink)); color: rgb(var(--paper)); }
+.tile-meta { color: rgb(var(--muted)); transition: color 0.15s; }
+.tile:hover .tile-meta { color: rgb(var(--paper) / 0.7); }
+.tile-arrow { transition: transform 0.15s; }
+.tile:hover .tile-arrow { transform: translate(3px, -3px); }
+
+.level-tab { position: relative; padding-bottom: 0.4rem; transition: color 0.15s; }
+.level-tab[aria-pressed='true']::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(var(--rust)); }
+.level-tab:hover { color: rgb(var(--ink)); }
+
+.link-quiet { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: rgb(var(--line-strong)); transition: text-decoration-color 0.15s; }
+.link-quiet:hover { text-decoration-color: rgb(var(--rust)); }
+.cell-ink .link-quiet { text-decoration-color: rgb(var(--paper) / 0.5); }
+
+.hatch { background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgb(var(--paper) / 0.07) 14px 16px); }
+.final-btn { background: rgb(var(--paper)); color: rgb(var(--ink)); border: 2px solid rgb(var(--paper)); box-shadow: 5px 5px 0 rgb(var(--rust)); }
+.final-btn:hover { transform: translate(-1px, -1px); box-shadow: 7px 7px 0 rgb(var(--rust)); }
+
+/* Scroll reveal: hidden only once JS has confirmed motion is allowed. */
+.rv-on .rv:not(.in) { opacity: 0; transform: translateY(16px); }
+.rv { transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--i, 0) * 90ms); }
+.rv-on .chart:not(.in) .draw { stroke-dashoffset: 1; }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.rv-on .draw { transition: stroke-dashoffset 1.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.draw-1 { transition-delay: 0.2s !important; }
+.draw-2 { transition-delay: 0.6s !important; }
+
+.tile-in { animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.fade-in { animation: fade-up 0.35s ease-out both; }
+.opt:enabled:active { transform: scale(0.98); }
+.opt-ok { animation: pop 0.35s ease-out; }
+@keyframes pop { 40% { transform: scale(1.03); } }
+.btn:active { transform: translateY(1px); }
+
 @media (prefers-reduced-motion: reduce) {
-  .blk { animation: none; }
+  .rv, .draw, .tile-in, .fade-in, .opt-ok { animation: none; transition: none; }
+  .cursor, .ticker-track { animation: none; }
+  .tile, .tile-arrow, .opt { transition: none; }
 }
+</style>
+
+<style scoped>
+/* Dark treatment, after Algo Lab: rounded panels, hairlines, coral glow. */
+.dark .landing .band { background: rgb(var(--card)); color: rgb(var(--ink)); border-block: 1px solid rgb(var(--line)); }
+.dark .landing .hatch { background-image: none; background: radial-gradient(60% 120% at 85% 100%, rgb(var(--rust) / 0.16), transparent 70%), rgb(var(--card)); }
+.dark .landing .slip { background: rgb(var(--paper-2)); color: rgb(var(--ink)); border: 1px solid rgb(var(--line-strong)); border-radius: 12px; box-shadow: none; overflow: hidden; }
+.dark .landing .slip:hover { transform: none; box-shadow: none; }
+.dark .landing .slip-bar { border-bottom-color: rgb(var(--line)); }
+.dark .landing .slip-bar i { border-color: rgb(var(--muted-2)); }
+.dark .landing .term { background: rgb(var(--card)); color: rgb(var(--ink)); border: 1px solid rgb(var(--line-strong)); border-radius: 14px; box-shadow: 0 24px 60px -30px rgb(var(--rust) / 0.5); overflow: hidden; }
+.dark .landing .term-bar { border-bottom-color: rgb(var(--line)); }
+.dark .landing .term-bar i { border-color: rgb(var(--muted-2)); }
+.dark .landing .opt { border-color: rgb(var(--line-strong)); border-radius: 8px; }
+.dark .landing .opt:enabled:hover { background: rgb(var(--raised)); color: rgb(var(--ink)); border-color: rgb(var(--rust)); }
+.dark .landing .opt-ok { border-color: #8fd6a2; color: #8fd6a2; }
+.dark .landing .tag { background: rgb(var(--rust) / 0.14); color: rgb(var(--action-ink)); border: 1px solid rgb(var(--rust) / 0.5); border-radius: 6px; }
+.dark .landing .cell { background: rgb(var(--card)); border: 1px solid rgb(var(--line-strong)); border-radius: 14px; box-shadow: none; }
+.dark .landing .cell-ink { background: rgb(var(--rust) / 0.1); border-color: rgb(var(--rust) / 0.5); color: rgb(var(--ink)); }
+.dark .landing .cell-tag b { border-radius: 6px; }
+.dark .landing .tile { background: rgb(var(--card)); border: 1px solid rgb(var(--line-strong)); border-radius: 14px; box-shadow: none; color: rgb(var(--ink)); }
+.dark .landing .tile:hover { background: rgb(var(--raised)); color: rgb(var(--ink)); border-color: rgb(var(--rust)); box-shadow: 0 14px 34px -18px rgb(var(--rust) / 0.55); transform: translateY(-3px); }
+.dark .landing .tile:hover .tile-meta { color: rgb(var(--muted)); }
+.dark .landing .final-btn { background: rgb(var(--rust)); color: #fff; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 10px; box-shadow: 0 10px 28px -8px rgb(var(--rust) / 0.6); }
+.dark .landing .final-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 34px -8px rgb(var(--rust) / 0.7); }
+.dark .landing dl { border: 1px solid rgb(var(--line-strong)); border-radius: 14px; background: rgb(var(--card)); overflow: hidden; }
+.dark .landing dl > div { border-color: rgb(var(--line-strong)); }
+.dark .landing .grid-paper { background-image: linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px); }
+.dark .landing .ticker-item b { color: rgb(var(--rust)); }
 </style>

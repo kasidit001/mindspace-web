@@ -49,12 +49,14 @@ const levelLabelKey: Record<CourseLevel, string> = {
 }
 
 const categoryLabelKey: Record<CourseCategory, string> = {
+  languages: 'courses.categoryLanguages',
   frontend: 'courses.categoryFrontend',
   backend: 'courses.categoryBackend',
+  databases: 'courses.categoryDatabases',
   devops: 'courses.categoryDevops',
-  languages: 'courses.categoryLanguages',
   ai: 'courses.categoryAi'
 }
+const LEVEL_ORDER: CourseLevel[] = ['Beginner', 'Intermediate', 'Advanced']
 
 const query = ref('')
 const selectedCategory = ref<CourseCategory | 'all'>('all')
@@ -64,16 +66,22 @@ const selectedLevel = ref<CourseLevel | 'all'>('all')
 // pill never leads to an empty list.
 const categories = computed(() => {
   const present = new Set((courses.value ?? []).map((c) => getCourseCategory(c)))
-  return (Object.keys(categoryLabelKey) as CourseCategory[]).filter((c) => present.has(c))
+  return CATEGORY_ORDER.filter((c) => present.has(c))
 })
 const levels = computed(() => {
   const present = new Set((courses.value ?? []).map((c) => getCourseLevel(c)))
-  return (Object.keys(levelLabelKey) as CourseLevel[]).filter((l) => present.has(l))
+  return LEVEL_ORDER.filter((l) => present.has(l))
 })
 
 const filteredCourses = computed(() => {
   const q = query.value.trim().toLowerCase()
-  return (courses.value ?? []).filter((course) => {
+  // Sorted so related courses sit together: category, then easiest first.
+  const sorted = [...(courses.value ?? [])].sort((a, b) =>
+    CATEGORY_ORDER.indexOf(getCourseCategory(a)) - CATEGORY_ORDER.indexOf(getCourseCategory(b))
+    || LEVEL_ORDER.indexOf(getCourseLevel(a)) - LEVEL_ORDER.indexOf(getCourseLevel(b))
+    || a.title.localeCompare(b.title)
+  )
+  return sorted.filter((course) => {
     if (selectedCategory.value !== 'all' && getCourseCategory(course) !== selectedCategory.value) return false
     if (selectedLevel.value !== 'all' && getCourseLevel(course) !== selectedLevel.value) return false
     if (!q) return true
