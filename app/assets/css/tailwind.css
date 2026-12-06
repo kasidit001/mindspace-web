@@ -70,60 +70,61 @@
     --grain-opacity: 0.05;
   }
 
+  /* Dark theme, after Algo Lab: near-black charcoal, cream text, hairline
+     borders, and one coral accent. */
   :root.dark {
     color-scheme: dark;
 
-    --paper: 33 30 26;
-    --paper-2: 37 33 28;
-    --sheet: 40 36 31;
-    --card: 38 35 30;
-    --raised: 46 41 35;
-    --white: 55 49 42;
-    --ink: 239 230 214;
-    --ink-2: 221 211 194;
-    --muted: 163 153 139;
-    --muted-2: 141 127 108;
-    --line: 52 47 40;
-    --line-soft: 41 37 31;
-    --line-strong: 79 71 61;
-    --edge: 198 191 183;
-    --drop: 5 4 3;
-    --drop-2: 11 9 7;
-    --bar-edge: 180 170 159;
-    --bar-bg: 45 40 34;
-    --tree-line: 112 101 87;
+    --paper: 11 11 13;
+    --paper-2: 16 16 18;
+    --sheet: 20 20 23;
+    --card: 22 22 25;
+    --raised: 29 29 33;
+    --white: 40 40 45;
+    --ink: 243 240 232;
+    --ink-2: 222 219 211;
+    --muted: 150 148 143;
+    --muted-2: 112 110 106;
+    --line: 38 38 43;
+    --line-soft: 28 28 32;
+    --line-strong: 62 62 68;
+    --edge: 88 88 94;
+    --drop: 0 0 0;
+    --drop-2: 0 0 0;
+    --bar-edge: 140 138 132;
+    --bar-bg: 30 30 34;
+    --tree-line: 70 70 76;
 
-    --green-2: 46 59 34;
-    --green-fill: 52 66 38;
-    --tick: 41 56 32;
-    --tick-ink: 189 225 183;
+    --green-2: 36 54 40;
+    --green-fill: 42 62 46;
+    --tick: 36 56 42;
+    --tick-ink: 176 226 188;
 
-    --action: 63 76 43;
-    --action-ink: 179 229 191;
-    --done: 79 92 56;
-    --done-ink: 186 229 179;
-    --tutor: 73 53 99;
-    --tutor-ink: 205 184 245;
-    --note: 93 77 50;
+    --action: 234 106 79;
+    --action-ink: 255 148 122;
+    --done: 36 62 44;
+    --done-ink: 160 222 176;
+    --tutor: 56 46 84;
+    --tutor-ink: 205 190 245;
+    --note: 70 56 34;
     --note-ink: 235 213 173;
-    --problem: 95 58 51;
-    --problem-ink: 235 178 173;
-    --orange: 90 69 49;
-    --orange-ink: 235 209 173;
-    --mint: 60 92 58;
-    --blue: 52 73 97;
-    --blue-ink: 160 200 240;
+    --problem: 78 32 26;
+    --problem-ink: 255 165 150;
+    --orange: 76 36 26;
+    --orange-ink: 255 175 145;
+    --mint: 36 62 50;
+    --blue: 32 48 72;
+    --blue-ink: 150 195 240;
 
-    --glass: rgb(44 39 34 / 0.7);
-    --glass-hi: rgb(51 46 39 / 0.95);
-    --hi: rgb(255 240 220 / 0.03);
-    --hi-strong: rgb(255 240 220 / 0.04);
-    --hi-soft: rgb(255 240 220 / 0.02);
-    --shade: rgb(0 0 0 / 0.81);
-    --sheet-shadow: inset 0 1px 0 rgb(255 240 220 / 0.04), 0 1px 0 rgb(0 0 0 / 0.11),
-      0 10px 22px -16px rgb(0 0 0 / 0.63);
-    --scrim: rgb(0 0 0 / 0.43);
-    --grain-opacity: 0.03;
+    --glass: rgb(24 24 27 / 0.72);
+    --glass-hi: rgb(30 30 34 / 0.96);
+    --hi: rgb(255 255 255 / 0.03);
+    --hi-strong: rgb(255 255 255 / 0.1);
+    --hi-soft: rgb(255 255 255 / 0.02);
+    --shade: rgb(0 0 0 / 0.85);
+    --sheet-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 10px 24px -16px rgb(0 0 0 / 0.8);
+    --scrim: rgb(0 0 0 / 0.55);
+    --grain-opacity: 0;
   }
 
   /* Shell dimensions, shared by the layouts and anything pinned to them. */
@@ -275,7 +276,23 @@
     filter: brightness(0.97);
   }
   .dark .btn-primary:not(:disabled):hover {
-    filter: brightness(1.12);
+    filter: brightness(1.08);
+  }
+  /* Coral pill with a soft glow, white label. */
+  .dark .btn-primary {
+    color: #fff;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px -6px rgb(var(--action) / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  }
+  .dark .btn-primary:not(:disabled):active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 8px -4px rgb(var(--action) / 0.5);
+  }
+  .dark .btn {
+    border-color: rgb(var(--line-strong));
+    border-radius: 10px;
+    box-shadow: none;
   }
   .btn-danger {
     @apply bg-problem;

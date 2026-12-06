@@ -68,10 +68,37 @@ export function getCourseTech(course: Pick<Course, 'title' | 'descriptionEn'> & 
   return 'ts'
 }
 
-export type CourseCategory = 'frontend' | 'backend' | 'devops' | 'languages' | 'ai'
+export type CourseCategory = 'languages' | 'frontend' | 'backend' | 'databases' | 'devops' | 'ai'
 
-// Derived from the course's technology, so it shares getCourseTech's disclosed
-// keyword heuristic — there's no `category` field on the API yet.
+/** Display order everywhere categories are listed: the languages first, then
+ *  the layers of a stack from the browser down to the data, then operations,
+ *  then AI tooling. */
+export const CATEGORY_ORDER: CourseCategory[] = ['languages', 'frontend', 'backend', 'databases', 'devops', 'ai']
+
+// Curated tags (assigned in the API seed) are authoritative. A course takes the
+// first category in this list that any of its tags belongs to, so a course about
+// AI agents on a DevOps platform is "ai", and a React course is "frontend" even
+// though JavaScript is also tagged.
+const TAG_CATEGORY: Array<{ category: CourseCategory; tags: string[] }> = [
+  { category: 'ai', tags: ['ai agents', 'claude', 'llm'] },
+  { category: 'frontend', tags: ['react', 'vue', 'nuxt', 'frontend', 'css', 'html'] },
+  { category: 'databases', tags: ['sql', 'databases', 'postgresql', 'database'] },
+  { category: 'devops', tags: ['docker', 'devops', 'kubernetes', 'ci/cd'] },
+  { category: 'backend', tags: ['backend', 'node.js', 'nodejs', 'go', 'api'] },
+  { category: 'languages', tags: ['typescript', 'javascript', 'python'] }
+]
+
+// Fallback for a course whose tech guess is only a default: the title says
+// what layer it is (e.g. "SecInsight API", "SecInsight UI").
+const TITLE_CATEGORY: Array<{ category: CourseCategory; pattern: RegExp }> = [
+  { category: 'ai', pattern: /\b(ai|agents?|llm|claude)\b/i },
+  { category: 'frontend', pattern: /\b(ui|frontend|front-end|css|html)\b/i },
+  { category: 'databases', pattern: /\b(sql|database|postgres(ql)?)\b/i },
+  { category: 'devops', pattern: /\b(devops|docker|kubernetes|ci\/cd)\b/i },
+  { category: 'backend', pattern: /\b(api|backend|server|microservices?)\b/i }
+]
+
+// Last resort, derived from the technology guess above.
 const TECH_CATEGORY: Record<TechId, CourseCategory> = {
   react: 'frontend',
   vue: 'frontend',
@@ -83,10 +110,15 @@ const TECH_CATEGORY: Record<TechId, CourseCategory> = {
   js: 'languages',
   python: 'languages',
   claude: 'ai',
-  sql: 'backend',
-  harness: 'devops'
+  sql: 'databases',
+  harness: 'ai'
 }
 
 export function getCourseCategory(course: Parameters<typeof getCourseTech>[0]): CourseCategory {
+  const names = new Set((course.tags ?? []).map((t) => t.name.toLowerCase()))
+  if (names.size) {
+    for (const entry of TAG_CATEGORY) if (entry.tags.some((t) => names.has(t))) return entry.category
+  }
+  for (const entry of TITLE_CATEGORY) if (entry.pattern.test(course.title)) return entry.category
   return TECH_CATEGORY[getCourseTech(course)]
 }
