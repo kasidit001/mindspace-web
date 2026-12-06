@@ -24,10 +24,10 @@ function handleClick(providerId: string) {
 
 <template>
   <div>
-    <div class="my-5 flex items-center gap-3 text-xs font-medium text-zinc-400 dark:text-zinc-500">
-      <span class="h-px flex-1 bg-divider dark:bg-divider-dark" />
+    <div class="my-5 flex items-center gap-3 text-xs font-medium text-muted">
+      <span class="h-px flex-1 bg-line" />
       {{ t(props.mode === 'signup' ? 'auth.orRegisterUsing' : 'auth.orLogInUsing') }}
-      <span class="h-px flex-1 bg-divider dark:bg-divider-dark" />
+      <span class="h-px flex-1 bg-line" />
     </div>
 
     <div class="space-y-2.5">
@@ -35,7 +35,7 @@ function handleClick(providerId: string) {
         v-for="provider in providers"
         :key="provider.id"
         type="button"
-        class="flex w-full items-center justify-center gap-2.5 rounded-md border border-divider bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-divider-dark dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
+        class="btn btn-secondary btn-md w-full"
         @click="handleClick(provider.id)"
       >
         <svg v-if="provider.id === 'Google'" viewBox="0 0 24 24" class="size-4 shrink-0" aria-hidden="true">
@@ -47,14 +47,14 @@ function handleClick(providerId: string) {
         <svg v-else-if="provider.id === 'Facebook'" viewBox="0 0 24 24" class="size-4 shrink-0" aria-hidden="true">
           <path fill="#1877F2" d="M24 12a12 12 0 1 0-13.88 11.86v-8.39H7.08V12h3.04V9.36c0-3 1.79-4.66 4.53-4.66 1.31 0 2.68.24 2.68.24v2.95h-1.51c-1.49 0-1.95.92-1.95 1.87V12h3.32l-.53 3.47h-2.79v8.39A12 12 0 0 0 24 12Z" />
         </svg>
-        <svg v-else viewBox="0 0 24 24" class="size-4 shrink-0 fill-black dark:fill-white" aria-hidden="true">
+        <svg v-else viewBox="0 0 24 24" class="size-4 shrink-0 fill-current" aria-hidden="true">
           <path d="M16.36 1.43c0 1.14-.42 2.2-1.24 3.12-.99 1.1-2.19 1.74-3.5 1.63-.05-.1-.09-.61-.09-1 0-1.14.44-2.2 1.24-3.06.92-.98 2.15-1.6 3.46-1.71.05.34.13.68.13 1.02Zm4.14 15.84c-.6 1.36-.89 1.97-1.66 3.17-1.08 1.68-2.6 3.77-4.48 3.79-1.67.02-2.1-1.09-4.37-1.08-2.27.01-2.74 1.1-4.41 1.09-1.88-.02-3.32-1.91-4.4-3.59-3.01-4.67-3.33-10.15-1.47-13.07 1.32-2.08 3.4-3.3 5.36-3.3 2 0 3.25 1.1 4.9 1.1 1.6 0 2.57-1.1 4.9-1.1 1.75 0 3.6.95 4.92 2.6-4.32 2.37-3.62 8.55.71 10.39Z" />
         </svg>
         {{ t(provider.labelKey) }}
       </button>
     </div>
 
-    <p v-if="pendingProvider" class="mt-3 text-center text-xs text-zinc-500 dark:text-zinc-400">
+    <p v-if="pendingProvider" class="mt-3 text-center text-xs text-muted">
       {{ t('auth.socialComingSoon', { provider: pendingProvider }) }}
     </p>
   </div>

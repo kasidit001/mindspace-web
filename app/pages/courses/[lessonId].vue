@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, BookOpen, Check, Unplug } from '@lucide/vue'
+import { BookOpen, Check, Clock, ListTree, RefreshCw, Unplug } from '@lucide/vue'
 
 definePageMeta({ layout: 'course' })
 
 const route = useRoute()
 const lessonId = computed(() => route.params.lessonId as string)
 
-const { data: lesson, status, error } = useLesson(lessonId)
+const { data: lesson, status, error, refresh } = useLesson(lessonId)
 const { data: courses } = useCourses()
+const { isDone } = useCourseTotals()
 const progress = useProgressStore()
-const sidebarCollapsed = useSidebarCollapsed()
 const { t, lang } = useLanguage()
 
 // Thai is a partial translation layered on English — fall back whenever a
@@ -21,42 +21,41 @@ const lessonContent = computed(() =>
   lesson.value ? pickLocalized(lesson.value.contentEn, lesson.value.contentTh, lang.value) : ''
 )
 
-// Completion is an explicit action (the "Mark as Read" button below the
-// content) — it used to fire automatically the instant a lesson loaded,
-// which counted a lesson as done whether or not anyone actually read it.
+// Completion is an explicit action (the "Mark as Read" button) — it used to
+// fire automatically the instant a lesson loaded, which counted a lesson as
+// done whether or not anyone actually read it.
 function markAsRead() {
   if (lesson.value) progress.markCompleted(lesson.value.id)
 }
+const completed = computed(() => !!lesson.value && isDone(lesson.value.id))
 
 const hasLab = computed(() => !!lesson.value?.labs?.length)
+const labTotal = computed(() => lesson.value?.labs?.length ?? 0)
+const labsPassed = ref(0)
 const labPassed = ref(false)
-// A lesson with a lab can only be marked read once its tests pass; one
-// without a lab keeps the old self-reported behavior.
-const canMarkAsRead = computed(() => !hasLab.value || labPassed.value)
-
-watch(lessonId, () => {
-  labPassed.value = false
-})
+// A lesson with a coding lab can only be marked read once its tests pass; one
+// without keeps the old self-reported behavior.
+// Quizzes and output predictions are practice and never block it.
+const hasGatedLab = computed(() => !!lesson.value?.labs?.some((l) => l.kind !== 'quiz' && l.kind !== 'predict'))
+const canMarkAsRead = computed(() => !hasGatedLab.value || labPassed.value)
 
 const siblingLessons = computed(() => {
   const course = courses.value?.find((c) => c.id === lesson.value?.courseId)
   if (!course) return []
   return [...course.lessons].sort((a, b) => a.order - b.order)
 })
-
-const currentIndex = computed(() =>
-  siblingLessons.value.findIndex((l) => l.id === lessonId.value)
+const currentIndex = computed(() => siblingLessons.value.findIndex((l) => l.id === lessonId.value))
+const nextLesson = computed(() =>
+  currentIndex.value >= 0 ? siblingLessons.value[currentIndex.value + 1] : undefined
 )
-
 const previousLesson = computed(() =>
-  currentIndex.value > 0 ? siblingLessons.value[currentIndex.value - 1] : null
+  currentIndex.value > 0 ? siblingLessons.value[currentIndex.value - 1] : undefined
 )
 
-const nextLesson = computed(() => {
-  const list = siblingLessons.value
-  const i = currentIndex.value
-  return i !== -1 && i < list.length - 1 ? list[i + 1] : null
-})
+// The level chip next to the reading time, in the reference's tag colors.
+const levelTone = { Beginner: 'done', Intermediate: 'blue', Advanced: 'tutor' } as const
+const currentCourseFull = computed(() => courses.value?.find((c) => c.id === lesson.value?.courseId))
+const level = computed(() => (currentCourseFull.value ? getCourseLevel(currentCourseFull.value) : null))
 
 // Rough estimate — word count over a 200wpm reading pace, matching the
 // convention on most docs/blog sites. Not meant to be precise.
@@ -65,191 +64,248 @@ const readingMinutes = computed(() => {
   return Math.max(1, Math.round(words / 200))
 })
 
-// Avoid a hydration mismatch: progress is localStorage-backed and only
-// known once mounted on the client.
-const mounted = ref(false)
-onMounted(() => {
-  mounted.value = true
-})
+const readPane = ref<HTMLElement | null>(null)
+const prose = ref<HTMLElement | null>(null)
+const { entries: outline, activeId, jumpTo } = useLessonOutline(prose, readPane)
+const outlineDisclosure = ref<HTMLDetailsElement | null>(null)
+function jumpFromDisclosure(id: string) {
+  if (outlineDisclosure.value) outlineDisclosure.value.open = false
+  nextTick(() => jumpTo(id))
+}
 
-const rootEl = ref<HTMLElement | null>(null)
+// With a lab there are two things to look at. Side by side when the page has
+// room for both, one at a time (these tabs) when it doesn't — decided in CSS
+// from the width this page really has, so a docked tutor counts. Both stay
+// mounted either way, so switching never loses code.
+const tab = ref<'read' | 'lab'>('read')
 
-// Scroll the reading pane back to the top whenever navigating between lessons.
+// Drag, or use the arrow keys, to give the lab more or less of the width.
+const LAB_MIN = 32
+const LAB_MAX = 62
+const labWidth = useState('lab-width', () => 46)
+const setLabWidth = (value: number) => { labWidth.value = Math.round(Math.min(LAB_MAX, Math.max(LAB_MIN, value))) }
+const workspace = ref<HTMLElement | null>(null)
+
+function startResize(event: PointerEvent) {
+  const handle = event.currentTarget as HTMLElement
+  handle.setPointerCapture(event.pointerId)
+  const move = (e: PointerEvent) => {
+    const box = workspace.value?.getBoundingClientRect()
+    if (box?.width) setLabWidth(((box.right - e.clientX) / box.width) * 100)
+  }
+  const stop = () => {
+    handle.removeEventListener('pointermove', move)
+    handle.removeEventListener('pointerup', stop)
+    handle.removeEventListener('pointercancel', stop)
+  }
+  handle.addEventListener('pointermove', move)
+  handle.addEventListener('pointerup', stop)
+  handle.addEventListener('pointercancel', stop)
+}
+
 watch(lessonId, () => {
-  rootEl.value?.closest('main')?.scrollTo({ top: 0, behavior: 'smooth' })
+  labPassed.value = false
+  labsPassed.value = 0
+  tab.value = 'read'
+  readPane.value?.scrollTo({ top: 0 })
 })
 </script>
 
 <template>
-  <div
-    ref="rootEl"
-    class="mx-auto px-4 py-10 transition-[max-width] duration-200 sm:px-6"
-    :class="hasLab
-      ? (sidebarCollapsed ? 'max-w-[1500px]' : 'max-w-[1360px]')
-      : (sidebarCollapsed ? 'max-w-[960px]' : 'max-w-[820px]')"
-  >
-    <!-- Loading skeleton / error state — narrow, same width as a lab-less
-         lesson regardless of hasLab (we don't know yet whether this lesson
-         has one). -->
-    <div v-if="status === 'pending'" class="card mx-auto max-w-[820px] animate-pulse space-y-4 p-6 sm:p-10">
-      <div class="h-3 w-32 rounded-md bg-zinc-200 dark:bg-white/10" />
-      <div class="h-8 w-2/3 rounded-md bg-zinc-200 dark:bg-white/10" />
-      <div class="mt-8 space-y-3">
-        <div class="h-4 w-full rounded-md bg-zinc-100 dark:bg-white/[0.06]" />
-        <div class="h-4 w-full rounded-md bg-zinc-100 dark:bg-white/[0.06]" />
-        <div class="h-4 w-5/6 rounded-md bg-zinc-100 dark:bg-white/[0.06]" />
+  <div class="reader flex h-full flex-col">
+    <div v-if="status === 'pending'" class="flex-1 overflow-y-auto p-3.5" aria-busy="true">
+      <div class="sheet mx-auto max-w-[52rem] space-y-6 p-6 sm:p-10">
+        <div class="skeleton h-8 w-2/3" />
+        <UiSkeleton :lines="5" />
+        <UiSkeleton :lines="4" />
       </div>
     </div>
 
-    <div v-else-if="error" class="card mx-auto max-w-[820px] rounded-md border border-critical-200 bg-critical-50 p-6 text-center dark:border-critical-900/50 dark:bg-critical-900/20">
-      <Unplug :size="28" :stroke-width="1.75" class="mx-auto text-critical-500 dark:text-critical-400" aria-hidden="true" />
-      <p class="mt-2 font-medium text-critical-700 dark:text-critical-400">{{ t('lesson.loadError') }}</p>
-      <p class="mt-1 text-sm text-critical-600/80 dark:text-critical-400/70">
-        {{ t('lesson.loadErrorBody') }}
-      </p>
+    <div v-else-if="error || !lesson" class="flex-1 overflow-y-auto p-4">
+      <UiState tone="error" :icon="Unplug" :title="t('lesson.loadError')" :body="t('lesson.loadErrorBody')">
+        <UiButton variant="primary" @click="refresh()">
+          <RefreshCw :size="14" :stroke-width="2" aria-hidden="true" />
+          {{ t('sidebar.reconnect') }}
+        </UiButton>
+        <UiButton to="/courses">{{ t('sidebar.backToCourses') }}</UiButton>
+      </UiState>
     </div>
 
-    <!-- Lesson with a Code Lab: two columns on large screens — reading
-         content stays prose-width on the left, the lab gets the side space
-         that used to just sit empty, pinned so it stays in view while the
-         (often longer) lesson content scrolls past it. Stacks on mobile. -->
-    <div v-else-if="lesson && hasLab" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_440px]">
-      <div class="card p-6 sm:p-10">
-        <div class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
-          <span class="sm:hidden">{{ lesson.course.title }}</span>
-          <span class="hidden sm:inline" aria-hidden="true">·</span>
-          <span class="inline-flex items-center gap-1.5">
-            <BookOpen :size="14" :stroke-width="1.75" />
-            {{ t('lesson.minRead', { count: readingMinutes }) }}
-          </span>
-        </div>
-        <h1 class="font-display text-xl font-bold tracking-tight sm:text-2xl"><FormattedTitle :text="lessonTitle" /></h1>
-
-        <div class="prose prose-sm prose-zinc mt-6 max-w-none dark:prose-invert">
-          <MDC :value="lessonContent" tag="div" />
-        </div>
-
-        <div class="mt-8 border-t border-divider pt-6 text-center dark:border-divider-dark">
-          <button
-            v-if="!(mounted && progress.isCompleted(lesson.id))"
-            type="button"
-            class="btn-primary inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold disabled:opacity-40"
-            :disabled="!canMarkAsRead"
-            @click="markAsRead"
-          >
-            <Check :size="16" :stroke-width="2" />
-            {{ t('lesson.markAsRead') }}
-          </button>
-          <p v-else class="inline-flex items-center gap-2 text-sm font-medium text-success-700 dark:text-success-400">
-            <Check :size="16" :stroke-width="2" />
-            {{ t('lesson.markedAsRead') }}
-          </p>
-          <p v-if="!canMarkAsRead" class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-            {{ t('lab.gateNotice') }}
-          </p>
-        </div>
-
-        <nav class="mt-10 flex items-stretch gap-4 border-t border-divider pt-6 dark:border-divider-dark">
-          <NuxtLink
-            v-if="previousLesson"
-            :to="`/courses/${previousLesson.id}`"
-            class="group min-w-0 flex-1 rounded-md border border-divider p-3 text-left transition-colors hover:border-accent-600 dark:border-divider-dark dark:hover:border-accent-400"
-          >
-            <span class="flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
-              <ArrowLeft :size="12" :stroke-width="1.75" />
-              {{ t('lesson.previous') }}
-            </span>
-            <span class="mt-0.5 block truncate font-medium text-zinc-800 group-hover:text-accent-700 dark:text-zinc-200 dark:group-hover:text-accent-400">
-              {{ pickLocalized(previousLesson.titleEn, previousLesson.titleTh, lang) }}
-            </span>
-          </NuxtLink>
-          <div v-else class="flex-1" />
-
-          <NuxtLink
-            v-if="nextLesson"
-            :to="`/courses/${nextLesson.id}`"
-            class="group min-w-0 flex-1 rounded-md border border-divider p-3 text-right transition-colors hover:border-accent-600 dark:border-divider-dark dark:hover:border-accent-400"
-          >
-            <span class="flex items-center justify-end gap-1 text-xs text-zinc-500 dark:text-zinc-400">
-              {{ t('lesson.next') }}
-              <ArrowRight :size="12" :stroke-width="1.75" />
-            </span>
-            <span class="mt-0.5 block truncate font-medium text-zinc-800 group-hover:text-accent-700 dark:text-zinc-200 dark:group-hover:text-accent-400">
-              {{ pickLocalized(nextLesson.titleEn, nextLesson.titleTh, lang) }}
-            </span>
-          </NuxtLink>
-          <div v-else class="flex-1" />
-        </nav>
-      </div>
-
-      <div class="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
-        <CodeLab :labs="lesson.labs!" @passed="labPassed = true" />
-      </div>
-    </div>
-
-    <!-- Lesson with no lab: unchanged, single centered narrow column. -->
-    <div v-else-if="lesson" class="card p-6 sm:p-10">
-      <div class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
-        <span class="sm:hidden">{{ lesson.course.title }}</span>
-        <span class="hidden sm:inline" aria-hidden="true">·</span>
-        <span class="inline-flex items-center gap-1.5">
-          <BookOpen :size="14" :stroke-width="1.75" />
-          {{ t('lesson.minRead', { count: readingMinutes }) }}
-        </span>
-      </div>
-      <h1 class="font-display text-2xl font-bold tracking-tight sm:text-3xl"><FormattedTitle :text="lessonTitle" /></h1>
-
-      <div class="prose prose-zinc mt-6 max-w-none dark:prose-invert">
-        <MDC :value="lessonContent" tag="div" />
-      </div>
-
-      <div class="mt-8 border-t border-divider pt-6 text-center dark:border-divider-dark">
-        <button
-          v-if="!(mounted && progress.isCompleted(lesson.id))"
-          type="button"
-          class="btn-primary inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold disabled:opacity-40"
-          @click="markAsRead"
-        >
-          <Check :size="16" :stroke-width="2" />
-          {{ t('lesson.markAsRead') }}
+    <template v-else>
+      <div v-if="hasLab" class="lab-tabs shrink-0 gap-2 border-b border-line px-3 py-2">
+        <button type="button" class="nav-tab flex-1 justify-center !px-3" :class="{ 'nav-tab-active': tab === 'read' }" :aria-pressed="tab === 'read'" @click="tab = 'read'">
+          <BookOpen :size="14" :stroke-width="2" aria-hidden="true" />
+          {{ t('lesson.tabRead') }}
         </button>
-        <p v-else class="inline-flex items-center gap-2 text-sm font-medium text-success-700 dark:text-success-400">
-          <Check :size="16" :stroke-width="2" />
-          {{ t('lesson.markedAsRead') }}
-        </p>
+        <button type="button" class="nav-tab flex-1 justify-center !px-3" :class="{ 'nav-tab-active': tab === 'lab' }" :aria-pressed="tab === 'lab'" @click="tab = 'lab'">
+          {{ t('lab.title') }}
+          <span class="tag" :class="labPassed ? 'tag-done' : 'tag-neutral'">{{ labsPassed }}/{{ labTotal }}</span>
+        </button>
       </div>
 
-      <nav class="mt-10 flex items-stretch gap-4 border-t border-divider pt-6 dark:border-divider-dark">
-        <NuxtLink
-          v-if="previousLesson"
-          :to="`/courses/${previousLesson.id}`"
-          class="group min-w-0 flex-1 rounded-md border border-divider p-3 text-left transition-colors hover:border-accent-600 dark:border-divider-dark dark:hover:border-accent-400"
-        >
-          <span class="flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
-            <ArrowLeft :size="12" :stroke-width="1.75" />
-            {{ t('lesson.previous') }}
-          </span>
-          <span class="mt-0.5 block truncate font-medium text-zinc-800 group-hover:text-accent-700 dark:text-zinc-200 dark:group-hover:text-accent-400">
-            {{ pickLocalized(previousLesson.titleEn, previousLesson.titleTh, lang) }}
-          </span>
-        </NuxtLink>
-        <div v-else class="flex-1" />
+      <div ref="workspace" class="workspace flex min-h-0 flex-1" :class="{ 'has-lab': hasLab }" :data-tab="tab" :style="{ '--lab-width': `${labWidth}%` }">
+        <div ref="readPane" class="read-pane scrollbar-thin min-w-0 flex-1 overflow-y-auto pb-[84px] tab:pb-0">
+          <div class="read-grid mx-auto grid w-full max-w-[104rem] grid-cols-1 items-start gap-3.5 pb-3.5 pl-2.5 pr-2.5 pt-3 sm:pl-3.5 sm:pr-3.5 desk:pl-0.5">
+            <article class="sheet mx-auto w-full min-w-0 px-2.5 pb-3 sm:px-4 sm:pb-4">
+              <header class="px-1 pt-3.5 sm:px-[18px] sm:pt-[18px]">
+                <p class="crumb flex flex-wrap items-center gap-y-1 text-[12.5px] font-medium text-ink-2">
+                  <span>{{ lesson.course.title }}</span>
+                  <template v-if="currentIndex >= 0">
+                    <span class="mx-1 text-muted-2" aria-hidden="true">/</span>
+                    <span>{{ t('lesson.lessonOf', { current: currentIndex + 1, total: siblingLessons.length }) }}</span>
+                  </template>
+                </p>
+                <div class="mt-1.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5">
+                  <h1 class="min-w-0 text-balance text-[clamp(22px,6.4vw,30px)] font-extrabold leading-[1.12]" style="letter-spacing: -0.015em"><FormattedTitle :text="lessonTitle" /></h1>
+                  <p class="flex flex-wrap gap-[9px] max-sm:gap-1.5">
+                    <UiTag tone="note"><Clock :size="12" :stroke-width="2" aria-hidden="true" />{{ t('lesson.minRead', { count: readingMinutes }) }}</UiTag>
+                    <UiTag v-if="level" :tone="levelTone[level]">{{ t(`courses.level${level}`) }}</UiTag>
+                    <UiTag v-if="hasLab" :tone="labPassed ? 'done' : 'tutor'">{{ t('lesson.labStatus', { passed: labsPassed, total: labTotal }) }}</UiTag>
+                    <UiTag v-if="completed" tone="done"><Check :size="12" :stroke-width="2.5" aria-hidden="true" />{{ t('sidebar.completed') }}</UiTag>
+                  </p>
+                </div>
+              </header>
 
-        <NuxtLink
-          v-if="nextLesson"
-          :to="`/courses/${nextLesson.id}`"
-          class="group min-w-0 flex-1 rounded-md border border-divider p-3 text-right transition-colors hover:border-accent-600 dark:border-divider-dark dark:hover:border-accent-400"
-        >
-          <span class="flex items-center justify-end gap-1 text-xs text-zinc-500 dark:text-zinc-400">
-            {{ t('lesson.next') }}
-            <ArrowRight :size="12" :stroke-width="1.75" />
-          </span>
-          <span class="mt-0.5 block truncate font-medium text-zinc-800 group-hover:text-accent-700 dark:text-zinc-200 dark:group-hover:text-accent-400">
-            {{ pickLocalized(nextLesson.titleEn, nextLesson.titleTh, lang) }}
-          </span>
-        </NuxtLink>
-        <div v-else class="flex-1" />
-      </nav>
-    </div>
+              <!-- The outline, when there's no column for it. -->
+              <details v-if="outline.length > 1" ref="outlineDisclosure" class="inline-outline card mx-1 mt-4 bg-paper-2 sm:mx-[18px]">
+                <summary class="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-ui font-bold">
+                  <ListTree :size="15" :stroke-width="2" aria-hidden="true" />
+                  {{ t('lesson.onThisPage') }}
+                </summary>
+                <LessonOutline class="px-3 pb-3" :entries="outline" :active-id="activeId" @jump="jumpFromDisclosure" />
+              </details>
+
+              <div ref="prose" class="prose mt-4 max-w-none px-1 sm:px-[18px]">
+                <MDC :key="`${lesson.id}-${lang}`" :value="lessonContent" tag="div" />
+              </div>
+
+              <footer class="mt-8 flex flex-col items-start gap-4 px-1 sm:px-[18px]">
+                <LessonCompletion class="w-full sm:w-auto" :done="completed" :allowed="canMarkAsRead" @complete="markAsRead" />
+                <UiButton v-if="hasLab && !labPassed" class="to-lab" @click="tab = 'lab'">{{ t('lesson.openLab') }}</UiButton>
+                <p v-if="!nextLesson && siblingLessons.length" class="text-ui text-muted">{{ t('lesson.lastLesson') }}</p>
+              </footer>
+
+              <LessonThread v-if="siblingLessons.length" :lessons="siblingLessons" :current-id="lessonId" />
+            </article>
+
+            <!-- The rail: where you are on the page, and what's left to do. -->
+            <aside v-if="!hasLab" class="margin-panel sticky top-3 space-y-3.5">
+              <LessonGuide
+                :index="Math.max(currentIndex, 0)"
+                :total="siblingLessons.length"
+                :content-type="siblingLessons[currentIndex]?.contentType ?? 'article'"
+                :outline="outline"
+                :active-id="activeId"
+                :previous="previousLesson"
+                :next="nextLesson"
+                @jump="jumpTo"
+              />
+              <LessonGoals :done="completed" :allowed="canMarkAsRead" :has-lab="false" :lab-passed="false" @complete="markAsRead" />
+            </aside>
+          </div>
+        </div>
+
+        <template v-if="hasLab">
+          <div
+            class="lab-divider"
+            role="separator"
+            tabindex="0"
+            aria-orientation="vertical"
+            :aria-label="t('lesson.resizeLab')"
+            :aria-valuenow="labWidth"
+            :aria-valuemin="LAB_MIN"
+            :aria-valuemax="LAB_MAX"
+            @pointerdown.prevent="startResize"
+            @keydown.left.prevent="setLabWidth(labWidth + 3)"
+            @keydown.right.prevent="setLabWidth(labWidth - 3)"
+            @keydown.home.prevent="setLabWidth(LAB_MAX)"
+            @keydown.end.prevent="setLabWidth(LAB_MIN)"
+          />
+          <section class="lab-pane scrollbar-thin min-w-0 overflow-y-auto p-3 pb-[84px] sm:p-3.5 tab:pb-3.5" :aria-label="t('lab.title')">
+            <!-- Keyed: each lesson starts with its own labs and code. -->
+            <CodeLab :key="lesson.id" :labs="lesson.labs!" @progress="labsPassed = $event" @passed="labPassed = true" />
+            <div v-if="labPassed" class="mt-4">
+              <LessonCompletion block :done="completed" :allowed="canMarkAsRead" @complete="markAsRead" />
+            </div>
+          </section>
+        </template>
+      </div>
+    </template>
   </div>
 </template>
+
+<style scoped>
+/* Everything here responds to the width of the reading area itself, not the
+   window: the course rail and a docked tutor both take space from it. */
+.reader {
+  container: reader / inline-size;
+}
+
+.margin-panel {
+  display: none;
+}
+@container reader (min-width: 56rem) {
+  .workspace:not(.has-lab) .read-grid {
+    grid-template-columns: minmax(0, 1fr) 348px;
+  }
+  .workspace:not(.has-lab) .margin-panel {
+    display: block;
+  }
+  .workspace:not(.has-lab) .inline-outline {
+    display: none;
+  }
+}
+
+/* Lab: one pane at a time until both fit. */
+.lab-tabs {
+  display: flex;
+}
+.lab-divider {
+  display: none;
+}
+.lab-pane {
+  flex: 1;
+}
+.has-lab[data-tab='read'] .lab-pane,
+.has-lab[data-tab='lab'] .read-pane {
+  display: none;
+}
+@container reader (min-width: 54rem) {
+  .lab-tabs,
+  .to-lab {
+    display: none;
+  }
+  .has-lab[data-tab] .read-pane {
+    display: block;
+  }
+  .has-lab[data-tab] .lab-pane {
+    display: block;
+    flex: 0 0 var(--lab-width);
+  }
+  .lab-divider {
+    display: block;
+    position: relative;
+    width: 0.75rem;
+    flex: none;
+    cursor: col-resize;
+    touch-action: none;
+    border-left: 1px solid rgb(var(--line));
+  }
+  .lab-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0.2rem;
+    width: 0.3rem;
+    height: 3rem;
+    transform: translateY(-50%);
+    border: 1px solid rgb(var(--edge));
+    border-radius: 999px;
+    background: rgb(var(--raised));
+  }
+  .lab-divider:hover::after,
+  .lab-divider:focus-visible::after {
+    background: rgb(var(--action));
+  }
+}
+</style>

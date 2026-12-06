@@ -6,7 +6,7 @@ export default defineNuxtConfig({
     head: {
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'alternate icon', href: '/favicon.ico' },
+        { rel: 'alternate icon' as 'icon', href: '/favicon.ico' },
         // Sarabun loaded directly from Google, not via `fonts:` below —
         // @nuxt/fonts' self-hosting provider only recognizes a hardcoded
         // list of Latin/Cyrillic/Greek/Vietnamese subsets (see module.mjs
@@ -31,24 +31,16 @@ export default defineNuxtConfig({
     cssPath: '~/assets/css/tailwind.css'
   },
   /**
-   * `global: true` forces eager injection into nuxt-fonts-global.css.
-   * Without it, @nuxt/fonts only provisions a family once it scans literal
-   * `font-family` text in compiled CSS — which never reliably sees fonts
-   * referenced only via Tailwind's JS config (tailwind.config.ts).
-   *
-   * "Constructor": Inter is now the ONLY Latin face for `sans`/`display`
-   * (see tailwind.config.ts for the full rationale) — a single clean
-   * geometric sans for a developer-dashboard aesthetic, replacing the old
-   * display-grotesk + accent-serif split. JetBrains Mono stays for `mono`,
-   * strictly real code. Sarabun is the Thai fallback in every stack (see
-   * tailwind.config.ts) — Inter has no Thai glyphs of its own — but it's
-   * loaded via the `<link>` in `app.head` above, not listed here (see the
-   * comment there for why).
+   * Two Latin faces, one job each (see tailwind.config.ts): JetBrains Mono for
+   * the interface, Atkinson Hyperlegible Next for lesson prose.
+   * `global: true` forces eager injection: without it @nuxt/fonts only
+   * provisions a family once it sees a literal `font-family` in compiled CSS,
+   * which misses families referenced only through the Tailwind config.
+   * Sarabun (Thai) is loaded by the <link> in `app.head` — see above.
    */
   fonts: {
     families: [
-      { name: 'Inter', provider: 'google', weights: [400, 500, 600, 700, 800], global: true },
-      { name: 'JetBrains Mono', provider: 'google', weights: [400, 500, 600, 700], global: true }
+      { name: 'JetBrains Mono', provider: 'google', weights: [400, 500, 600, 700, 800], global: true }
     ]
   },
   runtimeConfig: {
@@ -59,10 +51,10 @@ export default defineNuxtConfig({
   mdc: {
     highlight: {
       theme: {
-        default: 'vitesse-light',
-        dark: 'vitesse-dark'
+        default: 'github-light-default',
+        dark: 'github-dark-default'
       },
-      langs: ['ts', 'typescript', 'js', 'javascript', 'json', 'bash', 'html', 'css', 'vue', 'md', 'java', 'mermaid']
+      langs: ['ts', 'typescript', 'js', 'javascript', 'json', 'bash', 'html', 'css', 'vue', 'md', 'java', 'mermaid', 'sql']
     }
   }
 })

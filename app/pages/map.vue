@@ -10,8 +10,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RefreshCw, Unplug } from '@lucide/vue'
 import type { Course, LessonSummary } from '~/types/course'
 
-definePageMeta({ layout: 'course' })
-
 const { data: courses, status, error, refresh, pending } = useCourses()
 const progress = useProgressStore()
 const { t, lang } = useLanguage()
@@ -27,9 +25,9 @@ let dispose: (() => void) | null = null
 
 const ROW_SPACING = 2.3
 const NODE_SPACING = 1.05
-const COLOR_DONE = 0x10b981 // success-500
-const COLOR_NEXT = 0x6366f1 // accent-500
-const COLOR_UPCOMING = 0x9ca3af
+const COLOR_DONE = 0x7fc278 // reference green-3
+const COLOR_NEXT = 0xcfe3b2 // reference green
+const COLOR_UPCOMING = 0x8b847a // muted-2
 
 interface NodeEntry {
   mesh: THREE.Mesh
@@ -106,7 +104,7 @@ function buildScene(container: HTMLElement, canvas: HTMLCanvasElement, list: Cou
     // Connect consecutive lessons in the course with a dim line.
     if (rowPositions.length > 1) {
       const lineGeom = new THREE.BufferGeometry().setFromPoints(rowPositions)
-      const lineMat = new THREE.LineBasicMaterial({ color: 0x8a8f98, transparent: true, opacity: 0.35 })
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x46413b, transparent: true, opacity: 0.4 })
       nodeGroup.add(new THREE.Line(lineGeom, lineMat))
     }
   })
@@ -189,27 +187,27 @@ onBeforeUnmount(() => dispose?.())
 </script>
 
 <template>
-  <div class="flex h-full flex-col">
-    <div class="border-b border-divider px-6 py-5 dark:border-divider-dark">
-      <h1 class="font-display text-2xl font-bold tracking-tight">{{ t('map.title') }}</h1>
-      <p class="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">{{ t('map.subtitle') }}</p>
+  <div class="flex h-[calc(var(--app-h)-var(--header-h))] flex-col gap-3 p-3 sm:p-3.5">
+    <div class="sheet shrink-0 px-5 py-4">
+      <h1 class="text-title font-extrabold">{{ t('map.title') }}</h1>
+      <p class="mt-1 max-w-2xl text-sm text-muted">{{ t('map.subtitle') }}</p>
 
       <!-- Legend doubles as a state key and an accessible text fallback for
            what's otherwise a purely visual color code. -->
-      <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+      <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-muted">
         <span class="inline-flex items-center gap-1.5">
-          <span class="size-2.5 rounded-full bg-success-500" aria-hidden="true" />
+          <span class="size-2.5 rounded-full border-[1.4px] border-ink bg-[#7fc278]" aria-hidden="true" />
           {{ t('map.legendDone') }}
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <span class="size-2.5 rounded-full bg-accent-500" aria-hidden="true" />
+          <span class="size-2.5 rounded-full border-[1.4px] border-ink bg-action" aria-hidden="true" />
           {{ t('map.legendNext') }}
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <span class="size-2.5 rounded-full border border-zinc-400 dark:border-zinc-500" aria-hidden="true" />
+          <span class="size-2.5 rounded-full border-[1.4px] border-ink bg-muted-2" aria-hidden="true" />
           {{ t('map.legendUpcoming') }}
         </span>
-        <NuxtLink to="/courses" class="ml-auto text-accent-700 hover:underline dark:text-accent-400">
+        <NuxtLink to="/courses" class="ml-auto font-bold text-action-ink hover:underline">
           {{ t('map.listViewLink') }}
         </NuxtLink>
       </div>
@@ -217,15 +215,15 @@ onBeforeUnmount(() => dispose?.())
 
     <!-- Loading skeleton -->
     <div v-if="status === 'pending'" class="flex flex-1 items-center justify-center">
-      <div class="size-8 animate-pulse rounded-full bg-accent-500/30" />
+      <div class="size-8 animate-pulse rounded-full bg-action/30" />
     </div>
 
     <div v-else-if="error" class="flex flex-1 flex-col items-center justify-center px-6 text-center">
-      <Unplug :size="32" :stroke-width="1.75" class="text-critical-500 dark:text-critical-400" aria-hidden="true" />
-      <p class="mt-3 font-medium text-zinc-800 dark:text-zinc-100">{{ t('map.loadError') }}</p>
+      <Unplug :size="32" :stroke-width="1.75" class="text-problem-ink" aria-hidden="true" />
+      <p class="mt-3 font-medium text-ink">{{ t('map.loadError') }}</p>
       <button
         type="button"
-        class="mt-4 flex items-center gap-1.5 rounded-md border border-divider px-3 py-1.5 text-sm font-medium text-zinc-600 hover:border-accent-600 hover:text-accent-700 disabled:opacity-50 dark:border-divider-dark dark:text-zinc-300 dark:hover:border-accent-400 dark:hover:text-accent-400"
+        class="btn btn-secondary btn-md mt-4"
         :disabled="pending"
         @click="refresh()"
       >
@@ -234,13 +232,13 @@ onBeforeUnmount(() => dispose?.())
       </button>
     </div>
 
-    <p v-else-if="!courses?.length" class="flex flex-1 items-center justify-center text-sm text-zinc-500">
+    <p v-else-if="!courses?.length" class="flex flex-1 items-center justify-center text-sm text-muted">
       {{ t('map.noCourses') }}
     </p>
 
     <!-- The 3D canvas fills the rest of the page. Client-only: no WebGL
          during SSR, and the loading skeleton above already covers that gap. -->
-    <div v-else ref="containerEl" class="relative flex-1 overflow-hidden">
+    <div v-else ref="containerEl" class="sheet relative min-h-0 flex-1 overflow-hidden !bg-raised">
       <ClientOnly>
         <canvas ref="canvasEl" class="h-full w-full cursor-grab active:cursor-grabbing" />
       </ClientOnly>
@@ -251,10 +249,10 @@ onBeforeUnmount(() => dispose?.())
         class="card pointer-events-none fixed z-20 max-w-xs -translate-x-1/2 -translate-y-[calc(100%+14px)] px-3 py-2 text-xs"
         :style="{ left: `${tooltipPos.x}px`, top: `${tooltipPos.y}px` }"
       >
-        <p class="font-medium text-zinc-900 dark:text-white">
+        <p class="font-medium text-ink">
           {{ pickLocalized(hovered.lesson.titleEn, hovered.lesson.titleTh, lang) }}
         </p>
-        <p class="mt-0.5 text-zinc-500 dark:text-zinc-400">{{ hovered.course.title }}</p>
+        <p class="mt-0.5 text-muted">{{ hovered.course.title }}</p>
       </div>
     </div>
   </div>

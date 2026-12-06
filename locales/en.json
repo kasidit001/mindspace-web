@@ -4,7 +4,13 @@
     "lesson": "lesson",
     "lessons": "lessons",
     "course": "course",
-    "courses": "courses"
+    "courses": "courses",
+    "close": "Close"
+  },
+  "code": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "diagramError": "Diagram failed to render"
   },
   "auth": {
     "logIn": "Log In",
@@ -20,7 +26,6 @@
     "signupSubtitle": "Start learning TypeScript with your AI tutor.",
     "noAccount": "Don't have an account?",
     "haveAccount": "Already have an account?",
-    "greeting": "{name}",
     "notLoggedIn": "You're not signed in",
     "notLoggedInBody": "Log in or create a free account to save your progress across visits.",
     "passwordMismatch": "Passwords don't match",
@@ -44,37 +49,28 @@
     }
   },
   "nav": {
-    "searchPlaceholder": "Search lessons, or ask the AI…",
-    "assistant": "Assistant",
-    "openAssistant": "Open AI Assistant",
-    "closeAssistant": "Close AI Assistant",
+    "closeAssistant": "Close AI tutor",
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
     "yourProgress": "Your progress",
-    "openSidebar": "Open sidebar",
-    "closeSidebar": "Close sidebar",
-    "language": "Language",
-    "skillMap": "Skill Map",
-    "courses": "Explore Courses"
+    "language": "Language"
   },
   "sidebar": {
-    "coursesHeading": "Courses",
     "backToCourses": "All courses",
-    "noCourses": "No courses yet.",
-    "reconnect": "Reconnect API",
-    "reconnecting": "Reconnecting…",
-    "loadError": "Couldn't load courses — mindspace-api may be offline.",
+    "reconnect": "Try again",
+    "reconnecting": "Trying again…",
+    "loadError": "Couldn't load your courses. Check your connection and try again.",
     "completed": "Completed"
   },
   "progress": {
     "lessonsCompleted": "{done}/{total} lessons completed"
   },
   "aiAssistant": {
-    "title": "AI Assistant",
+    "title": "AI Tutor",
     "groundedBadge": "Grounded in your lessons",
     "welcomeTitle": "Hey, I'm your AI tutor.",
     "welcomeBody": "Ask me anything about the lessons — I'll answer grounded in the actual course content, with citations back to where it came from.",
-    "placeholder": "Ask about this course…",
+    "placeholder": "Ask about your lessons…",
     "send": "Send",
     "referencesLabel": "References",
     "waitingForAnswer": "Waiting for answer",
@@ -86,7 +82,8 @@
     "askAiTutor": "Ask AI Tutor:",
     "navigate": "navigate",
     "select": "select",
-    "close": "close"
+    "close": "close",
+    "noMatches": "No lessons match. You can still ask the tutor."
   },
   "landing": {
     "heroTitle": "Master all Software Engineering skills with an AI Tutor by your side.",
@@ -136,11 +133,9 @@
   },
   "courses": {
     "title": "Explore Courses",
-    "subtitlePrefix": "Pick up where you left off, or start something new. Press",
-    "subtitleSuffix": "to jump straight to a lesson.",
     "noCourses": "No courses yet.",
-    "cantReach": "Can't reach mindspace-api",
-    "loadError": "The course list couldn't load. Make sure mindspace-api is running on port 8080, then try again.",
+    "cantReach": "Couldn't load courses",
+    "loadError": "Check your connection and try again. The server can take up to a minute to wake up.",
     "searchPlaceholder": "Search courses by name or topic…",
     "searchLabel": "Search courses",
     "categoryLabel": "Category",
@@ -160,7 +155,8 @@
     "noMatchesBody": "Try a different keyword, or clear the filters.",
     "duration": "~{minutes} min",
     "durationHours": "~{hours} h {minutes} min",
-    "durationHoursOnly": "~{hours} h"
+    "durationHoursOnly": "~{hours} h",
+    "subtitle": "Pick up where you left off, or start something new."
   },
   "lesson": {
     "minRead": "{count} min read",
@@ -169,7 +165,25 @@
     "previous": "Previous",
     "next": "Next",
     "loadError": "Couldn't load this lesson",
-    "loadErrorBody": "It may not exist, or mindspace-api isn't running on port 8080."
+    "loadErrorBody": "It may have moved, or the server didn't respond. Try again in a minute.",
+    "onThisPage": "On this page",
+    "tabRead": "Read",
+    "openLab": "Go to the lab",
+    "labStatus": "{passed}/{total} labs passed",
+    "askTutor": "Ask the tutor",
+    "nextUp": "Next lesson",
+    "lastLesson": "That's the last lesson in this course.",
+    "resizeLab": "Resize the reading and lab panes",
+    "courseThread": "Lessons in this course",
+    "inThisCourse": "In this course",
+    "lessonOf": "Lesson {current} of {total}",
+    "checklist": "Checklist",
+    "goalRead": "Read this lesson",
+    "goalLab": "Pass the lab",
+    "goalMark": "Mark it as read",
+    "keyHint": "lesson",
+    "nextShort": "Next",
+    "backShort": "Back"
   },
   "lab": {
     "title": "Code Lab",
@@ -189,14 +203,28 @@
     "consoleOutput": "Console Output",
     "noOutput": "Code ran with no console output.",
     "hideInstructions": "Hide instructions",
-    "showInstructions": "Show instructions"
+    "showInstructions": "Show instructions",
+    "editor": "Code editor",
+    "escHint": "then Tab leaves the editor",
+    "pass": "Passed",
+    "fail": "Failed",
+    "expectedResult": "Expected result",
+    "yourResult": "Your result ({count} rows)",
+    "checkAnswer": "Check answer",
+    "correct": "Correct",
+    "notQuite": "Not quite",
+    "tryAgain": "Try again",
+    "predictLabel": "Predict the output, one line per printed line",
+    "predictPlaceholder": "first line\nsecond line",
+    "realOutput": "What Node printed",
+    "drillTitle": "Practice"
   },
   "error": {
     "errorCode": "Error {code}",
     "notFoundTitle": "This page doesn't exist",
     "notFoundBody": "The lesson or page you're looking for may have moved.",
     "genericTitle": "Something went wrong",
-    "genericBody": "That's on us — the app hit an unexpected error. It might also mean mindspace-api is offline.",
+    "genericBody": "That's on us — the app hit an unexpected error. Try again in a minute.",
     "goToCourses": "Go to courses",
     "reconnect": "Reconnect",
     "home": "Home"
@@ -208,7 +236,7 @@
     "legendNext": "Up next",
     "legendUpcoming": "Upcoming",
     "listViewLink": "Prefer a plain list?",
-    "loadError": "Couldn't load the skill map — mindspace-api may be offline.",
+    "loadError": "Couldn't load the skill map. Check your connection and try again.",
     "noCourses": "No courses to map yet."
   },
   "admin": {
@@ -226,8 +254,6 @@
     "emptyBody": "Once you begin a lesson, it'll show up here so you can pick it back up any time."
   },
   "dashboard": {
-    "navDashboard": "Home",
-    "navExplore": "Explore Courses",
     "navMyCourses": "My Courses",
     "title": "Welcome back, {name}",
     "subtitle": "Pick up right where you left off, or find something new to explore.",
@@ -270,11 +296,133 @@
     "loginPromptBody": "Your lesson progress lives in this browser — log in to attach it to an account and pick up right where you left off."
   },
   "badges": {
-    "first-lesson": { "title": "First Lesson", "description": "Complete your first lesson" },
-    "getting-started": { "title": "Getting Started", "description": "Complete 5 lessons" },
-    "three-day-streak": { "title": "3-Day Streak", "description": "Study 3 days in a row" },
-    "dedicated-learner": { "title": "Dedicated Learner", "description": "Complete 10 lessons" },
-    "course-champion": { "title": "Course Champion", "description": "Finish a full course" },
-    "week-streak": { "title": "Week-Long Streak", "description": "Study 7 days in a row" }
+    "first-lesson": {
+      "title": "First Lesson",
+      "description": "Complete your first lesson"
+    },
+    "getting-started": {
+      "title": "Getting Started",
+      "description": "Complete 5 lessons"
+    },
+    "three-day-streak": {
+      "title": "3-Day Streak",
+      "description": "Study 3 days in a row"
+    },
+    "dedicated-learner": {
+      "title": "Dedicated Learner",
+      "description": "Complete 10 lessons"
+    },
+    "course-champion": {
+      "title": "Course Champion",
+      "description": "Finish a full course"
+    },
+    "week-streak": {
+      "title": "Week-Long Streak",
+      "description": "Study 7 days in a row"
+    }
+  },
+  "shell": {
+    "today": "Today",
+    "overview": "Overview",
+    "courses": "Courses",
+    "map": "Map",
+    "admin": "Admin",
+    "tutor": "Tutor",
+    "search": "Search lessons",
+    "lessons": "Lessons",
+    "showLessons": "Show lesson list",
+    "hideLessons": "Hide lesson list",
+    "account": "Account and progress",
+    "primaryNav": "Main",
+    "skipToContent": "Skip to content",
+    "menu": "Menu",
+    "progress": "Progress",
+    "themeSwitch": "Theme",
+    "practice": "Practice"
+  },
+  "practice": {
+    "title": "Practice",
+    "subtitle": "Ten minutes a day keeps the basics sharp. Answer first, then see what the real runtime does.",
+    "streak": "Day streak",
+    "today": "Done today",
+    "due": "Due now",
+    "fresh": "New",
+    "start": "Start today's set",
+    "startMore": "Do another set",
+    "size": "{n} drills",
+    "course": "Course",
+    "allCourses": "All courses",
+    "level": "Level",
+    "allLevels": "All levels",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "modeHint": "Beginners: pick Beginner and work through new drills. Experienced: leave it on All and the schedule brings back what you're rusty at.",
+    "progress": "{current} of {total}",
+    "skip": "Skip",
+    "next": "Next drill",
+    "finish": "Finish",
+    "reviewLesson": "Review the lesson",
+    "summaryTitle": "Set complete",
+    "summaryBody": "{correct} of {total} right on the first try.",
+    "rustyTitle": "Getting rusty",
+    "rustyEmpty": "Nothing is overdue. Answers you get wrong come back within minutes; right ones return after 1, 3, then more days.",
+    "overdue": "{n} due",
+    "missed": "{n} missed",
+    "nothingTitle": "No drills for this filter",
+    "nothingBody": "Try another course or level, or come back when more are due.",
+    "loadError": "Couldn't load drills. Is the API running?",
+    "newLabel": "new",
+    "dueLabel": "review"
+  },
+  "toast": {
+    "loginSuccess": "Login successful",
+    "dismiss": "Dismiss"
+  },
+  "home": {
+    "badge": "Skill maintenance for engineers in the age of AI",
+    "title1": "AI writes the code.",
+    "title2": "Keep the skill.",
+    "body": "Ten minutes a day of predict-the-output, build-it-yourself and quick-recall drills across Node.js, TypeScript, SQL and more. Starting from zero? Learn it front to back.",
+    "ctaPrimary": "Start today's 10 minutes",
+    "trust1": "Free",
+    "trust2": "No sign-up to start",
+    "trust3": "Runs in your browser",
+    "drillTag": "Try a drill",
+    "drillQuestion": "What does it print?",
+    "drillHint": "Pick an answer. No sign-up needed.",
+    "drillNext": "Another one",
+    "drillMore": "{n} more drills inside",
+    "drill1Why": "Synchronous code runs first (a, d). Then the promise callback, a microtask (c). Timers come last, even at 0 ms (b).",
+    "drill2Why": "b is not a copy. Both names point at the same array, so pushing through b changes a too.",
+    "drill3Why": "typeof null is 'object', a historic quirk. And 0.1 + 0.2 is 0.30000000000000004, so the comparison is false.",
+    "statCourses": "Courses",
+    "statLessons": "Lessons",
+    "statDrills": "Drills",
+    "statMinutes": "Minutes a day",
+    "howEyebrow": "A session in ten minutes",
+    "howTitle": "Retrieve first. Read after.",
+    "step1Title": "Predict",
+    "step1Body": "Read a snippet, commit to an answer, then see what real Node printed. Guessing wrong is the point.",
+    "step2Title": "Build",
+    "step2Body": "Write the function yourself in a browser editor and run the tests. No autocomplete from an AI.",
+    "step3Title": "Recall",
+    "step3Body": "Missed drills come back within minutes. Ones you got right return after 1 day, 3 days, then longer.",
+    "newTag": "New to coding",
+    "newTitle": "Learn it from the fundamentals",
+    "new1": "Lessons in order, from how the runtime works to production",
+    "new2": "Every concept ends with a quiz or a hands-on lab",
+    "new3": "Ask the AI tutor, answers cite the lesson they came from",
+    "newCta": "Browse courses",
+    "proTag": "Already shipping",
+    "proTitle": "Find out what you're rusty at",
+    "pro1": "Drills drawn from every course, hardest and most overdue first",
+    "pro2": "Filter by level and keep your streak alive",
+    "pro3": "See which topics keep slipping, then review just those",
+    "proCta": "Start practicing",
+    "drillsWord": "drills",
+    "finalTitle": "Your skills are worth ten minutes a day.",
+    "finalBody": "Start now, no account needed. Sign up later to keep progress across devices.",
+    "finalSecondary": "Create a free account"
   }
 }

@@ -51,8 +51,22 @@ export interface LessonLab {
   title: string
   instructions: string
   starterCode: string
-  testCode: string
+  testCode?: string
   hint: string | null
+  /** 'sql' labs run in-browser via sql.js and are graded by result table. */
+  kind?: 'code' | 'sql' | 'quiz' | 'predict'
+  setupSql?: string
+  expected?: { columns: string[]; rows: unknown[][] }
+  orderMatters?: boolean
+  solution?: string
+  /** quiz */
+  options?: string[]
+  answerIndex?: number
+  explanation?: string
+  /** predict: code shown, and what real Node printed (one entry per line) */
+  snippet?: string
+  expectedOutput?: string[]
+  level?: 'beginner' | 'intermediate' | 'advanced'
 }
 
 export interface LessonDetail {
@@ -93,4 +107,16 @@ export interface ChatExchange {
   references: ChatReference[]
   pending: boolean
   error: string | null
+}
+
+/** One practice item from GET /api/drills: a lab plus where it came from. */
+export interface Drill {
+  id: string
+  lessonId: string
+  lessonTitle: string
+  section: string | null
+  courseId: string
+  courseTitle: string
+  courseSlug: string
+  lab: LessonLab
 }

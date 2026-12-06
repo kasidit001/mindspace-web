@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Check } from '@lucide/vue'
+import { Check, ChevronRight } from '@lucide/vue'
 import type { LessonSummary } from '~/types/course'
 import { CONTENT_TYPE_ICONS } from '~/utils/contentType'
 
+// The reference's course tree: modules as colored folders that fold open,
+// lessons hanging off a thin tree line, the one you're on pressed in green.
 const props = defineProps<{ lessons: LessonSummary[] }>()
 
 const route = useRoute()
@@ -10,86 +12,74 @@ const progress = useProgressStore()
 const { t, lang } = useLanguage()
 
 // Server-rendered progress would be wrong (localStorage is client-only), so
-// checkmarks/the progress rail only switch on once mounted.
+// ticks only switch on once mounted.
 const mounted = ref(false)
-onMounted(() => {
-  mounted.value = true
-})
+onMounted(() => { mounted.value = true })
 
-// Groups consecutive lessons sharing the same `section` label under one
-// header. `section` is null on nearly every course (title-regex-free, real
-// API data — see mindspace-api's Lesson.sectionEn), so those still render
-// as a single flat group with no header, identical to before this existed.
-interface LessonGroup { sectionEn: string | null; sectionTh: string | null; lessons: LessonSummary[] }
-const groups = computed<LessonGroup[]>(() => {
-  const result: LessonGroup[] = []
+// Consecutive lessons sharing a `section` label form one module. Most courses
+// have no sections at all: those are one open, headless module.
+interface Module { key: number; titleEn: string | null; titleTh: string | null; lessons: LessonSummary[] }
+const modules = computed<Module[]>(() => {
+  const result: Module[] = []
   for (const lesson of props.lessons) {
     const last = result.at(-1)
-    if (last && last.sectionEn === lesson.sectionEn) {
-      last.lessons.push(lesson)
-    } else {
-      result.push({ sectionEn: lesson.sectionEn, sectionTh: lesson.sectionTh, lessons: [lesson] })
-    }
+    if (last && last.titleEn === lesson.sectionEn) last.lessons.push(lesson)
+    else result.push({ key: result.length, titleEn: lesson.sectionEn, titleTh: lesson.sectionTh, lessons: [lesson] })
   }
   return result
 })
+
+const currentId = computed(() => route.params.lessonId as string | undefined)
+const closed = ref(new Set<number>())
+// Open the module you're reading in, whenever you move to another one.
+watch([currentId, modules], () => {
+  const owner = modules.value.find((m) => m.lessons.some((l) => l.id === currentId.value))
+  if (owner && closed.value.has(owner.key)) {
+    closed.value = new Set([...closed.value].filter((k) => k !== owner.key))
+  }
+}, { immediate: true })
+
+const isOpen = (m: Module) => !m.titleEn || !closed.value.has(m.key)
+function toggle(m: Module) {
+  const next = new Set(closed.value)
+  if (next.has(m.key)) next.delete(m.key)
+  else next.add(m.key)
+  closed.value = next
+}
+const doneIn = (m: Module) => (mounted.value ? m.lessons.filter((l) => progress.isCompleted(l.id)).length : 0)
 </script>
 
 <template>
-  <div class="relative">
-    <template v-for="(group, groupIndex) in groups" :key="groupIndex">
-      <p
-        v-if="group.sectionEn"
-        class="px-4 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 first:pt-2 dark:text-zinc-500"
+  <div>
+    <section v-for="(mod, i) in modules" :key="mod.key">
+      <button
+        v-if="mod.titleEn"
+        type="button"
+        class="flex min-h-[34px] w-full items-center py-[3px] text-left text-sm font-semibold text-ink"
+        :aria-expanded="isOpen(mod)"
+        @click="toggle(mod)"
       >
-        {{ pickLocalized(group.sectionEn, group.sectionTh, lang) }}
-      </p>
-      <ul class="relative">
-        <li v-for="lesson in group.lessons" :key="lesson.id" class="relative">
-          <NuxtLink
-            :to="`/courses/${lesson.id}`"
-            class="group relative flex items-center gap-2.5 py-1.5 pl-4 pr-2.5 text-[13px] leading-5 transition-colors duration-100"
-            :class="route.params.lessonId === lesson.id
-              ? 'bg-zinc-100 font-medium text-zinc-900 dark:bg-white/[0.06] dark:text-white'
-              : 'text-zinc-600 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-white/[0.04]'"
-          >
-            <!-- Progress rail: a continuous line down the lesson list — green
-                 where completed, indigo at the current lesson, dim elsewhere. -->
-            <span
-              class="absolute inset-y-0 left-0 w-0.5"
-              :class="mounted && progress.isCompleted(lesson.id)
-                ? 'bg-success-500'
-                : route.params.lessonId === lesson.id
-                  ? 'bg-accent-500'
-                  : 'bg-divider dark:bg-divider-dark'"
-              aria-hidden="true"
-            />
-            <!-- Marker: what the lesson actually is (article/video/lab) rather
-                 than its position — the list order already shows position, so a
-                 plain sequence number here was redundant and, out of visual
-                 order in a bug we hit, actively misleading. A checkmark takes
-                 over once complete. -->
-            <span
-              class="flex size-5 shrink-0 items-center justify-center rounded-md"
-              :class="mounted && progress.isCompleted(lesson.id)
-                ? 'bg-success-500 text-white'
-                : route.params.lessonId === lesson.id
-                  ? 'bg-accent-500 text-white'
-                  : 'border border-divider text-zinc-400 dark:border-divider-dark dark:text-zinc-500'"
-            >
-              <Check v-if="mounted && progress.isCompleted(lesson.id)" :size="12" :stroke-width="2.25" :aria-label="t('sidebar.completed')" />
-              <component
-                :is="CONTENT_TYPE_ICONS[lesson.contentType]"
-                v-else
-                :size="11"
-                :stroke-width="2"
-                :aria-label="t(`dashboard.contentType.${lesson.contentType}`)"
-              />
-            </span>
-            <span class="flex-1 truncate"><FormattedTitle :text="pickLocalized(lesson.titleEn, lesson.titleTh, lang)" /></span>
-          </NuxtLink>
-        </li>
-      </ul>
-    </template>
+        <ChevronRight :size="15" :stroke-width="2" class="mr-[13px] shrink-0 transition-transform duration-300 ease-out" :class="{ 'rotate-90': isOpen(mod) }" aria-hidden="true" />
+        <UiFolder :tone="i" class="mr-[11px]" />
+        <span class="line-clamp-2 min-w-0 leading-tight">{{ pickLocalized(mod.titleEn, mod.titleTh, lang) }}</span>
+        <span class="ml-auto shrink-0 pl-2 text-[11px] font-semibold tabular-nums text-muted-2">{{ doneIn(mod) }}/{{ mod.lessons.length }}</span>
+      </button>
+
+      <div class="grid transition-[grid-template-rows] duration-[340ms] ease-out" :class="isOpen(mod) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'">
+        <div class="min-h-0 overflow-hidden">
+          <ul class="tree-lessons transition duration-[340ms] ease-out" :class="isOpen(mod) ? 'translate-y-0 opacity-100' : '-translate-y-1.5 opacity-0'">
+            <li v-for="lesson in mod.lessons" :key="lesson.id" class="tree-row" :class="{ 'tree-row-current': currentId === lesson.id }">
+              <NuxtLink :to="`/courses/${lesson.id}`" class="tree-link" :tabindex="isOpen(mod) ? 0 : -1" :aria-current="currentId === lesson.id ? 'page' : undefined">
+                <span class="mr-[11px] inline-flex shrink-0" :class="currentId === lesson.id ? 'text-ink' : mounted && progress.isCompleted(lesson.id) ? 'text-done-ink' : 'text-muted-2'">
+                  <Check v-if="mounted && progress.isCompleted(lesson.id)" :size="15" :stroke-width="2.5" :aria-label="t('sidebar.completed')" />
+                  <component :is="CONTENT_TYPE_ICONS[lesson.contentType]" v-else :size="15" :stroke-width="1.75" :aria-label="t(`dashboard.contentType.${lesson.contentType}`)" />
+                </span>
+                <span class="tree-title"><FormattedTitle :text="pickLocalized(lesson.titleEn, lesson.titleTh, lang)" /></span>
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </div>
 </template>

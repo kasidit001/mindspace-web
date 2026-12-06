@@ -1,31 +1,40 @@
 <script setup lang="ts">
-// Shared brand mark: an icon tile + wordmark, used everywhere the brand
-// renders (nav, auth pages). The icon is an ascending three-node path —
-// rising dots read as both "learning progress" and "connected knowledge"
-// (mind + space) — rather than a literal letter standing in for a logo.
-// Kept as inline SVG (not an <img>) so it inherits currentColor-free fixed
-// white strokes and stays crisp at any tile size; `public/favicon.svg`
-// mirrors this exact mark for the browser tab icon.
+// Shared brand mark: an ascending three-node path (learning progress, and
+// connected knowledge) drawn in ink with a hard offset shadow, then the
+// wordmark with the second half highlighted — the reference's treatment.
+// `public/favicon.svg` mirrors the mark for the browser tab icon.
 const { t } = useLanguage()
 
-withDefaults(defineProps<{ size?: 'sm' | 'md' }>(), { size: 'md' })
+withDefaults(defineProps<{ size?: 'sm' | 'md'; compact?: boolean }>(), { size: 'md', compact: false })
+
+const brand = computed(() => {
+  const name = t('common.brand')
+  const cut = Math.ceil(name.length / 2)
+  return { head: name.slice(0, cut), tail: name.slice(cut) }
+})
 </script>
 
 <template>
-  <span class="inline-flex min-w-0 items-center gap-2">
+  <span class="inline-flex min-w-0 items-center" :class="size === 'sm' ? 'gap-[11px]' : 'gap-3'">
     <svg
       viewBox="0 0 24 24"
-      class="shrink-0 rounded-lg bg-accent-500"
-      :class="size === 'sm' ? 'size-5' : 'size-6'"
+      class="shrink-0 text-ink"
+      :class="size === 'sm' ? 'size-7' : 'size-9'"
+      style="filter: drop-shadow(1px 1.5px 0 rgb(var(--ink) / 0.9))"
       aria-hidden="true"
     >
-      <path d="M6 18L12 12L18 6" stroke="white" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-      <circle cx="6" cy="18" r="1.75" fill="white" />
-      <circle cx="12" cy="12" r="1.75" fill="white" />
-      <circle cx="18" cy="6" r="2.25" fill="white" />
+      <rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="rgb(var(--action))" stroke="currentColor" stroke-width="1.5" />
+      <path d="M6.5 17.5L12 12L17.5 6.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="6.5" cy="17.5" r="1.9" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.9" fill="currentColor" />
+      <circle cx="17.5" cy="6.5" r="2.3" fill="currentColor" />
     </svg>
-    <span class="font-display truncate font-bold tracking-tight" :class="size === 'sm' ? 'text-sm' : 'text-base'">
-      {{ t('common.brand') }}
-    </span>
+    <!-- `compact` hides the wordmark on very narrow phones; it stays readable
+         to screen readers. -->
+    <span
+      class="whitespace-nowrap font-extrabold"
+      :class="[size === 'sm' ? 'text-[19px] max-[380px]:text-base' : 'text-xl', { 'max-[359px]:sr-only': compact }]"
+      style="letter-spacing: -0.03em"
+    >{{ brand.head }}<span class="brand-hl">{{ brand.tail }}</span></span>
   </span>
 </template>

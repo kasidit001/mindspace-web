@@ -19,8 +19,6 @@ import { getCourseTech, type TechId } from '~/utils/courseTech'
 import { CONTENT_TYPE_ICONS } from '~/utils/contentType'
 import type { RoadmapNode } from '~/components/LearningPathRoadmap.vue'
 
-definePageMeta({ layout: 'dashboard' })
-
 const { data: courses, status } = useCourses()
 const progress = useProgressStore()
 const { user } = useAuth()
@@ -300,22 +298,23 @@ const exploreCourses = computed(() => {
          login, but the personalized summary is gated behind an account
          like the rest of the app's per-user surfaces. -->
     <div v-if="!user" class="flex min-h-[70vh] flex-col items-center justify-center text-center">
-      <span class="flex size-12 items-center justify-center rounded-full bg-accent-50 text-accent-600 dark:bg-accent-400/10 dark:text-accent-400">
+      <span class="flex size-12 items-center justify-center rounded-full bg-action text-action-ink">
         <GraduationCap :size="22" :stroke-width="1.75" />
       </span>
-      <h1 class="font-display mt-4 text-xl font-bold tracking-tight">{{ t('dashboard.loginPromptTitle') }}</h1>
-      <p class="mt-2 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">{{ t('dashboard.loginPromptBody') }}</p>
-      <NuxtLink to="/login" class="btn-primary mt-6 rounded-lg px-5 py-2.5 text-sm font-semibold">
+      <h1 class="mt-4 text-xl font-bold tracking-tight">{{ t('dashboard.loginPromptTitle') }}</h1>
+      <p class="mt-2 max-w-sm text-sm text-muted">{{ t('dashboard.loginPromptBody') }}</p>
+      <NuxtLink to="/login" class="btn btn-primary btn-md mt-6">
         {{ t('auth.logIn') }}
       </NuxtLink>
     </div>
 
     <template v-else>
+      <ShellTodayTabs class="mb-6" />
       <header>
-        <h1 class="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
           {{ t('dashboard.title', { name: user.name.split(' ')[0] ?? user.name }) }}
         </h1>
-        <p class="mt-1.5 text-zinc-500 dark:text-zinc-400">{{ t('dashboard.subtitle') }}</p>
+        <p class="mt-1.5 text-muted">{{ t('dashboard.subtitle') }}</p>
       </header>
 
       <!-- 2-column layout: left is the main focus (what to do right now, plus
@@ -326,24 +325,21 @@ const exploreCourses = computed(() => {
           <!-- Continue learning: a deliberately dark, contrasting card (not
                the site's usual light .card) so it reads as THE thing to do,
                regardless of the page's own light/dark theme. -->
-          <div v-if="status === 'pending'" class="animate-pulse rounded-2xl bg-zinc-900 p-6 shadow-card-dark sm:p-8">
-            <div class="h-4 w-1/3 rounded-md bg-white/10" />
-            <div class="mt-4 h-6 w-2/3 rounded-md bg-white/10" />
-            <div class="mt-3 h-2 w-full rounded-full bg-white/10" />
+          <div v-if="status === 'pending'" class="animate-pulse sheet p-6 sm:p-8">
+            <div class="h-4 w-1/3 rounded-md bg-line-soft" />
+            <div class="mt-4 h-6 w-2/3 rounded-md bg-line-soft" />
+            <div class="mt-3 h-2 w-full rounded-full bg-line-soft" />
           </div>
 
           <NuxtLink
             v-else-if="continueCourse"
             :to="`/courses/${nextLessonId(continueCourse)}`"
-            class="group relative flex flex-col gap-5 overflow-hidden rounded-2xl bg-zinc-900 p-6 text-white shadow-card-dark transition-transform duration-200 hover:-translate-y-0.5 sm:flex-row sm:items-end sm:justify-between sm:p-8"
+            class="group relative flex flex-col gap-5 overflow-hidden sheet p-6 transition-transform duration-200 hover:-translate-y-0.5 sm:flex-row sm:items-end sm:justify-between sm:p-8"
           >
             <!-- Purely decorative "premium SaaS banner" dressing — a two-tone
                  mesh-gradient glow plus a dot-grid texture, both clipped by
                  the card's own overflow-hidden and faded out toward the left
                  so they never compete with the readable text there. -->
-            <div class="pointer-events-none absolute -right-10 -top-16 size-64 rounded-full bg-accent-500/25 blur-3xl" aria-hidden="true" />
-            <div class="pointer-events-none absolute -right-6 bottom-0 size-48 rounded-full bg-ai-500/15 blur-3xl" aria-hidden="true" />
-            <div class="continue-card-dots pointer-events-none absolute inset-0" aria-hidden="true" />
             <!-- Premium "stamp": a large tech-logo badge tilted and bled off
                  the card's top-right corner, clipped by the card's own
                  overflow-hidden — the hero's signature graphic. -->
@@ -354,14 +350,14 @@ const exploreCourses = computed(() => {
             />
 
             <div class="relative min-w-0 pr-16 sm:pr-0">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">{{ t('dashboard.continueLearning') }}</p>
-              <h2 class="mt-2 truncate font-display text-xl font-bold tracking-tight sm:text-2xl">{{ continueCourse.title }}</h2>
-              <p class="mt-1.5 flex items-center gap-1.5 text-sm text-zinc-400">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{{ t('dashboard.continueLearning') }}</p>
+              <h2 class="mt-2 truncate text-xl font-bold tracking-tight sm:text-2xl">{{ continueCourse.title }}</h2>
+              <p class="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
                 <component
                   :is="CONTENT_TYPE_ICONS[continueLessonContentType(continueCourse)]"
                   :size="14"
                   :stroke-width="2"
-                  class="shrink-0 text-zinc-500"
+                  class="shrink-0 text-muted"
                   :aria-label="t(`dashboard.contentType.${continueLessonContentType(continueCourse)}`)"
                 />
                 <span class="min-w-0 truncate">
@@ -370,33 +366,33 @@ const exploreCourses = computed(() => {
                 </span>
               </p>
               <div class="mt-4 flex items-center gap-3">
-                <div class="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-white/10">
-                  <div class="h-full rounded-full bg-accent-400 transition-all duration-500" :style="{ width: `${progressPercent(continueCourse)}%` }" />
+                <div class="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line-soft">
+                  <div class="h-full rounded-full bg-action transition-all duration-500" :style="{ width: `${progressPercent(continueCourse)}%` }" />
                 </div>
-                <span class="shrink-0 text-xs font-medium text-zinc-400">{{ progressPercent(continueCourse) }}%</span>
+                <span class="shrink-0 text-xs font-medium text-muted">{{ progressPercent(continueCourse) }}%</span>
               </div>
             </div>
-            <span class="btn-primary relative inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg px-5 py-2.5 text-sm font-semibold sm:self-auto">
+            <span class="btn btn-primary btn-md relative shrink-0 self-start sm:self-auto">
               {{ actionLabel(continueCourse) }}
               <ArrowRight :size="14" :stroke-width="2" class="transition-transform duration-200 group-hover:translate-x-0.5" />
             </span>
           </NuxtLink>
 
-          <div v-else-if="allCaughtUp" class="flex flex-col items-center rounded-2xl bg-zinc-900 p-6 text-center text-white shadow-card-dark sm:p-8">
-            <span class="flex size-11 items-center justify-center rounded-full bg-success-400/15 text-success-400">
+          <div v-else-if="allCaughtUp" class="flex flex-col items-center sheet p-6 text-center sm:p-8">
+            <span class="flex size-11 items-center justify-center rounded-full bg-done text-done-ink">
               <PartyPopper :size="20" :stroke-width="1.75" />
             </span>
-            <h2 class="mt-3 font-display text-lg font-bold tracking-tight">{{ t('dashboard.allCaughtUpTitle') }}</h2>
-            <p class="mt-1.5 max-w-sm text-sm text-zinc-400">{{ t('dashboard.allCaughtUpBody') }}</p>
+            <h2 class="mt-3 text-lg font-bold tracking-tight">{{ t('dashboard.allCaughtUpTitle') }}</h2>
+            <p class="mt-1.5 max-w-sm text-sm text-muted">{{ t('dashboard.allCaughtUpBody') }}</p>
           </div>
 
-          <div v-else class="flex flex-col items-center rounded-2xl bg-zinc-900 p-6 text-center text-white shadow-card-dark sm:p-8">
-            <span class="flex size-11 items-center justify-center rounded-full bg-accent-400/15 text-accent-400">
+          <div v-else class="flex flex-col items-center sheet p-6 text-center sm:p-8">
+            <span class="flex size-11 items-center justify-center rounded-full bg-action/15 text-action-ink">
               <Compass :size="20" :stroke-width="1.75" />
             </span>
-            <h2 class="mt-3 font-display text-lg font-bold tracking-tight">{{ t('dashboard.emptyStateTitle') }}</h2>
-            <p class="mt-1.5 max-w-sm text-sm text-zinc-400">{{ t('dashboard.emptyStateBody') }}</p>
-            <NuxtLink to="/courses" class="btn-primary mt-5 rounded-lg px-5 py-2.5 text-sm font-semibold">
+            <h2 class="mt-3 text-lg font-bold tracking-tight">{{ t('dashboard.emptyStateTitle') }}</h2>
+            <p class="mt-1.5 max-w-sm text-sm text-muted">{{ t('dashboard.emptyStateBody') }}</p>
+            <NuxtLink to="/courses" class="btn btn-primary btn-md mt-5">
               {{ t('dashboard.browseCourses') }}
             </NuxtLink>
           </div>
@@ -408,12 +404,12 @@ const exploreCourses = computed(() => {
           <div v-if="pathNodes.length" class="card mt-6 p-6">
             <div class="flex items-baseline justify-between gap-4">
               <div>
-                <h2 class="font-display text-base font-bold tracking-tight">{{ t('dashboard.pathHeading') }}</h2>
-                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                <h2 class="text-base font-bold tracking-tight">{{ t('dashboard.pathHeading') }}</h2>
+                <p class="mt-1 text-sm text-muted">
                   {{ t('dashboard.pathSubtitle', { course: continueCourse!.title }) }}
                 </p>
               </div>
-              <NuxtLink to="/map" class="hidden shrink-0 items-center gap-1 text-sm font-semibold text-accent-700 hover:underline dark:text-accent-400 sm:inline-flex">
+              <NuxtLink to="/map" class="hidden shrink-0 items-center gap-1 text-sm font-semibold text-action-ink hover:underline sm:inline-flex">
                 {{ t('dashboard.pathViewFull') }}
                 <ArrowRight :size="14" :stroke-width="2" />
               </NuxtLink>
@@ -427,10 +423,10 @@ const exploreCourses = computed(() => {
           <section class="mt-10">
             <div class="flex items-baseline justify-between gap-4">
               <div>
-                <h2 class="font-display text-lg font-bold tracking-tight">{{ t('dashboard.exploreHeading') }}</h2>
-                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ t('dashboard.exploreSubtitle') }}</p>
+                <h2 class="text-lg font-bold tracking-tight">{{ t('dashboard.exploreHeading') }}</h2>
+                <p class="mt-1 text-sm text-muted">{{ t('dashboard.exploreSubtitle') }}</p>
               </div>
-              <NuxtLink to="/courses" class="hidden shrink-0 items-center gap-1 text-sm font-semibold text-accent-700 hover:underline dark:text-accent-400 sm:inline-flex">
+              <NuxtLink to="/courses" class="hidden shrink-0 items-center gap-1 text-sm font-semibold text-action-ink hover:underline sm:inline-flex">
                 {{ t('dashboard.browseCourses') }}
                 <ArrowRight :size="14" :stroke-width="2" />
               </NuxtLink>
@@ -438,8 +434,8 @@ const exploreCourses = computed(() => {
 
             <div v-if="status === 'pending'" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div v-for="i in 2" :key="i" class="card animate-pulse p-5">
-                <div class="h-4 w-2/3 rounded-md bg-zinc-200 dark:bg-white/10" />
-                <div class="mt-3 h-2 w-full rounded-full bg-zinc-100 dark:bg-white/[0.06]" />
+                <div class="h-4 w-2/3 rounded-md bg-line-soft" />
+                <div class="mt-3 h-2 w-full rounded-full bg-line-soft" />
               </div>
             </div>
 
@@ -464,18 +460,18 @@ const exploreCourses = computed(() => {
                       </span>
                     </div>
                   </div>
-                  <span class="shrink-0 text-xs font-medium text-zinc-400">{{ progressPercent(course) }}%</span>
+                  <span class="shrink-0 text-xs font-medium text-muted">{{ progressPercent(course) }}%</span>
                 </div>
-                <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-white/10">
-                  <div class="h-full rounded-full bg-accent-500" :style="{ width: `${progressPercent(course)}%` }" />
+                <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-line-soft">
+                  <div class="h-full rounded-full bg-action" :style="{ width: `${progressPercent(course)}%` }" />
                 </div>
-                <span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent-700 dark:text-accent-400">
+                <span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-action-ink">
                   {{ actionLabel(course) }}
                   <ArrowRight :size="14" :stroke-width="2" />
                 </span>
               </NuxtLink>
 
-              <p v-if="!courses?.length" class="text-sm text-zinc-500 dark:text-zinc-400">{{ t('courses.noCourses') }}</p>
+              <p v-if="!courses?.length" class="text-sm text-muted">{{ t('courses.noCourses') }}</p>
             </div>
           </section>
         </div>
@@ -483,22 +479,22 @@ const exploreCourses = computed(() => {
         <!-- Right column: clean white widget cards for at-a-glance stats. -->
         <div class="col-span-12 flex flex-col gap-6 lg:col-span-4">
           <div class="card p-6">
-            <h2 class="font-display text-base font-bold tracking-tight">{{ t('dashboard.myActivity') }}</h2>
+            <h2 class="text-base font-bold tracking-tight">{{ t('dashboard.myActivity') }}</h2>
             <div class="mt-4 flex items-center justify-between gap-4">
               <div class="flex min-w-0 flex-col items-start gap-2">
-                <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-500 text-base font-bold text-white">
+                <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-action text-base font-bold text-ink">
                   {{ user.name.charAt(0).toUpperCase() }}
                 </span>
-                <p class="max-w-[6.5rem] truncate font-semibold text-zinc-900 dark:text-white">{{ user.name }}</p>
+                <p class="max-w-[6.5rem] truncate font-semibold text-ink">{{ user.name }}</p>
               </div>
 
               <div class="flex flex-col gap-4">
                 <div>
-                  <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ t('dashboard.dailyStreak') }}</p>
+                  <p class="text-xs text-muted">{{ t('dashboard.dailyStreak') }}</p>
                   <div class="mt-1 flex items-center gap-1.5">
                     <span
                       class="flex size-6 items-center justify-center rounded-full"
-                      :class="streakDays > 0 ? 'bg-warning-50 text-warning-600 dark:bg-warning-400/10 dark:text-warning-400' : 'bg-zinc-100 text-zinc-400 dark:bg-white/[0.06] dark:text-zinc-500'"
+                      :class="streakDays > 0 ? 'bg-note text-note-ink ' : 'bg-line-soft text-muted '"
                     >
                       <Flame :size="13" :stroke-width="1.9" />
                     </span>
@@ -506,8 +502,8 @@ const exploreCourses = computed(() => {
                   </div>
                 </div>
                 <div>
-                  <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ t('dashboard.totalPoints') }}</p>
-                  <p class="mt-1 text-lg font-bold tracking-tight">{{ totalPoints }}<span class="text-xs font-medium text-zinc-400"> XP</span></p>
+                  <p class="text-xs text-muted">{{ t('dashboard.totalPoints') }}</p>
+                  <p class="mt-1 text-lg font-bold tracking-tight">{{ totalPoints }}<span class="text-xs font-medium text-muted"> XP</span></p>
                 </div>
               </div>
             </div>
@@ -516,40 +512,40 @@ const exploreCourses = computed(() => {
                  next one as a grayed-out silhouette with a hint on how to
                  unlock it — both are just thresholds on real stats above
                  (see ~/utils/badges), never a fabricated achievement. -->
-            <div class="mt-5 flex items-start gap-4 border-t border-divider pt-5 dark:border-divider-dark">
+            <div class="mt-5 flex items-start gap-4 border-t border-line pt-5">
               <div v-if="recentBadge" class="flex min-w-0 flex-1 items-center gap-2.5" :title="recentBadge.description">
-                <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-500 text-white">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-action text-ink">
                   <component :is="BADGE_ICONS[recentBadge.id]" :size="16" :stroke-width="1.9" />
                 </span>
                 <div class="min-w-0">
-                  <p class="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">{{ t('dashboard.latestBadge') }}</p>
-                  <p class="truncate text-xs font-semibold text-zinc-900 dark:text-white">{{ recentBadge.title }}</p>
+                  <p class="text-[10px] font-semibold uppercase tracking-wide text-muted">{{ t('dashboard.latestBadge') }}</p>
+                  <p class="truncate text-xs font-semibold text-ink">{{ recentBadge.title }}</p>
                 </div>
               </div>
-              <p v-else class="flex-1 text-xs text-zinc-400">{{ t('dashboard.noBadgeYet') }}</p>
+              <p v-else class="flex-1 text-xs text-muted">{{ t('dashboard.noBadgeYet') }}</p>
 
               <div v-if="nextBadge" class="flex min-w-0 flex-1 items-center gap-2.5" :title="nextBadge.hint">
-                <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 opacity-70 dark:bg-white/[0.06] dark:text-zinc-600">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-line-soft text-muted opacity-70">
                   <component :is="BADGE_ICONS[nextBadge.id]" :size="16" :stroke-width="1.9" />
                 </span>
                 <div class="min-w-0">
-                  <p class="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">{{ t('dashboard.nextBadge') }}</p>
-                  <p class="truncate text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ nextBadge.title }}</p>
-                  <p class="truncate text-[10px] text-zinc-400">{{ nextBadge.hint }}</p>
+                  <p class="text-[10px] font-semibold uppercase tracking-wide text-muted">{{ t('dashboard.nextBadge') }}</p>
+                  <p class="truncate text-xs font-semibold text-muted">{{ nextBadge.title }}</p>
+                  <p class="truncate text-[10px] text-muted">{{ nextBadge.hint }}</p>
                 </div>
               </div>
-              <p v-else class="flex-1 text-xs text-zinc-400">{{ t('dashboard.allBadgesEarned') }}</p>
+              <p v-else class="flex-1 text-xs text-muted">{{ t('dashboard.allBadgesEarned') }}</p>
             </div>
           </div>
 
           <div class="card p-6">
-            <h2 class="font-display text-base font-bold tracking-tight">{{ t('dashboard.yourProgress') }}</h2>
+            <h2 class="text-base font-bold tracking-tight">{{ t('dashboard.yourProgress') }}</h2>
             <p class="mt-3 text-2xl font-bold tracking-tight">
-              {{ completedLessons }}<span class="text-sm font-normal text-zinc-400">/{{ totalLessons }}</span>
+              {{ completedLessons }}<span class="text-sm font-normal text-muted">/{{ totalLessons }}</span>
             </p>
-            <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{{ t('dashboard.statLessonsCompleted') }}</p>
-            <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-white/10">
-              <div class="h-full rounded-full bg-accent-500 transition-all duration-500" :style="{ width: `${overallPercent}%` }" />
+            <p class="mt-0.5 text-xs text-muted">{{ t('dashboard.statLessonsCompleted') }}</p>
+            <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-line-soft">
+              <div class="h-full rounded-full bg-action transition-all duration-500" :style="{ width: `${overallPercent}%` }" />
             </div>
           </div>
         </div>
@@ -558,14 +554,3 @@ const exploreCourses = computed(() => {
   </div>
 </template>
 
-<style scoped>
-/* Faint dot-grid texture for the Continue Learning card — fades out toward
-   the left (where the readable text sits) so it only shows as a subtle
-   graphic on the right, never competing with content. */
-.continue-card-dots {
-  background-image: radial-gradient(circle, rgb(255 255 255 / 5%) 1px, transparent 1px);
-  background-size: 18px 18px;
-  mask-image: linear-gradient(to left, black, transparent 65%);
-  -webkit-mask-image: linear-gradient(to left, black, transparent 65%);
-}
-</style>

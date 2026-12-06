@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Check, ChevronLeft, ChevronRight, CircleAlert, FlaskConical, Lightbulb, LoaderCircle, Play, Send, Terminal, X } from '@lucide/vue'
+import { Check, ChevronDown, CircleAlert, Lightbulb, Play, Send, Terminal, X } from '@lucide/vue'
 import type { LessonLab } from '~/types/course'
 import type { CodeLabResult, CodePreviewResult } from '~/utils/runCodeLab'
+import type { SqlResult } from '~/utils/runSqlLab'
 
 const props = defineProps<{ labs: LessonLab[] }>()
-const emit = defineEmits<{ passed: [] }>()
+const emit = defineEmits<{ passed: []; progress: [passedCount: number]; attempt: [labId: string, pass: boolean] }>()
 
 const { t } = useLanguage()
 const progress = useProgressStore()
@@ -12,10 +13,11 @@ const progress = useProgressStore()
 const activeIndex = ref(0)
 const activeLab = computed<LessonLab>(() => props.labs[activeIndex.value]!)
 
-// Collapses the instructions column to give the editor the full width —
-// same rail-toggle pattern as the lesson sidebar (layouts/course.vue).
-// Desktop only; on mobile the columns are already stacked, not side by side.
-const instructionsCollapsed = ref(false)
+// The instructions fold away to give the editor and results more room.
+const instructionsOpen = ref(true)
+const instructionsId = useId()
+const editorId = useId()
+const editorHintId = useId()
 
 // Per-lab state, keyed by lab id, so switching the active lab (or coming
 // back to one already attempted) doesn't lose anything.
@@ -37,6 +39,13 @@ const previewByLab = reactive<Record<string, CodePreviewResult | null>>(
 const previewRunningByLab = reactive<Record<string, boolean>>(
   Object.fromEntries(props.labs.map((l) => [l.id, false]))
 )
+// SQL labs show the learner's result table instead of console output.
+const sqlByLab = reactive<Record<string, SqlResult | null>>({})
+const isSql = computed(() => activeLab.value.kind === 'sql')
+// Quiz and predict drills are answered, not coded: no editor, no Run button.
+const isDrill = computed(() => activeLab.value.kind === 'quiz' || activeLab.value.kind === 'predict')
+const isGated = (l: LessonLab) => l.kind !== 'quiz' && l.kind !== 'predict'
+const activeSql = computed(() => sqlByLab[activeLab.value.id] ?? null)
 const passedLabIds = ref(new Set<string>())
 
 const activeCode = computed({
@@ -52,16 +61,36 @@ const passedCount = computed(() => activeResult.value?.checks.filter((c) => c.pa
 const totalCount = computed(() => activeResult.value?.checks.length ?? 0)
 const activeAllPassed = computed(() => activeResult.value?.ok && totalCount.value > 0 && passedCount.value === totalCount.value)
 
-const allLabsPassed = computed(() => props.labs.every((l) => passedLabIds.value.has(l.id)))
+// Marking a lesson read is gated on its coding labs; quizzes and predictions
+// are practice, so they only count when a lesson has nothing else.
+const allLabsPassed = computed(() => {
+  const gated = props.labs.filter(isGated)
+  return (gated.length ? gated : props.labs).every((l) => passedLabIds.value.has(l.id))
+})
+
+function onDrillAttempt(pass: boolean) {
+  const lab = activeLab.value
+  emit('attempt', lab.id, pass)
+  if (pass) {
+    const next = new Set(passedLabIds.value)
+    next.add(lab.id)
+    passedLabIds.value = next
+  }
+}
 watch(allLabsPassed, (passed) => {
   if (passed) emit('passed')
 })
+watch(() => passedLabIds.value.size, (size) => emit('progress', size))
 
 async function runPreview() {
   const lab = activeLab.value
   previewRunningByLab[lab.id] = true
   previewByLab[lab.id] = null
   try {
+    if (lab.kind === 'sql') {
+      sqlByLab[lab.id] = await runSqlQuery(lab.setupSql ?? '', codeByLab[lab.id]!)
+      return
+    }
     previewByLab[lab.id] = await runCodePreview(codeByLab[lab.id]!)
   } finally {
     previewRunningByLab[lab.id] = false
@@ -73,10 +102,14 @@ async function submitAnswer() {
   runningByLab[lab.id] = true
   resultByLab[lab.id] = null
   try {
-    const result = await runCodeLab(codeByLab[lab.id]!, lab.testCode)
+    const result = lab.kind === 'sql'
+      ? await runSqlLab(lab.setupSql ?? '', codeByLab[lab.id]!, lab.expected!, lab.orderMatters ?? false)
+      : await runCodeLab(codeByLab[lab.id]!, lab.testCode ?? '')
+    if (lab.kind === 'sql') sqlByLab[lab.id] = (result as unknown as { actual: SqlResult }).actual
     resultByLab[lab.id] = result
     const total = result.checks.length
     const pass = result.ok && total > 0 && result.checks.every((c) => c.pass)
+    emit('attempt', lab.id, pass)
     if (pass) {
       const next = new Set(passedLabIds.value)
       next.add(lab.id)
@@ -91,8 +124,14 @@ function revealHint(lab: LessonLab) {
   progress.useHint(lab.id)
 }
 
-// Tab inserts two spaces instead of moving focus out of the textarea.
+// Tab inserts two spaces. So the editor isn't a keyboard trap, Escape hands
+// the next Tab back to the browser, and Shift+Tab is never taken over.
+const tabReleased = ref(false)
 function onTab(event: KeyboardEvent) {
+  if (event.shiftKey || tabReleased.value) {
+    tabReleased.value = false
+    return
+  }
   event.preventDefault()
   const el = event.target as HTMLTextAreaElement
   const start = el.selectionStart
@@ -103,9 +142,15 @@ function onTab(event: KeyboardEvent) {
   })
 }
 
+// ⌘/Ctrl + Enter submits from inside the editor.
+function onSubmitShortcut() {
+  if (!activeRunning.value) submitAnswer()
+}
+
 // Line-number gutter for the editor: a scroll-synced column, not a real
 // editor — no syntax highlighting, just enough to stop feeling like a bare
-// <textarea> for anything more than a couple of lines.
+// <textarea> for anything more than a couple of lines. Lines don't wrap, so
+// each number stays next to its line.
 const gutterEl = ref<HTMLElement | null>(null)
 const lineCount = computed(() => Math.max(1, activeCode.value.split('\n').length))
 function syncGutterScroll(event: Event) {
@@ -114,183 +159,165 @@ function syncGutterScroll(event: Event) {
 </script>
 
 <template>
-  <div class="not-prose overflow-hidden rounded-xl border border-divider dark:border-divider-dark">
-    <div class="flex items-center justify-between gap-2 border-b border-divider px-4 py-2.5 dark:border-divider-dark">
-      <span class="flex items-center gap-2 text-sm font-semibold">
-        <FlaskConical :size="15" :stroke-width="1.9" class="text-ai-600 dark:text-ai-400" />
-        {{ t('lab.title') }}
-      </span>
+  <UiSheet flush class="not-prose">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+      <h2 class="text-ui font-extrabold">{{ labs.every((l) => l.kind === 'quiz' || l.kind === 'predict') ? t('lab.drillTitle') : t('lab.title') }}</h2>
 
-      <!-- Progress dots — one per lab in this lesson, clickable, only shown
-           when there's more than one to navigate between. -->
-      <div v-if="labs.length > 1" class="flex items-center gap-1.5">
+      <!-- One numbered switch per lab, only when there's more than one. -->
+      <div v-if="labs.length > 1" class="flex items-center gap-2">
+        <span class="text-label text-muted">{{ t('lab.labProgress', { current: activeIndex + 1, total: labs.length }) }}</span>
         <button
           v-for="(lab, i) in labs"
           :key="lab.id"
           type="button"
-          class="size-2.5 rounded-full transition-colors"
-          :class="[
-            passedLabIds.has(lab.id)
-              ? 'bg-success-500'
-              : i === activeIndex ? 'bg-accent-500' : 'bg-zinc-300 dark:bg-white/20'
-          ]"
-          :aria-label="t('lab.goToLab', { n: i + 1 })"
-          :aria-current="i === activeIndex"
+          class="flex size-7 items-center justify-center rounded-lg border border-edge text-label font-bold [@media(pointer:coarse)]:size-11"
+          :class="[passedLabIds.has(lab.id) ? 'bg-done' : i === activeIndex ? 'bg-action' : 'bg-raised', { 'shadow-pop': i === activeIndex }]"
+          :aria-label="passedLabIds.has(lab.id) ? `${t('lab.goToLab', { n: i + 1 })} (${t('sidebar.completed')})` : t('lab.goToLab', { n: i + 1 })"
+          :aria-current="i === activeIndex ? 'step' : undefined"
           @click="activeIndex = i"
-        />
-        <span class="ml-1 text-xs text-zinc-500 dark:text-zinc-400">{{ t('lab.labProgress', { current: activeIndex + 1, total: labs.length }) }}</span>
+        >
+          <Check v-if="passedLabIds.has(lab.id)" :size="13" :stroke-width="3" aria-hidden="true" />
+          <template v-else>{{ i + 1 }}</template>
+        </button>
       </div>
     </div>
 
-    <!-- Two columns on larger screens: instructions/hint on the left,
-         editor + results on the right — stacked on mobile. -->
-    <div class="relative flex flex-col md:flex-row">
-      <div
-        class="overflow-hidden border-b border-divider dark:border-divider-dark md:border-b-0 md:border-r md:transition-[width] md:duration-200"
-        :class="instructionsCollapsed ? 'md:w-0 md:border-r-0' : 'shrink-0 p-4 md:w-64'"
-      >
-        <div :class="instructionsCollapsed ? 'md:hidden' : 'p-4 md:p-0'">
-          <h3 class="font-semibold">{{ activeLab.title }}</h3>
-          <p class="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">{{ activeLab.instructions }}</p>
+    <div class="space-y-4 p-4">
+      <div>
+        <button
+          type="button"
+          class="flex min-h-8 w-full items-center justify-between gap-3 text-left [@media(pointer:coarse)]:min-h-11"
+          :aria-expanded="instructionsOpen"
+          :aria-controls="instructionsId"
+          :title="instructionsOpen ? t('lab.hideInstructions') : t('lab.showInstructions')"
+          @click="instructionsOpen = !instructionsOpen"
+        >
+          <span class="text-sm font-bold">{{ activeLab.title }}</span>
+          <ChevronDown :size="15" :stroke-width="2" class="shrink-0 transition-transform duration-300" :class="{ '-rotate-90': !instructionsOpen }" aria-hidden="true" />
+        </button>
+        <div v-show="instructionsOpen" :id="instructionsId">
+          <p class="mt-1 whitespace-pre-line font-reading text-sm leading-relaxed text-ink-2"><LabInline :text="activeLab.instructions" /></p>
+
+          <SqlTable v-if="isSql && activeLab.expected" class="mt-3" :caption="t('lab.expectedResult')" :columns="activeLab.expected.columns" :rows="activeLab.expected.rows" />
 
           <template v-if="activeLab.hint">
-            <p v-if="progress.hasUsedHint(activeLab.id)" class="mt-4 flex items-start gap-1.5 rounded-md bg-ai-50 p-2.5 text-xs text-ai-800 dark:bg-ai-400/10 dark:text-ai-300">
-              <Lightbulb :size="13" :stroke-width="1.9" class="mt-0.5 shrink-0" />
+            <p v-if="progress.hasUsedHint(activeLab.id)" class="mt-3 flex items-start gap-2 rounded-lg border border-edge bg-note px-3 py-2 font-reading text-sm">
+              <Lightbulb :size="14" :stroke-width="2" class="mt-0.5 shrink-0" aria-hidden="true" />
               {{ activeLab.hint }}
             </p>
-            <button
-              v-else
-              type="button"
-              class="mt-4 inline-flex items-center gap-1.5 rounded-md border border-divider px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:border-ai-400 hover:text-ai-700 dark:border-divider-dark dark:text-zinc-300 dark:hover:text-ai-400"
-              @click="revealHint(activeLab)"
-            >
-              <Lightbulb :size="13" :stroke-width="1.9" />
+            <UiButton v-else size="sm" class="mt-3" @click="revealHint(activeLab)">
+              <Lightbulb :size="13" :stroke-width="2" aria-hidden="true" />
               {{ t('lab.viewHint', { cost: HINT_POINT_COST }) }}
-            </button>
+            </UiButton>
           </template>
         </div>
       </div>
 
-      <!-- Floating rail toggle — collapses/expands the instructions column,
-           same interaction as the main lesson sidebar's. Desktop only: on
-           mobile the panel is already stacked above the editor, not beside it. -->
-      <button
-        type="button"
-        class="absolute top-3 z-10 hidden size-6 items-center justify-center rounded-full border border-divider bg-white text-zinc-400 shadow-sm transition-[left] duration-200 hover:border-accent-400 hover:text-accent-700 dark:border-divider-dark dark:bg-zinc-900 dark:text-zinc-500 dark:hover:border-accent-400/60 dark:hover:text-accent-400 md:flex"
-        :style="{ left: instructionsCollapsed ? '8px' : '244px' }"
-        :aria-label="instructionsCollapsed ? t('lab.showInstructions') : t('lab.hideInstructions')"
-        @click="instructionsCollapsed = !instructionsCollapsed"
-      >
-        <component :is="instructionsCollapsed ? ChevronRight : ChevronLeft" :size="13" :stroke-width="2.5" />
-      </button>
+      <LabQuiz v-if="activeLab.kind === 'quiz'" :key="activeLab.id" :lab="activeLab" @attempt="onDrillAttempt" />
+      <LabPredict v-else-if="activeLab.kind === 'predict'" :key="activeLab.id" :lab="activeLab" @attempt="onDrillAttempt" />
 
-      <div class="min-w-0 flex-1 p-4">
-        <div class="flex overflow-hidden rounded-lg bg-zinc-900">
+      <template v-if="!isDrill">
+      <div>
+        <div class="flex overflow-hidden rounded-lg border border-edge bg-raised focus-within:shadow-pop">
           <div
             ref="gutterEl"
-            class="select-none overflow-hidden px-2.5 py-4 text-right font-mono text-[13px] leading-6 text-zinc-600"
+            class="select-none overflow-hidden border-r border-line px-2.5 py-3 text-right font-mono text-ui leading-6 text-muted"
+            aria-hidden="true"
           >
             <div v-for="n in lineCount" :key="n">{{ n }}</div>
           </div>
           <textarea
+            :id="editorId"
             v-model="activeCode"
+            wrap="off"
             spellcheck="false"
             autocapitalize="off"
+            autocomplete="off"
             autocorrect="off"
-            class="h-48 flex-1 resize-y bg-transparent py-4 pr-4 font-mono text-[13px] leading-6 text-zinc-100 outline-none"
+            :aria-label="`${t('lab.editor')}: ${activeLab.title}`"
+            :aria-describedby="editorHintId"
+            class="scrollbar-thin h-64 min-h-32 min-w-0 flex-1 resize-y whitespace-pre bg-transparent px-3 py-3 font-mono text-ui leading-6 text-ink outline-none focus-visible:outline-none"
             @keydown.tab="onTab"
+            @keydown.esc="tabReleased = true"
+            @keydown.meta.enter.prevent="onSubmitShortcut"
+            @keydown.ctrl.enter.prevent="onSubmitShortcut"
+            @blur="tabReleased = false"
             @scroll="syncGutterScroll"
           />
         </div>
+        <p :id="editorHintId" class="mt-1.5 hidden flex-wrap gap-x-4 gap-y-1 text-label text-muted [@media(pointer:fine)]:flex">
+          <span><UiKbd>⌘</UiKbd> <UiKbd>↵</UiKbd> {{ t('lab.submitAnswer') }}</span>
+          <span><UiKbd>esc</UiKbd> {{ t('lab.escHint') }}</span>
+        </p>
+      </div>
 
-        <div class="mt-3 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 rounded-md border border-divider px-4 py-2 text-sm font-semibold text-zinc-700 disabled:opacity-60 dark:border-divider-dark dark:text-zinc-200"
-            :disabled="activePreviewRunning"
-            @click="runPreview"
-          >
-            <component :is="activePreviewRunning ? LoaderCircle : Play" :size="14" :stroke-width="2" :class="activePreviewRunning && 'animate-spin'" />
-            {{ activePreviewRunning ? t('lab.running') : t('lab.runCode') }}
-          </button>
+      <div class="flex flex-wrap gap-3">
+        <UiButton :loading="activePreviewRunning" @click="runPreview">
+          <Play v-if="!activePreviewRunning" :size="14" :stroke-width="2" aria-hidden="true" />
+          {{ activePreviewRunning ? t('lab.running') : t('lab.runCode') }}
+        </UiButton>
+        <UiButton variant="primary" :loading="activeRunning" @click="submitAnswer">
+          <Send v-if="!activeRunning" :size="14" :stroke-width="2" aria-hidden="true" />
+          {{ activeRunning ? t('lab.running') : t('lab.submitAnswer') }}
+        </UiButton>
+      </div>
 
-          <button
-            type="button"
-            class="btn-primary inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold disabled:opacity-60"
-            :disabled="activeRunning"
-            @click="submitAnswer"
-          >
-            <component :is="activeRunning ? LoaderCircle : Send" :size="14" :stroke-width="2" :class="activeRunning && 'animate-spin'" />
-            {{ activeRunning ? t('lab.running') : t('lab.submitAnswer') }}
-          </button>
+      <div v-if="isSql && activeSql" role="status">
+        <p v-if="activeSql.timedOut" class="rounded-lg border border-edge bg-problem px-3 py-2 text-ui">{{ t('lab.timeout') }}</p>
+        <p v-else-if="activeSql.error" class="flex items-start gap-2 rounded-lg border border-edge bg-problem px-3 py-2 font-mono text-label"><CircleAlert :size="15" :stroke-width="2" class="mt-0.5 shrink-0" aria-hidden="true" />{{ activeSql.error }}</p>
+        <SqlTable v-else :caption="t('lab.yourResult', { count: activeSql.rows.length })" :columns="activeSql.columns" :rows="activeSql.rows" />
+      </div>
 
-          <p v-if="activeResult && !activeResult.ok && activeResult.timedOut" class="text-sm font-medium text-critical-600 dark:text-critical-400">
-            {{ t('lab.timeout') }}
-          </p>
-          <p v-else-if="activeAllPassed" class="text-sm font-medium text-success-700 dark:text-success-400">
-            {{ t('lab.allPassed') }}
-          </p>
-          <p v-else-if="activeResult && activeResult.ok" class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            {{ t('lab.somePassed', { passed: passedCount, total: totalCount }) }}
-          </p>
+      <div v-if="activePreview && !isSql" class="rounded-lg border border-line" role="status">
+        <p class="flex items-center gap-1.5 border-b border-line px-3 py-1.5 text-label font-bold text-muted">
+          <Terminal :size="12" :stroke-width="2" aria-hidden="true" />
+          {{ t('lab.consoleOutput') }}
+        </p>
+        <div class="scrollbar-thin max-h-48 overflow-auto p-3 font-mono text-label">
+          <p v-if="!activePreview.ok && activePreview.timedOut" class="text-problem-ink">{{ t('lab.timeout') }}</p>
+          <p v-else-if="!activePreview.ok && activePreview.error" class="text-problem-ink">{{ activePreview.error }}</p>
+          <template v-else-if="activePreview.logs.length">
+            <p v-for="(line, i) in activePreview.logs" :key="i" class="whitespace-pre-wrap break-words">{{ line }}</p>
+          </template>
+          <p v-else class="text-muted">{{ t('lab.noOutput') }}</p>
         </div>
+      </div>
 
-        <!-- Console Output — the result of "Run Code": whatever the code
-             logged, or why it failed to run. Independent of Submit
-             Answer's pass/fail checks below. -->
-        <div v-if="activePreview" class="mt-3 rounded-md border border-divider dark:border-divider-dark">
-          <div class="flex items-center gap-1.5 border-b border-divider px-3 py-1.5 text-xs font-semibold text-zinc-500 dark:border-divider-dark dark:text-zinc-400">
-            <Terminal :size="12" :stroke-width="2" />
-            {{ t('lab.consoleOutput') }}
-          </div>
-          <div class="p-3 font-mono text-xs">
-            <p v-if="!activePreview.ok && activePreview.timedOut" class="text-critical-600 dark:text-critical-400">{{ t('lab.timeout') }}</p>
-            <p v-else-if="!activePreview.ok && activePreview.error" class="text-critical-600 dark:text-critical-400">{{ activePreview.error }}</p>
-            <template v-else-if="activePreview.logs.length">
-              <p v-for="(line, i) in activePreview.logs" :key="i" class="text-zinc-700 dark:text-zinc-300">{{ line }}</p>
-            </template>
-            <p v-else class="text-zinc-400 dark:text-zinc-500">{{ t('lab.noOutput') }}</p>
-          </div>
-        </div>
+      <!-- Announced as one block when a submission comes back. -->
+      <div aria-live="polite" class="space-y-2 empty:!mt-0">
+        <p v-if="!isSql && activeResult && !activeResult.ok && activeResult.timedOut" class="rounded-lg border border-edge bg-problem px-3 py-2 text-ui">
+          {{ t('lab.timeout') }}
+        </p>
+        <p v-else-if="activeAllPassed" class="rounded-lg border border-edge bg-done px-3 py-2 text-ui font-bold">
+          {{ allLabsPassed ? t('lab.allPassed') : t('lab.somePassed', { passed: passedCount, total: totalCount }) }}
+        </p>
+        <p v-else-if="activeResult && activeResult.ok" class="text-ui font-bold">
+          {{ t('lab.somePassed', { passed: passedCount, total: totalCount }) }}
+        </p>
 
-        <div
-          v-if="activeResult && !activeResult.ok && !activeResult.timedOut && activeResult.error"
-          class="mt-3 flex items-start gap-2 rounded-md border border-critical-200 bg-critical-50 p-3 text-sm text-critical-700 dark:border-critical-900/50 dark:bg-critical-900/20 dark:text-critical-400"
-        >
-          <CircleAlert :size="15" :stroke-width="1.9" class="mt-0.5 shrink-0" />
-          <div>
-            <p class="font-medium">{{ t('lab.errorTitle') }}</p>
-            <p class="mt-0.5 font-mono text-xs">{{ activeResult.error }}</p>
+        <div v-if="!isSql && activeResult && !activeResult.ok && !activeResult.timedOut && activeResult.error" class="flex items-start gap-2 rounded-lg border border-edge bg-problem px-3 py-2 text-ui">
+          <CircleAlert :size="15" :stroke-width="2" class="mt-0.5 shrink-0" aria-hidden="true" />
+          <div class="min-w-0">
+            <p class="font-bold">{{ t('lab.errorTitle') }}</p>
+            <p class="mt-0.5 break-words font-mono text-label">{{ activeResult.error }}</p>
           </div>
         </div>
 
-        <ul v-if="activeResult && activeResult.checks.length" class="mt-3 space-y-1.5">
-          <li
-            v-for="(check, i) in activeResult.checks"
-            :key="i"
-            class="flex items-start gap-2 rounded-md border px-3 py-2 text-sm"
-            :class="check.pass
-              ? 'border-success-400/30 bg-success-50 dark:border-success-400/20 dark:bg-success-400/10'
-              : 'border-critical-200 bg-critical-50 dark:border-critical-900/40 dark:bg-critical-900/10'"
-          >
-            <component
-              :is="check.pass ? Check : X"
-              :size="15"
-              :stroke-width="2.25"
-              class="mt-0.5 shrink-0"
-              :class="check.pass ? 'text-success-600 dark:text-success-400' : 'text-critical-600 dark:text-critical-400'"
-            />
+        <ul v-if="activeResult && activeResult.checks.length" class="space-y-1.5">
+          <li v-for="(check, i) in activeResult.checks" :key="i" class="flex items-start gap-2.5 rounded-lg border border-line bg-raised px-2.5 py-2 text-ui">
+            <span class="tile size-5 !rounded-md" :class="check.pass ? 'bg-done' : 'bg-problem'">
+              <component :is="check.pass ? Check : X" :size="12" :stroke-width="3" :aria-label="check.pass ? t('lab.pass') : t('lab.fail')" />
+            </span>
             <div class="min-w-0 flex-1">
-              <p :class="check.pass ? 'text-success-700 dark:text-success-400' : 'text-critical-800 dark:text-critical-300'">
-                {{ check.label }}
-              </p>
-              <p v-if="!check.pass" class="mt-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+              <p>{{ check.label }}</p>
+              <p v-if="!check.pass" class="mt-0.5 break-words font-mono text-label text-muted">
                 {{ t('lab.expected') }}: {{ JSON.stringify(check.expected) }} · {{ t('lab.actual') }}: {{ JSON.stringify(check.actual) }}
               </p>
             </div>
           </li>
         </ul>
       </div>
+      </template>
     </div>
-  </div>
+  </UiSheet>
 </template>
