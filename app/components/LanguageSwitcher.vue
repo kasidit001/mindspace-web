@@ -1,37 +1,49 @@
 <script setup lang="ts">
-import { Globe } from '@lucide/vue'
+import { Check, ChevronDown, Globe } from '@lucide/vue'
 
+// A globe button that opens a small menu of languages, like the reference's.
 const { lang, setLang, t } = useLanguage()
+const OPTIONS = [
+  { code: 'en', name: 'English', native: 'English' },
+  { code: 'th', name: 'Thai', native: 'ไทย' }
+] as const
 </script>
 
 <template>
-  <div
-    class="inline-flex shrink-0 items-center gap-1 rounded-md border border-divider p-1 text-xs font-semibold text-zinc-500 dark:border-divider-dark dark:text-zinc-400"
-    role="group"
-    :aria-label="t('nav.language')"
-  >
-    <Globe :size="14" :stroke-width="1.75" class="mx-1 shrink-0 text-zinc-400" />
-    <button
-      type="button"
-      class="rounded px-2 py-0.5 transition-colors"
-      :class="lang === 'en'
-        ? 'bg-accent-500 text-white shadow-sm'
-        : 'hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/10 dark:hover:text-white'"
-      :aria-pressed="lang === 'en'"
-      @click="setLang('en')"
-    >
-      EN
-    </button>
-    <button
-      type="button"
-      class="rounded px-2 py-0.5 transition-colors"
-      :class="lang === 'th'
-        ? 'bg-accent-500 text-white shadow-sm'
-        : 'hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/10 dark:hover:text-white'"
-      :aria-pressed="lang === 'th'"
-      @click="setLang('th')"
-    >
-      TH
-    </button>
-  </div>
+  <UiMenu>
+    <template #trigger="{ attrs, toggle, open }">
+      <button
+        v-bind="attrs"
+        type="button"
+        class="glass inline-flex h-[34px] items-center gap-[7px] pl-[11px] pr-[9px] text-[12.5px] font-bold uppercase max-sm:hidden"
+        :aria-label="t('nav.language')"
+        @click="toggle"
+      >
+        <Globe :size="15" :stroke-width="2" aria-hidden="true" />
+        {{ lang }}
+        <ChevronDown :size="13" :stroke-width="2" class="text-muted transition-transform duration-[250ms]" :class="{ 'rotate-180': open }" aria-hidden="true" />
+      </button>
+    </template>
+
+    <template #default="{ close }">
+      <p class="mx-1.5 mb-2 border-b border-line pb-2 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-muted">{{ t('nav.language') }}</p>
+      <button
+        v-for="option in OPTIONS"
+        :key="option.code"
+        type="button"
+        class="flex w-full items-center gap-3 rounded-[9px] border-[1.3px] px-2 py-1.5 text-left"
+        :class="lang === option.code ? 'border-ink bg-action shadow-[1.5px_2px_0_rgb(var(--drop))]' : 'border-transparent hover:bg-line-soft'"
+        :lang="option.code"
+        :aria-pressed="lang === option.code"
+        @click="setLang(option.code); close()"
+      >
+        <span class="tile size-[30px] !rounded-[7px] text-[11px] font-extrabold uppercase" :class="lang === option.code ? 'bg-action' : 'bg-raised text-ink-2'">{{ option.code }}</span>
+        <span class="flex min-w-0 flex-1 flex-col">
+          <b class="text-[12.5px] font-bold uppercase tracking-[0.02em]">{{ option.code }}</b>
+          <span class="text-[11px] font-medium text-muted">{{ option.native }}</span>
+        </span>
+        <Check v-if="lang === option.code" :size="14" :stroke-width="2.5" aria-hidden="true" />
+      </button>
+    </template>
+  </UiMenu>
 </template>

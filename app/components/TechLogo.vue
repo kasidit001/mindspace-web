@@ -14,8 +14,8 @@ const logo = computed(() => TECH_LOGOS[props.tech])
 
 <template>
   <span
-    class="inline-flex shrink-0 items-center justify-center shadow-lg ring-1 ring-black/5 dark:ring-white/15"
-    :class="rounded ? 'rounded-[22%]' : ''"
+    class="inline-flex shrink-0 items-center justify-center border border-edge"
+    :class="rounded ? 'rounded-lg' : ''"
     :style="{ backgroundColor: techLogoPlate(tech), width: `${size}px`, height: `${size}px` }"
     :title="TECH_LABELS[tech]"
   >

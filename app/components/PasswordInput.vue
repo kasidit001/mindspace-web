@@ -24,15 +24,13 @@ const visible = ref(false)
       :autocomplete="props.autocomplete"
       required
       minlength="6"
-      class="w-full rounded-md border px-3 py-2 pr-10 text-sm focus:outline-none dark:bg-white/[0.04] dark:text-white"
-      :class="error
-        ? 'border-critical-400 focus:border-critical-500 dark:border-critical-600'
-        : 'border-divider bg-white focus:border-accent-500 dark:border-divider-dark'"
+      class="field !pr-10"
+      :aria-invalid="error || undefined"
       @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     >
     <button
       type="button"
-      class="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400 transition-colors hover:text-zinc-600 dark:hover:text-zinc-300"
+      class="absolute inset-y-0 right-0 flex items-center px-3 text-muted transition-colors hover:text-ink-2"
       :aria-label="visible ? t('auth.hidePassword') : t('auth.showPassword')"
       tabindex="-1"
       @click="visible = !visible"

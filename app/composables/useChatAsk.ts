@@ -13,14 +13,17 @@ export function useChatAsk() {
     const trimmed = question.trim()
     if (!trimmed) return
 
-    const exchange: ChatExchange = {
+    // reactive(): the object is edited in place once the answer arrives. Edits
+    // to a plain object don't trigger an update, which left the panel showing
+    // its loading state although the response had come back.
+    const exchange = reactive<ChatExchange>({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       question: trimmed,
       answer: '',
       references: [],
       pending: true,
       error: null
-    }
+    })
     exchanges.value = [...exchanges.value, exchange]
 
     try {

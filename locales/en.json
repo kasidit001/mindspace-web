@@ -4,7 +4,13 @@
     "lesson": "lesson",
     "lessons": "lessons",
     "course": "course",
-    "courses": "courses"
+    "courses": "courses",
+    "close": "Close"
+  },
+  "code": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "diagramError": "Diagram failed to render"
   },
   "auth": {
     "logIn": "Log In",
@@ -20,7 +26,6 @@
     "signupSubtitle": "Start learning TypeScript with your AI tutor.",
     "noAccount": "Don't have an account?",
     "haveAccount": "Already have an account?",
-    "greeting": "{name}",
     "notLoggedIn": "You're not signed in",
     "notLoggedInBody": "Log in or create a free account to save your progress across visits.",
     "passwordMismatch": "Passwords don't match",
@@ -44,37 +49,28 @@
     }
   },
   "nav": {
-    "searchPlaceholder": "Search lessons, or ask the AI…",
-    "assistant": "Assistant",
-    "openAssistant": "Open AI Assistant",
-    "closeAssistant": "Close AI Assistant",
+    "closeAssistant": "Close AI tutor",
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
     "yourProgress": "Your progress",
-    "openSidebar": "Open sidebar",
-    "closeSidebar": "Close sidebar",
-    "language": "Language",
-    "skillMap": "Skill Map",
-    "courses": "Explore Courses"
+    "language": "Language"
   },
   "sidebar": {
-    "coursesHeading": "Courses",
     "backToCourses": "All courses",
-    "noCourses": "No courses yet.",
-    "reconnect": "Reconnect API",
-    "reconnecting": "Reconnecting…",
-    "loadError": "Couldn't load courses — mindspace-api may be offline.",
+    "reconnect": "Try again",
+    "reconnecting": "Trying again…",
+    "loadError": "Couldn't load your courses. Check your connection and try again.",
     "completed": "Completed"
   },
   "progress": {
     "lessonsCompleted": "{done}/{total} lessons completed"
   },
   "aiAssistant": {
-    "title": "AI Assistant",
+    "title": "AI Tutor",
     "groundedBadge": "Grounded in your lessons",
     "welcomeTitle": "Hey, I'm your AI tutor.",
     "welcomeBody": "Ask me anything about the lessons — I'll answer grounded in the actual course content, with citations back to where it came from.",
-    "placeholder": "Ask about this course…",
+    "placeholder": "Ask about your lessons…",
     "send": "Send",
     "referencesLabel": "References",
     "waitingForAnswer": "Waiting for answer",
@@ -86,7 +82,8 @@
     "askAiTutor": "Ask AI Tutor:",
     "navigate": "navigate",
     "select": "select",
-    "close": "close"
+    "close": "close",
+    "noMatches": "No lessons match. You can still ask the tutor."
   },
   "landing": {
     "heroTitle": "Master all Software Engineering skills with an AI Tutor by your side.",
@@ -136,11 +133,9 @@
   },
   "courses": {
     "title": "Explore Courses",
-    "subtitlePrefix": "Pick up where you left off, or start something new. Press",
-    "subtitleSuffix": "to jump straight to a lesson.",
     "noCourses": "No courses yet.",
-    "cantReach": "Can't reach mindspace-api",
-    "loadError": "The course list couldn't load. Make sure mindspace-api is running on port 8080, then try again.",
+    "cantReach": "Couldn't load courses",
+    "loadError": "Check your connection and try again. The server can take up to a minute to wake up.",
     "searchPlaceholder": "Search courses by name or topic…",
     "searchLabel": "Search courses",
     "categoryLabel": "Category",
@@ -160,7 +155,8 @@
     "noMatchesBody": "Try a different keyword, or clear the filters.",
     "duration": "~{minutes} min",
     "durationHours": "~{hours} h {minutes} min",
-    "durationHoursOnly": "~{hours} h"
+    "durationHoursOnly": "~{hours} h",
+    "subtitle": "Pick up where you left off, or start something new."
   },
   "lesson": {
     "minRead": "{count} min read",
@@ -169,7 +165,25 @@
     "previous": "Previous",
     "next": "Next",
     "loadError": "Couldn't load this lesson",
-    "loadErrorBody": "It may not exist, or mindspace-api isn't running on port 8080."
+    "loadErrorBody": "It may have moved, or the server didn't respond. Try again in a minute.",
+    "onThisPage": "On this page",
+    "tabRead": "Read",
+    "openLab": "Go to the lab",
+    "labStatus": "{passed}/{total} labs passed",
+    "askTutor": "Ask the tutor",
+    "nextUp": "Next lesson",
+    "lastLesson": "That's the last lesson in this course.",
+    "resizeLab": "Resize the reading and lab panes",
+    "courseThread": "Lessons in this course",
+    "inThisCourse": "In this course",
+    "lessonOf": "Lesson {current} of {total}",
+    "checklist": "Checklist",
+    "goalRead": "Read this lesson",
+    "goalLab": "Pass the lab",
+    "goalMark": "Mark it as read",
+    "keyHint": "lesson",
+    "nextShort": "Next",
+    "backShort": "Back"
   },
   "lab": {
     "title": "Code Lab",
@@ -189,14 +203,18 @@
     "consoleOutput": "Console Output",
     "noOutput": "Code ran with no console output.",
     "hideInstructions": "Hide instructions",
-    "showInstructions": "Show instructions"
+    "showInstructions": "Show instructions",
+    "editor": "Code editor",
+    "escHint": "then Tab leaves the editor",
+    "pass": "Passed",
+    "fail": "Failed"
   },
   "error": {
     "errorCode": "Error {code}",
     "notFoundTitle": "This page doesn't exist",
     "notFoundBody": "The lesson or page you're looking for may have moved.",
     "genericTitle": "Something went wrong",
-    "genericBody": "That's on us — the app hit an unexpected error. It might also mean mindspace-api is offline.",
+    "genericBody": "That's on us — the app hit an unexpected error. Try again in a minute.",
     "goToCourses": "Go to courses",
     "reconnect": "Reconnect",
     "home": "Home"
@@ -208,7 +226,7 @@
     "legendNext": "Up next",
     "legendUpcoming": "Upcoming",
     "listViewLink": "Prefer a plain list?",
-    "loadError": "Couldn't load the skill map — mindspace-api may be offline.",
+    "loadError": "Couldn't load the skill map. Check your connection and try again.",
     "noCourses": "No courses to map yet."
   },
   "admin": {
@@ -226,8 +244,6 @@
     "emptyBody": "Once you begin a lesson, it'll show up here so you can pick it back up any time."
   },
   "dashboard": {
-    "navDashboard": "Home",
-    "navExplore": "Explore Courses",
     "navMyCourses": "My Courses",
     "title": "Welcome back, {name}",
     "subtitle": "Pick up right where you left off, or find something new to explore.",
@@ -270,11 +286,47 @@
     "loginPromptBody": "Your lesson progress lives in this browser — log in to attach it to an account and pick up right where you left off."
   },
   "badges": {
-    "first-lesson": { "title": "First Lesson", "description": "Complete your first lesson" },
-    "getting-started": { "title": "Getting Started", "description": "Complete 5 lessons" },
-    "three-day-streak": { "title": "3-Day Streak", "description": "Study 3 days in a row" },
-    "dedicated-learner": { "title": "Dedicated Learner", "description": "Complete 10 lessons" },
-    "course-champion": { "title": "Course Champion", "description": "Finish a full course" },
-    "week-streak": { "title": "Week-Long Streak", "description": "Study 7 days in a row" }
+    "first-lesson": {
+      "title": "First Lesson",
+      "description": "Complete your first lesson"
+    },
+    "getting-started": {
+      "title": "Getting Started",
+      "description": "Complete 5 lessons"
+    },
+    "three-day-streak": {
+      "title": "3-Day Streak",
+      "description": "Study 3 days in a row"
+    },
+    "dedicated-learner": {
+      "title": "Dedicated Learner",
+      "description": "Complete 10 lessons"
+    },
+    "course-champion": {
+      "title": "Course Champion",
+      "description": "Finish a full course"
+    },
+    "week-streak": {
+      "title": "Week-Long Streak",
+      "description": "Study 7 days in a row"
+    }
+  },
+  "shell": {
+    "today": "Today",
+    "overview": "Overview",
+    "courses": "Courses",
+    "map": "Map",
+    "admin": "Admin",
+    "tutor": "Tutor",
+    "search": "Search lessons",
+    "lessons": "Lessons",
+    "showLessons": "Show lesson list",
+    "hideLessons": "Hide lesson list",
+    "account": "Account and progress",
+    "primaryNav": "Main",
+    "skipToContent": "Skip to content",
+    "menu": "Menu",
+    "progress": "Progress",
+    "themeSwitch": "Theme"
   }
 }

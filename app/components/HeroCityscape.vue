@@ -334,7 +334,7 @@ onBeforeUnmount(() => dispose?.())
       <canvas ref="canvasEl" class="h-full w-full cursor-grab touch-none active:cursor-grabbing" />
       <template #fallback>
         <div class="flex h-full w-full items-center justify-center">
-          <div class="size-8 animate-pulse rounded-full bg-accent-500/30" />
+          <div class="size-8 animate-pulse rounded-full bg-action" />
         </div>
       </template>
     </ClientOnly>
@@ -353,13 +353,13 @@ onBeforeUnmount(() => dispose?.())
       <span class="flex size-7 items-center justify-center rounded-full bg-ai-50">
         <MapPin :size="14" :stroke-width="2" class="text-ai-600" />
       </span>
-      <p class="font-display mt-2 text-[13px] font-bold leading-snug text-zinc-900">{{ selectedCourse.title }}</p>
-      <p class="mt-1 line-clamp-1 text-xs text-zinc-500">
+      <p class="mt-2 text-[13px] font-bold leading-snug text-ink">{{ selectedCourse.title }}</p>
+      <p class="mt-1 line-clamp-1 text-xs text-muted">
         {{ selectedCourse.lessons.length }} {{ t(selectedCourse.lessons.length === 1 ? 'common.lesson' : 'common.lessons') }}
       </p>
       <button
         type="button"
-        class="pointer-events-auto mt-2.5 w-full rounded-md bg-zinc-900 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800"
+        class="btn btn-primary btn-sm pointer-events-auto mt-2.5 w-full"
         @click="goToCourse(selectedCourse)"
       >
         {{ t('landing.startCourse') }}

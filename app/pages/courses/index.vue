@@ -4,12 +4,6 @@ import type { Course } from '~/types/course'
 import type { CourseCategory } from '~/utils/courseTech'
 import type { CourseLevel } from '~/utils/courseLevel'
 
-// Uses the minimal Home/Explore/My Courses sidebar (layouts/dashboard.vue),
-// not course.vue's nested lesson-tree sidebar — that tree is for navigating
-// *within* a lesson you're reading, and showing it while just browsing the
-// catalog was exactly the cognitive-overload complaint this page used to get.
-definePageMeta({ layout: 'dashboard' })
-
 const { data: courses, status, error, refresh, pending } = useCourses()
 const progress = useProgressStore()
 const { t } = useLanguage()
@@ -42,10 +36,10 @@ function progressPercent(course: Course): number {
   return Math.round((completedCount(course) / course.lessons.length) * 100)
 }
 
-const levelBadgeClass: Record<CourseLevel, string> = {
-  Beginner: 'bg-success-50 text-success-700 dark:bg-success-400/10 dark:text-success-400',
-  Intermediate: 'bg-accent-50 text-accent-700 dark:bg-accent-400/10 dark:text-accent-400',
-  Advanced: 'bg-ai-50 text-ai-700 dark:bg-ai-400/10 dark:text-ai-400'
+const levelTone: Record<CourseLevel, 'done' | 'action' | 'tutor'> = {
+  Beginner: 'done',
+  Intermediate: 'action',
+  Advanced: 'tutor'
 }
 
 const levelLabelKey: Record<CourseLevel, string> = {
@@ -107,162 +101,125 @@ function durationLabel(course: Course): string {
   if (minutes === 0) return t('courses.durationHoursOnly', { hours })
   return t('courses.durationHours', { hours, minutes })
 }
-
-const pillBase = 'rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors'
-const pillOn = 'border-accent-600 bg-accent-600 text-white dark:border-accent-500 dark:bg-accent-500'
-const pillOff = 'border-divider bg-surface text-zinc-600 hover:border-accent-200 hover:text-accent-700 dark:border-divider-dark dark:bg-surface-dark dark:text-zinc-300 dark:hover:border-accent-400/40 dark:hover:text-accent-400'
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl px-6 py-14 sm:px-10">
-    <h1 class="font-display text-3xl font-bold tracking-tight">{{ t('courses.title') }}</h1>
-    <p class="mt-2 text-zinc-600 dark:text-zinc-400">
-      {{ t('courses.subtitlePrefix') }}
-      <kbd class="rounded-md border border-divider px-1 font-mono text-xs dark:border-divider-dark">⌘K</kbd>
-      {{ t('courses.subtitleSuffix') }}
-    </p>
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
+    <section class="sheet p-5 sm:p-8">
+      <p class="text-label font-bold uppercase tracking-wider text-muted">{{ t('courses.title') }}</p>
+      <h1 class="mt-2 text-balance text-title font-extrabold">{{ t('courses.title') }}</h1>
+      <p class="mt-2 max-w-2xl text-ui text-muted">{{ t('courses.subtitle') }}</p>
 
-    <div v-if="courses?.length" class="mt-8 space-y-4">
-      <div class="relative">
-        <Search :size="18" :stroke-width="1.9" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" aria-hidden="true" />
-        <input
-          v-model="query"
-          type="search"
-          :placeholder="t('courses.searchPlaceholder')"
-          :aria-label="t('courses.searchLabel')"
-          class="w-full rounded-xl border border-divider bg-surface py-3 pl-11 pr-4 text-base text-zinc-900 shadow-sm outline-none transition-colors placeholder:text-zinc-400 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 dark:border-divider-dark dark:bg-surface-dark dark:text-zinc-100"
-        >
-      </div>
-
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="t('courses.categoryLabel')">
-          <button type="button" :class="[pillBase, selectedCategory === 'all' ? pillOn : pillOff]" @click="selectedCategory = 'all'">
-            {{ t('courses.all') }}
-          </button>
-          <button
-            v-for="category in categories"
-            :key="category"
-            type="button"
-            :class="[pillBase, selectedCategory === category ? pillOn : pillOff]"
-            @click="selectedCategory = category"
+      <div v-if="courses?.length" class="mt-6 space-y-4">
+        <div class="relative">
+          <Search :size="16" :stroke-width="2" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
+          <input
+            v-model="query"
+            type="search"
+            :placeholder="t('courses.searchPlaceholder')"
+            :aria-label="t('courses.searchLabel')"
+            class="field !pl-9"
           >
-            {{ t(categoryLabelKey[category]) }}
-          </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="t('courses.levelLabel')">
-          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">{{ t('courses.levelLabel') }}</span>
-          <button type="button" :class="[pillBase, selectedLevel === 'all' ? pillOn : pillOff]" @click="selectedLevel = 'all'">
-            {{ t('courses.all') }}
-          </button>
-          <button
-            v-for="level in levels"
-            :key="level"
-            type="button"
-            :class="[pillBase, selectedLevel === level ? pillOn : pillOff]"
-            @click="selectedLevel = level"
-          >
-            {{ t(levelLabelKey[level]) }}
-          </button>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="t('courses.categoryLabel')">
+            <button type="button" class="nav-tab" :class="{ 'nav-tab-active': selectedCategory === 'all' }" :aria-pressed="selectedCategory === 'all'" @click="selectedCategory = 'all'">
+              {{ t('courses.all') }}
+            </button>
+            <button
+              v-for="category in categories"
+              :key="category"
+              type="button"
+              class="nav-tab"
+              :class="{ 'nav-tab-active': selectedCategory === category }"
+              :aria-pressed="selectedCategory === category"
+              @click="selectedCategory = category"
+            >
+              {{ t(categoryLabelKey[category]) }}
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="t('courses.levelLabel')">
+            <span class="text-label font-bold uppercase tracking-wider text-muted">{{ t('courses.levelLabel') }}</span>
+            <button type="button" class="nav-tab" :class="{ 'nav-tab-active': selectedLevel === 'all' }" :aria-pressed="selectedLevel === 'all'" @click="selectedLevel = 'all'">
+              {{ t('courses.all') }}
+            </button>
+            <button
+              v-for="level in levels"
+              :key="level"
+              type="button"
+              class="nav-tab"
+              :class="{ 'nav-tab-active': selectedLevel === level }"
+              :aria-pressed="selectedLevel === level"
+              @click="selectedLevel = level"
+            >
+              {{ t(levelLabelKey[level]) }}
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 text-ui text-muted" aria-live="polite">
+          <span>{{ t('courses.resultCount', { count: filteredCourses.length, total: courses.length }) }}</span>
+          <UiButton v-if="hasActiveFilters" variant="quiet" size="sm" @click="clearFilters">
+            <X :size="14" :stroke-width="2" aria-hidden="true" />
+            {{ t('courses.clearFilters') }}
+          </UiButton>
         </div>
       </div>
+    </section>
 
-      <div class="flex items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400" aria-live="polite">
-        <span>{{ t('courses.resultCount', { count: filteredCourses.length, total: courses.length }) }}</span>
-        <button v-if="hasActiveFilters" type="button" class="inline-flex items-center gap-1 font-medium text-accent-700 hover:underline dark:text-accent-400" @click="clearFilters">
-          <X :size="14" :stroke-width="2" />
-          {{ t('courses.clearFilters') }}
-        </button>
+    <div v-if="status === 'pending'" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+      <div v-for="i in 3" :key="i" class="sheet space-y-3 p-5">
+        <div class="skeleton size-11" />
+        <div class="skeleton h-4 w-2/3" />
+        <div class="skeleton h-3 w-1/3" />
       </div>
     </div>
 
-    <!-- Loading skeleton -->
-    <div v-if="status === 'pending'" class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div v-for="i in 2" :key="i" class="card flex animate-pulse items-center gap-4 p-5">
-        <div class="size-10 shrink-0 rounded-md bg-zinc-200 dark:bg-white/10" />
-        <div class="flex-1 space-y-2">
-          <div class="h-4 w-1/2 rounded-md bg-zinc-200 dark:bg-white/10" />
-          <div class="h-3 w-1/3 rounded-md bg-zinc-100 dark:bg-white/[0.06]" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Error / reconnect state -->
-    <div v-else-if="error" class="mt-10 flex flex-col items-center rounded-md border border-dashed border-critical-200 p-12 text-center dark:border-critical-900/50">
-      <Unplug :size="36" :stroke-width="1.75" class="text-critical-500 dark:text-critical-400" aria-hidden="true" />
-      <p class="mt-3 font-medium text-zinc-800 dark:text-zinc-100">{{ t('courses.cantReach') }}</p>
-      <p class="mt-1 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
-        {{ t('courses.loadError') }}
-      </p>
-      <button
-        type="button"
-        class="mt-5 flex items-center gap-1.5 rounded-md border border-divider px-4 py-2 text-sm font-medium text-zinc-600 hover:border-accent-600 hover:text-accent-700 disabled:opacity-50 dark:border-divider-dark dark:text-zinc-300 dark:hover:border-accent-400 dark:hover:text-accent-400"
-        :disabled="pending"
-        @click="refresh()"
-      >
-        <RefreshCw :size="14" :stroke-width="1.75" />
+    <UiState v-else-if="error" tone="error" :icon="Unplug" :title="t('courses.cantReach')" :body="t('courses.loadError')">
+      <UiButton variant="primary" :disabled="pending" @click="refresh()">
+        <RefreshCw :size="14" :stroke-width="2" aria-hidden="true" />
         {{ pending ? t('sidebar.reconnecting') : t('sidebar.reconnect') }}
-      </button>
-    </div>
+      </UiButton>
+    </UiState>
 
-    <!-- Cards: official tech logo, level badge, title, reading-time and
-         lesson count, and a real progress bar. -->
-    <div v-else-if="filteredCourses.length" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-else-if="filteredCourses.length" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <NuxtLink
         v-for="course in filteredCourses"
         :key="course.id"
         :to="firstLessonId(course) ? `/courses/${firstLessonId(course)}` : '/courses'"
-        class="card flex flex-col p-5 transition-all duration-200"
-        :class="firstLessonId(course)
-          ? 'hover:-translate-y-0.5 hover:shadow-lg'
-          : 'pointer-events-none opacity-60'"
+        class="sheet flex flex-col p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-edge hover:shadow-pop"
+        :class="{ 'pointer-events-none opacity-60': !firstLessonId(course) }"
       >
         <div class="flex items-start justify-between gap-2">
           <TechLogo :tech="getCourseTech(course)" :size="44" />
-          <span class="rounded-full px-2.5 py-1 text-xs font-semibold" :class="levelBadgeClass[getCourseLevel(course)]">
-            {{ t(levelLabelKey[getCourseLevel(course)]) }}
-          </span>
+          <UiTag :tone="levelTone[getCourseLevel(course)]">{{ t(levelLabelKey[getCourseLevel(course)]) }}</UiTag>
         </div>
-        <h2 class="mt-4 font-semibold leading-snug">{{ course.title }}</h2>
+        <h2 class="mt-4 font-bold leading-snug">{{ course.title }}</h2>
         <ul v-if="course.tags.length" class="mt-2 flex flex-wrap gap-1.5">
-          <li
-            v-for="tag in course.tags"
-            :key="tag.id"
-            class="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-white/[0.06] dark:text-zinc-400"
-          >
+          <li v-for="tag in course.tags" :key="tag.id" class="rounded-full border border-line bg-raised px-2 py-0.5 text-label text-muted">
             {{ tag.name }}
           </li>
         </ul>
-        <p class="mt-2 flex items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
+        <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-muted">
           <span>{{ lessonCountLabel(course) }}</span>
           <span class="inline-flex items-center gap-1">
-            <Clock :size="13" :stroke-width="1.9" aria-hidden="true" />
+            <Clock :size="13" :stroke-width="2" aria-hidden="true" />
             {{ durationLabel(course) }}
           </span>
         </p>
         <div class="mt-4 flex items-center gap-2.5">
-          <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-white/10">
-            <div
-              class="h-full rounded-full bg-accent-500 transition-all duration-500"
-              :style="{ width: `${progressPercent(course)}%` }"
-            />
-          </div>
-          <span v-if="mounted && progressPercent(course) > 0" class="text-xs font-semibold text-accent-700 dark:text-accent-400">
-            {{ progressPercent(course) }}%
-          </span>
+          <UiProgress class="flex-1" :value="progressPercent(course)" :label="course.title" />
+          <span v-if="mounted && progressPercent(course) > 0" class="text-label font-bold tabular-nums">{{ progressPercent(course) }}%</span>
         </div>
       </NuxtLink>
     </div>
 
-    <div v-else-if="courses?.length" class="mt-6 flex flex-col items-center rounded-xl border border-dashed border-divider p-12 text-center dark:border-divider-dark">
-      <SearchX :size="34" :stroke-width="1.75" class="text-zinc-400" aria-hidden="true" />
-      <p class="mt-3 font-medium text-zinc-800 dark:text-zinc-100">{{ t('courses.noMatches') }}</p>
-      <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ t('courses.noMatchesBody') }}</p>
-      <button type="button" class="mt-4 text-sm font-medium text-accent-700 hover:underline dark:text-accent-400" @click="clearFilters">
-        {{ t('courses.clearFilters') }}
-      </button>
-    </div>
+    <UiState v-else-if="courses?.length" :icon="SearchX" :title="t('courses.noMatches')" :body="t('courses.noMatchesBody')">
+      <UiButton @click="clearFilters">{{ t('courses.clearFilters') }}</UiButton>
+    </UiState>
 
-    <p v-else class="mt-10 text-sm text-zinc-500">{{ t('courses.noCourses') }}</p>
+    <p v-else class="mt-10 text-ui text-muted">{{ t('courses.noCourses') }}</p>
   </div>
 </template>

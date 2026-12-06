@@ -4,7 +4,13 @@
     "lesson": "บทเรียน",
     "lessons": "บทเรียน",
     "course": "คอร์ส",
-    "courses": "คอร์ส"
+    "courses": "คอร์ส",
+    "close": "ปิด"
+  },
+  "code": {
+    "copy": "คัดลอก",
+    "copied": "คัดลอกแล้ว",
+    "diagramError": "แสดงแผนภาพไม่สำเร็จ"
   },
   "auth": {
     "logIn": "เข้าสู่ระบบ",
@@ -20,7 +26,6 @@
     "signupSubtitle": "เริ่มเรียน TypeScript พร้อมติวเตอร์ AI ของคุณ",
     "noAccount": "ยังไม่มีบัญชี?",
     "haveAccount": "มีบัญชีอยู่แล้ว?",
-    "greeting": "{name}",
     "notLoggedIn": "คุณยังไม่ได้เข้าสู่ระบบ",
     "notLoggedInBody": "กรุณาเข้าสู่ระบบหรือสมัครสมาชิกโดยไม่มีค่าใช้จ่าย เพื่อบันทึกความคืบหน้าของคุณในทุกการใช้งาน",
     "passwordMismatch": "รหัสผ่านไม่ตรงกัน",
@@ -44,37 +49,28 @@
     }
   },
   "nav": {
-    "searchPlaceholder": "ค้นหาบทเรียน หรือถาม AI…",
-    "assistant": "ผู้ช่วย",
-    "openAssistant": "เปิดผู้ช่วย AI",
-    "closeAssistant": "ปิดผู้ช่วย AI",
+    "closeAssistant": "ปิดติวเตอร์ AI",
     "switchToLight": "สลับเป็นโหมดสว่าง",
     "switchToDark": "สลับเป็นโหมดมืด",
     "yourProgress": "ความคืบหน้าของคุณ",
-    "openSidebar": "เปิดแถบด้านข้าง",
-    "closeSidebar": "ปิดแถบด้านข้าง",
-    "language": "ภาษา",
-    "skillMap": "แผนที่ทักษะ",
-    "courses": "สำรวจคอร์สเรียน"
+    "language": "ภาษา"
   },
   "sidebar": {
-    "coursesHeading": "คอร์สเรียน",
     "backToCourses": "คอร์สเรียนทั้งหมด",
-    "noCourses": "ยังไม่มีคอร์สเรียน",
-    "reconnect": "เชื่อมต่อ API ใหม่",
-    "reconnecting": "กำลังเชื่อมต่อใหม่…",
-    "loadError": "โหลดคอร์สเรียนไม่สำเร็จ — mindspace-api อาจออฟไลน์อยู่",
+    "reconnect": "ลองอีกครั้ง",
+    "reconnecting": "กำลังลองอีกครั้ง…",
+    "loadError": "โหลดคอร์สไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "completed": "เรียนจบแล้ว"
   },
   "progress": {
     "lessonsCompleted": "เรียนจบแล้ว {done}/{total} บทเรียน"
   },
   "aiAssistant": {
-    "title": "ผู้ช่วย AI",
+    "title": "ติวเตอร์ AI",
     "groundedBadge": "อ้างอิงจากบทเรียนของคุณ",
     "welcomeTitle": "สวัสดี พบกับติวเตอร์ AI ของคุณ",
     "welcomeBody": "สามารถสอบถามเนื้อหาบทเรียนได้ทุกประเด็น ระบบจะตอบโดยอ้างอิงจากเนื้อหาคอร์สจริง พร้อมระบุแหล่งที่มาของคำตอบ",
-    "placeholder": "ถามเกี่ยวกับคอร์สนี้…",
+    "placeholder": "ถามเกี่ยวกับบทเรียนของคุณ…",
     "send": "ส่ง",
     "referencesLabel": "แหล่งอ้างอิง",
     "waitingForAnswer": "กำลังรอคำตอบ",
@@ -86,7 +82,8 @@
     "askAiTutor": "ถามติวเตอร์ AI:",
     "navigate": "เลื่อน",
     "select": "เลือก",
-    "close": "ปิด"
+    "close": "ปิด",
+    "noMatches": "ไม่พบบทเรียนที่ตรงกัน ยังถามติวเตอร์ได้"
   },
   "landing": {
     "heroTitle": "เชี่ยวชาญทุกทักษะซอฟต์แวร์ ไปพร้อมติวเตอร์ AI เคียงข้างคุณ",
@@ -136,11 +133,9 @@
   },
   "courses": {
     "title": "สำรวจคอร์สเรียน",
-    "subtitlePrefix": "เรียนต่อจากที่ค้างไว้ หรือเริ่มบทเรียนใหม่ กด",
-    "subtitleSuffix": "เพื่อไปยังบทเรียนที่ต้องการทันที",
     "noCourses": "ยังไม่มีคอร์สเรียน",
-    "cantReach": "ไม่สามารถเชื่อมต่อ mindspace-api ได้",
-    "loadError": "โหลดรายการคอร์สเรียนไม่สำเร็จ ตรวจสอบว่า mindspace-api กำลังทำงานที่พอร์ต 8080 แล้วลองใหม่อีกครั้ง",
+    "cantReach": "โหลดคอร์สไม่สำเร็จ",
+    "loadError": "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง เซิร์ฟเวอร์อาจใช้เวลาเริ่มทำงานถึงหนึ่งนาที",
     "searchPlaceholder": "ค้นหาคอร์สจากชื่อหรือหัวข้อ…",
     "searchLabel": "ค้นหาคอร์ส",
     "categoryLabel": "หมวดหมู่",
@@ -160,7 +155,8 @@
     "noMatchesBody": "ลองเปลี่ยนคำค้นหา หรือล้างตัวกรอง",
     "duration": "~{minutes} นาที",
     "durationHours": "~{hours} ชม. {minutes} นาที",
-    "durationHoursOnly": "~{hours} ชม."
+    "durationHoursOnly": "~{hours} ชม.",
+    "subtitle": "เรียนต่อจากที่ค้างไว้ หรือเริ่มเรื่องใหม่"
   },
   "lesson": {
     "minRead": "อ่าน {count} นาที",
@@ -169,7 +165,25 @@
     "previous": "ก่อนหน้า",
     "next": "ถัดไป",
     "loadError": "โหลดบทเรียนนี้ไม่สำเร็จ",
-    "loadErrorBody": "บทเรียนนี้อาจไม่มีอยู่ หรือ mindspace-api ไม่ได้ทำงานที่พอร์ต 8080"
+    "loadErrorBody": "บทเรียนอาจถูกย้าย หรือเซิร์ฟเวอร์ไม่ตอบสนอง ลองอีกครั้งในอีกหนึ่งนาที",
+    "onThisPage": "ในหน้านี้",
+    "tabRead": "อ่าน",
+    "openLab": "ไปที่แล็บ",
+    "labStatus": "ผ่านแล็บ {passed}/{total}",
+    "askTutor": "ถามติวเตอร์",
+    "nextUp": "บทเรียนถัดไป",
+    "lastLesson": "นี่คือบทเรียนสุดท้ายของคอร์สนี้",
+    "resizeLab": "ปรับขนาดช่องบทเรียนและแล็บ",
+    "courseThread": "บทเรียนในคอร์สนี้",
+    "inThisCourse": "ในคอร์สนี้",
+    "lessonOf": "บทที่ {current} จาก {total}",
+    "checklist": "รายการที่ต้องทำ",
+    "goalRead": "อ่านบทเรียนนี้",
+    "goalLab": "ผ่านแล็บ",
+    "goalMark": "ทำเครื่องหมายว่าอ่านแล้ว",
+    "keyHint": "บทเรียน",
+    "nextShort": "ถัดไป",
+    "backShort": "ย้อนกลับ"
   },
   "lab": {
     "title": "Code Lab",
@@ -189,14 +203,18 @@
     "consoleOutput": "ผลลัพธ์คอนโซล",
     "noOutput": "โค้ดรันสำเร็จ แต่ไม่มีผลลัพธ์ออกทางคอนโซล",
     "hideInstructions": "ซ่อนคำอธิบาย",
-    "showInstructions": "แสดงคำอธิบาย"
+    "showInstructions": "แสดงคำอธิบาย",
+    "editor": "ช่องแก้ไขโค้ด",
+    "escHint": "แล้วกด Tab เพื่อออกจากช่องโค้ด",
+    "pass": "ผ่าน",
+    "fail": "ไม่ผ่าน"
   },
   "error": {
     "errorCode": "ข้อผิดพลาด {code}",
     "notFoundTitle": "ไม่พบหน้านี้",
     "notFoundBody": "บทเรียนหรือหน้าที่คุณกำลังหาอาจถูกย้ายไปแล้ว",
     "genericTitle": "เกิดข้อผิดพลาดบางอย่าง",
-    "genericBody": "ข้อผิดพลาดนี้เกิดจากระบบของเรา — แอปพลิเคชันพบข้อผิดพลาดที่ไม่คาดคิด อาจเนื่องมาจาก mindspace-api ไม่ได้เชื่อมต่ออยู่",
+    "genericBody": "เกิดข้อผิดพลาดที่ไม่คาดคิดในแอป ลองอีกครั้งในอีกหนึ่งนาที",
     "goToCourses": "ไปที่คอร์สเรียน",
     "reconnect": "เชื่อมต่อใหม่",
     "home": "หน้าแรก"
@@ -208,7 +226,7 @@
     "legendNext": "บทถัดไป",
     "legendUpcoming": "ยังไม่ถึง",
     "listViewLink": "สลับไปมุมมองรายการ",
-    "loadError": "โหลดแผนที่ทักษะไม่สำเร็จ — mindspace-api อาจออฟไลน์อยู่",
+    "loadError": "โหลดแผนที่ทักษะไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "noCourses": "ยังไม่มีคอร์สให้ทำแผนที่"
   },
   "admin": {
@@ -226,8 +244,6 @@
     "emptyBody": "เมื่อคุณเริ่มบทเรียนแรก คอร์สนั้นจะปรากฏที่นี่ให้คุณกลับมาเรียนต่อได้ทุกเมื่อ"
   },
   "dashboard": {
-    "navDashboard": "หน้าแรก",
-    "navExplore": "สำรวจคอร์สเรียน",
     "navMyCourses": "คอร์สของฉัน",
     "title": "ยินดีต้อนรับกลับ, {name}",
     "subtitle": "เรียนต่อจากที่ค้างไว้ หรือค้นหาสิ่งใหม่ที่น่าเรียนรู้",
@@ -270,11 +286,47 @@
     "loginPromptBody": "ความคืบหน้าบทเรียนของคุณถูกเก็บไว้ในเบราว์เซอร์นี้ — เข้าสู่ระบบเพื่อผูกกับบัญชีของคุณและเรียนต่อจากที่ค้างไว้"
   },
   "badges": {
-    "first-lesson": { "title": "บทเรียนแรก", "description": "เรียนจบบทเรียนแรกของคุณ" },
-    "getting-started": { "title": "เริ่มต้นได้ดี", "description": "เรียนจบ 5 บทเรียน" },
-    "three-day-streak": { "title": "ต่อเนื่อง 3 วัน", "description": "เรียนต่อเนื่อง 3 วันติดต่อกัน" },
-    "dedicated-learner": { "title": "นักเรียนตัวยง", "description": "เรียนจบ 10 บทเรียน" },
-    "course-champion": { "title": "เจ้าแห่งคอร์ส", "description": "เรียนจบคอร์สเต็มรูปแบบ" },
-    "week-streak": { "title": "ต่อเนื่อง 1 สัปดาห์", "description": "เรียนต่อเนื่อง 7 วันติดต่อกัน" }
+    "first-lesson": {
+      "title": "บทเรียนแรก",
+      "description": "เรียนจบบทเรียนแรกของคุณ"
+    },
+    "getting-started": {
+      "title": "เริ่มต้นได้ดี",
+      "description": "เรียนจบ 5 บทเรียน"
+    },
+    "three-day-streak": {
+      "title": "ต่อเนื่อง 3 วัน",
+      "description": "เรียนต่อเนื่อง 3 วันติดต่อกัน"
+    },
+    "dedicated-learner": {
+      "title": "นักเรียนตัวยง",
+      "description": "เรียนจบ 10 บทเรียน"
+    },
+    "course-champion": {
+      "title": "เจ้าแห่งคอร์ส",
+      "description": "เรียนจบคอร์สเต็มรูปแบบ"
+    },
+    "week-streak": {
+      "title": "ต่อเนื่อง 1 สัปดาห์",
+      "description": "เรียนต่อเนื่อง 7 วันติดต่อกัน"
+    }
+  },
+  "shell": {
+    "today": "วันนี้",
+    "overview": "ภาพรวม",
+    "courses": "คอร์ส",
+    "map": "แผนที่",
+    "admin": "แอดมิน",
+    "tutor": "ติวเตอร์",
+    "search": "ค้นหาบทเรียน",
+    "lessons": "บทเรียน",
+    "showLessons": "แสดงรายการบทเรียน",
+    "hideLessons": "ซ่อนรายการบทเรียน",
+    "account": "บัญชีและความคืบหน้า",
+    "primaryNav": "เมนูหลัก",
+    "skipToContent": "ข้ามไปยังเนื้อหา",
+    "menu": "เมนู",
+    "progress": "ความคืบหน้า",
+    "themeSwitch": "ธีม"
   }
 }

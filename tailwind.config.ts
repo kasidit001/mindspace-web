@@ -1,60 +1,67 @@
 import type { Config } from 'tailwindcss'
 import typography from '@tailwindcss/typography'
 
+/** A design token defined as space-separated RGB channels in
+ *  ~/assets/css/tailwind.css. Light and dark values live there, so markup that
+ *  uses these colors needs no `dark:` variants. */
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`
+
+/** `bg-<name>` is the fill, `text-<name>-ink` is readable text in that hue. */
+const meaning = (name: string) => ({ DEFAULT: token(name), ink: token(`${name}-ink`) })
+
+const UI_FONT = ['"JetBrains Mono"', '"Sarabun"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+const READING_FONT = UI_FONT
+
 export default <Partial<Config>>{
   darkMode: 'class',
   theme: {
     extend: {
+      /* The reference's three layouts: desktop from 1200px, tablet from 960px. */
+      screens: { tab: '960px', desk: '1200px' },
       /**
-       * "Constructor": the site's sixth identity — a dark-mode-first,
-       * developer-focused SaaS dashboard look (reference: Spline.one's
-       * "Constructor UI System"), replacing "Atelier"'s quiet editorial
-       * calm with a structured, high-density bento-grid aesthetic. One
-       * clean geometric sans (Inter) for every role — display, body, UI —
-       * rather than splitting the job across a display face and a body
-       * face; this identity reads as a developer tool, not an editorial
-       * site, and a single consistent face is more legible at the small
-       * sizes a data-dense dashboard needs. JetBrains Mono stays for real
-       * code only, same as the last few identities. Electric Indigo
-       * (`accent`) is the primary action/active-status color; a new
-       * neon-lime family (`lime`) marks positive metrics/sparkline trends
-       * specifically, so "this number is up" has its own color distinct
-       * from "click this button."
-       *
-       * Inter has no Thai glyphs, so Thai copy still falls back to Sarabun
-       * in every stack (see nuxt.config.ts's app.head comment for why it's
-       * loaded via a direct Google Fonts <link> rather than through
-       * @nuxt/fonts like Inter/JetBrains Mono).
+       * "Study desk": warm paper, near-black ink, and one typeface for the
+       * whole interface. Lesson prose is the exception — long text is set in
+       * a reading face. Sarabun covers Thai in both stacks.
        */
       fontFamily: {
-        sans: ['"Inter"', '"Sarabun"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['"Inter"', '"Sarabun"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        serif: ['"Inter"', '"Sarabun"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', '"Sarabun"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+        sans: UI_FONT,
+        display: UI_FONT,
+        mono: UI_FONT,
+        reading: READING_FONT
+      },
+      fontSize: {
+        /* 12px is the floor: nothing in the interface is set smaller. */
+        label: ['0.75rem', { lineHeight: '1.4' }],
+        ui: ['0.8125rem', { lineHeight: '1.4' }],
+        title: ['1.875rem', { lineHeight: '1.12', letterSpacing: '-0.015em' }]
       },
       colors: {
-        // Clean near-white canvas by day; a near-black, very slightly
-        // blue-tinted `#0B0C10` by night — the dashboard's primary,
-        // highest-visibility surface. Cards are a step up in luminance
-        // (`surface`) from the canvas they sit on, with a razor-thin
-        // white/10 border doing the separation, not a heavy shadow.
-        canvas: {
-          DEFAULT: '#F7F8FA',
-          dark: '#0B0C10'
-        },
-        surface: {
-          DEFAULT: '#FFFFFF',
-          dark: '#1A1C23'
-        },
-        divider: {
-          DEFAULT: '#E5E7EB',
-          dark: 'rgba(255, 255, 255, 0.08)'
-        },
-        // Electric Indigo (`accent`) — the primary action color: CTAs,
-        // active/selected status, key metrics. Used sparingly against an
-        // otherwise near-monochrome dashboard, per the reference's "one
-        // loud color" rule. Still needs WHITE text on filled chips/buttons
-        // (400/500/600 are all mid-to-high saturation).
+        paper: { DEFAULT: token('paper'), 2: token('paper-2') },
+        sheet: token('sheet'),
+        card: token('card'),
+        raised: token('raised'),
+        ink: token('ink'),
+        'ink-2': token('ink-2'),
+        muted: { DEFAULT: token('muted'), 2: token('muted-2') },
+        line: { DEFAULT: token('line'), soft: token('line-soft'), strong: token('line-strong') },
+        edge: token('edge'),
+        'bar-edge': token('bar-edge'),
+        /* Each hue has exactly one meaning. */
+        action: meaning('action'), // where you are, and the main thing to do
+        done: meaning('done'), // completed or passed
+        tutor: meaning('tutor'), // anything the AI tutor says or does
+        note: meaning('note'), // hints and asides
+        problem: meaning('problem'), // errors and failed checks
+        orange: meaning('orange'),
+        blue: meaning('blue'),
+
+        /* ------------------------------------------------------------
+           Legacy names, still used by pages that have not been moved to
+           the tokens above. Delete each one with its last use.
+        ------------------------------------------------------------ */
+        canvas: { DEFAULT: '#F1EDE4', dark: '#1C1C20' },
+        surface: { DEFAULT: '#FAF7F0', dark: '#24242A' },
+        divider: { DEFAULT: '#D9D2C4', dark: '#3A3940' },
         accent: {
           50: '#EEF0FF',
           100: '#E0E3FF',
@@ -65,9 +72,6 @@ export default <Partial<Config>>{
           700: '#4338CA',
           900: '#312E81'
         },
-        // Neon lime (`lime`) — positive metrics and upward sparkline
-        // trends specifically, kept distinct from the indigo accent so
-        // "this number is up" never gets confused with "click this."
         lime: {
           50: '#F7FEE7',
           100: '#ECFCCB',
@@ -78,9 +82,6 @@ export default <Partial<Config>>{
           700: '#4D7C0F',
           900: '#365314'
         },
-        // Violet (`ai`) marks anything AI/tutor-related — badges, the chat
-        // chrome, the "AI Brain" mark — kept a distinct hue from the
-        // primary indigo so AI-attributed UI still reads as its own thing.
         ai: {
           50: '#FAF5FF',
           100: '#F3E8FF',
@@ -91,11 +92,6 @@ export default <Partial<Config>>{
           700: '#7E22CE',
           900: '#4C1D95'
         },
-        // Semantic status colors — new in this pass, for alert/health-style
-        // badges (risk levels, form states) the old 2-color terminal
-        // palette had no vocabulary for. `400` is the dark-mode text/icon
-        // shade, matching the accent/ai convention (bright enough to read
-        // on a near-black surface; 500+ are for light-mode text and fills).
         critical: {
           50: '#FEF2F2',
           100: '#FEE2E2',
@@ -113,53 +109,80 @@ export default <Partial<Config>>{
         success: { 50: '#ECFDF5', 400: '#34D399', 500: '#10B981', 600: '#059669', 700: '#047857' }
       },
       boxShadow: {
-        // A soft, diffuse card shadow — the "this floats" signal now,
-        // replacing the old terminal's glow rings and hard offset shadows.
-        card: '0 1px 2px 0 rgb(15 23 42 / 0.04), 0 8px 24px -8px rgb(15 23 42 / 0.10)',
-        'card-dark': '0 1px 2px 0 rgb(0 0 0 / 0.2), 0 8px 24px -8px rgb(0 0 0 / 0.45)'
+        pop: 'inset 0 1px 0 var(--hi-strong), 1.5px 2.5px 0 0 rgb(var(--drop))',
+        sheet: 'var(--sheet-shadow)',
+        card: 'var(--sheet-shadow)',
+        'card-dark': 'var(--sheet-shadow)'
       },
-      typography: ({ theme }: { theme: (path: string) => string }) => ({
-        DEFAULT: {
-          css: {
-            maxWidth: 'none',
-            fontSize: '1rem',
-            lineHeight: '1.75',
-            '--tw-prose-links': theme('colors.accent.700'),
-            '--tw-prose-invert-links': theme('colors.accent.400'),
-            a: { fontWeight: '500', textDecoration: 'none' },
-            'a:hover': { textDecoration: 'underline' },
-            p: { marginTop: '1.25em', marginBottom: '1.25em' },
-            'h1, h2, h3': { marginTop: '2em', marginBottom: '0.75em', letterSpacing: '-0.005em', fontWeight: '700' },
-            'ul, ol': { marginTop: '1.25em', marginBottom: '1.25em' },
-            li: { marginTop: '0.35em', marginBottom: '0.35em' },
-            blockquote: {
-              fontStyle: 'normal',
-              fontWeight: '400',
-              borderLeftWidth: '3px',
-              borderLeftColor: theme('colors.accent.400'),
-              color: 'inherit',
-              opacity: '0.85'
-            },
-            /**
-             * The shiki-highlighted <pre> is handled by our custom ProsePre
-             * component (padding, border, copy button, line numbers) — reset
-             * typography's own pre/code chrome so the two don't double up.
-             */
-            pre: {
-              marginTop: '1.5em',
-              marginBottom: '1.5em',
-              backgroundColor: 'transparent',
-              padding: '0'
-            },
-            code: { fontFamily: theme('fontFamily.mono').join(', '), fontWeight: '500' },
-            'code::before': { content: 'none' },
-            'code::after': { content: 'none' },
-            table: { fontSize: '0.9em' },
-            thead: { borderBottomColor: theme('colors.divider.DEFAULT') },
-            'thead th': { fontWeight: '600' }
+      transitionTimingFunction: {
+        spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        out: 'cubic-bezier(0.2, 0.7, 0.2, 1)'
+      },
+      typography: () => {
+        const rgb = (name: string) => `rgb(var(--${name}))`
+        // Both the normal and the invert set point at the same tokens, so
+        // lesson text follows the theme with or without `prose-invert`.
+        const vars = Object.fromEntries(
+          Object.entries({
+            body: 'ink-2', headings: 'ink', lead: 'ink-2', links: 'action-ink', bold: 'ink',
+            counters: 'muted', bullets: 'edge', hr: 'line', quotes: 'ink', 'quote-borders': 'edge',
+            captions: 'muted', kbd: 'ink', code: 'ink', 'pre-code': 'ink', 'pre-bg': 'sheet',
+            'th-borders': 'edge', 'td-borders': 'line'
+          }).flatMap(([key, value]) => [
+            [`--tw-prose-${key}`, rgb(value)],
+            [`--tw-prose-invert-${key}`, rgb(value)]
+          ])
+        )
+        return {
+          DEFAULT: {
+            css: {
+              ...vars,
+              maxWidth: '70ch',
+              fontFamily: UI_FONT.join(', '),
+              fontSize: '0.84375rem',
+              lineHeight: '1.7',
+              p: { marginTop: '1.15em', marginBottom: '1.15em' },
+              a: {
+                fontWeight: '600',
+                textDecorationLine: 'underline',
+                textDecorationThickness: '1px',
+                textUnderlineOffset: '3px'
+              },
+              'a:hover': { textDecorationThickness: '2px' },
+              'h1, h2, h3, h4': { fontFamily: UI_FONT.join(', '), letterSpacing: '-0.01em' },
+              h2: { fontSize: '1.45em', fontWeight: '800', lineHeight: '1.25', marginTop: '2.2em', marginBottom: '0.8em' },
+              h3: { fontSize: '1.15em', fontWeight: '800', marginTop: '1.8em', marginBottom: '0.6em' },
+              h4: { fontSize: '1em', fontWeight: '700' },
+              'ul, ol': { marginTop: '1.15em', marginBottom: '1.15em' },
+              li: { marginTop: '0.35em', marginBottom: '0.35em' },
+              // A quote is an aside, so it reads as a note stuck in the margin.
+              blockquote: {
+                fontStyle: 'normal',
+                fontWeight: '400',
+                quotes: 'none',
+                backgroundColor: 'rgb(var(--tutor) / 0.55)',
+                border: '1px solid rgb(var(--line-strong))',
+                borderRadius: '10px',
+                padding: '0.2em 1.1em'
+              },
+              img: { borderRadius: '8px', border: '1px solid rgb(var(--line))' },
+              /* ~/components/mdc/ProsePre owns the code block chrome. */
+              pre: {
+                marginTop: '0',
+                marginBottom: '0',
+                backgroundColor: 'transparent',
+                padding: '0',
+                borderRadius: '0'
+              },
+              code: { fontFamily: UI_FONT.join(', '), fontWeight: '400', fontSize: '0.92em' },
+              'code::before': { content: 'none' },
+              'code::after': { content: 'none' },
+              table: { fontSize: '0.92em' },
+              'thead th': { fontFamily: UI_FONT.join(', '), fontWeight: '700' }
+            }
           }
         }
-      })
+      }
     }
   },
   plugins: [typography]
