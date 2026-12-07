@@ -1,5 +1,9 @@
 export interface CodeLabCheck {
   label: string
+  /** i18n key (+ params) for built-in checks, so the UI can translate them;
+   *  labels from a lab's own test code have none and are shown as written. */
+  labelKey?: string
+  labelParams?: Record<string, string | number>
   pass: boolean
   actual: unknown
   expected: unknown

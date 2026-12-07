@@ -9,6 +9,7 @@ const SET_SIZE = 8
 const { data: drills, status, error } = useDrills()
 const practice = usePracticeStore()
 const { t } = useLanguage()
+const { courseTitle, tagLabel } = useCourseLabels()
 
 const mounted = ref(false)
 onMounted(() => { mounted.value = true })
@@ -18,7 +19,7 @@ const levelFilter = ref<'all' | 'beginner' | 'intermediate' | 'advanced'>('all')
 
 const courses = computed(() => {
   const seen = new Map<string, string>()
-  for (const d of drills.value ?? []) seen.set(d.courseSlug, d.courseTitle)
+  for (const d of drills.value ?? []) seen.set(d.courseSlug, courseTitle(d.courseSlug, d.courseTitle))
   return [...seen].map(([slug, title]) => ({ slug, title }))
 })
 
@@ -95,7 +96,7 @@ const rusty = computed(() => {
     const card = practice.cards[d.id]
     if (!card) continue
     const key = `${d.courseSlug}|${d.section ?? d.lessonTitle}`
-    const g = groups.get(key) ?? { label: `${d.courseTitle} · ${d.section ?? d.lessonTitle}`, due: 0, missed: 0 }
+    const g = groups.get(key) ?? { label: `${courseTitle(d.courseSlug, d.courseTitle)} · ${d.section ?? d.lessonTitle}`, due: 0, missed: 0 }
     if (practice.isDue(d.id)) g.due += 1
     g.missed += card.lapses
     groups.set(key, g)
@@ -168,7 +169,7 @@ watch([courseFilter, levelFilter], () => stop())
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="flex flex-wrap items-center gap-2 text-ui">
             <UiTag :tone="practice.seen(current.id) ? 'action' : 'done'">{{ practice.seen(current.id) ? t('practice.dueLabel') : t('practice.newLabel') }}</UiTag>
-            <span class="font-bold">{{ current.courseTitle }}</span>
+            <span class="font-bold">{{ courseTitle(current.courseSlug, current.courseTitle) }}</span>
             <span class="text-muted">· {{ current.section ?? current.lessonTitle }}</span>
           </p>
           <span class="text-label font-bold tabular-nums text-muted">{{ t('practice.progress', { current: index + 1, total: queue.length }) }}</span>

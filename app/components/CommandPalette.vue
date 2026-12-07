@@ -7,6 +7,7 @@ const { data: courses, error } = useCourses()
 const { completedIn, isDone } = useCourseTotals()
 const { ask } = useChatAsk()
 const { t, lang } = useLanguage()
+const { courseTitle, tagLabel } = useCourseLabels()
 
 const open = useCommandPaletteOpen()
 const tutorOpen = useChatDrawerOpen()
@@ -30,7 +31,7 @@ const groups = computed(() => {
   const q = query.value.trim().toLowerCase()
   let index = 0
   return (courses.value ?? []).flatMap((course) => {
-    const courseMatches = course.title.toLowerCase().includes(q)
+    const courseMatches = `${course.title} ${courseTitle(course.slug, course.title)}`.toLowerCase().includes(q)
     const options: Option[] = [...course.lessons]
       .sort((a, b) => a.order - b.order)
       .map((lesson) => ({ lesson, title: pickLocalized(lesson.titleEn, lesson.titleTh, lang.value) }))
@@ -142,9 +143,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydownGlobal))
       </p>
 
       <div :id="listId" role="listbox" :aria-label="t('shell.search')" class="scrollbar-thin min-h-0 overflow-y-auto px-2.5 pb-2.5 pt-1">
-        <div v-for="group in groups" :key="group.course.id" role="group" :aria-label="group.course.title">
+        <div v-for="group in groups" :key="group.course.id" role="group" :aria-label="courseTitle(group.course.slug, group.course.title)">
           <div class="flex items-baseline justify-between gap-3 px-3 pb-1.5 pt-3.5 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-muted" aria-hidden="true">
-            <span class="truncate">{{ group.course.title }}</span>
+            <span class="truncate">{{ courseTitle(group.course.slug, group.course.title) }}</span>
             <span class="shrink-0 font-semibold normal-case tracking-[0.02em] text-muted-2 tabular-nums">{{ completedIn(group.course) }}/{{ group.course.lessons.length }}</span>
           </div>
           <div

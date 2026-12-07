@@ -23,6 +23,7 @@ const { data: courses, status } = useCourses()
 const progress = useProgressStore()
 const { user } = useAuth()
 const { t, lang } = useLanguage()
+const { courseTitle, tagLabel } = useCourseLabels()
 
 // Same hydration-safety pattern as layouts/course.vue and courses/index.vue:
 // progress is localStorage-only, unknown to the server, so checkmarks/
@@ -450,7 +451,7 @@ const exploreCourses = computed(() => {
                   <div class="flex min-w-0 items-center gap-3">
                     <TechLogo :tech="getCourseTech(course)" :size="40" />
                     <div class="min-w-0">
-                      <h3 class="truncate font-semibold leading-snug">{{ course.title }}</h3>
+                      <h3 class="truncate font-semibold leading-snug">{{ courseTitle(course.slug, course.title) }}</h3>
                       <span
                         class="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
                         :class="levelBadgeClass[getCourseLevel(course)]"

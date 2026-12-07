@@ -1,5 +1,6 @@
 <script setup lang="ts">
 defineProps<{ columns: string[]; rows: unknown[][]; caption?: string }>()
+const { t } = useLanguage()
 const show = (v: unknown) => (v === null || v === undefined ? 'NULL' : String(v))
 </script>
 
@@ -17,7 +18,7 @@ const show = (v: unknown) => (v === null || v === undefined ? 'NULL' : String(v)
           <tr v-for="(r, i) in rows" :key="i" class="border-b border-line last:border-0">
             <td v-for="(v, j) in r" :key="j" class="whitespace-nowrap px-3 py-1" :class="{ 'text-muted italic': v === null || v === undefined }">{{ show(v) }}</td>
           </tr>
-          <tr v-if="!rows.length"><td :colspan="columns.length || 1" class="px-3 py-2 text-muted">0 rows</td></tr>
+          <tr v-if="!rows.length"><td :colspan="columns.length || 1" class="px-3 py-2 text-muted">{{ t('lab.zeroRows') }}</td></tr>
         </tbody>
       </table>
     </div>

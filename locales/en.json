@@ -5,7 +5,8 @@
     "lessons": "lessons",
     "course": "course",
     "courses": "courses",
-    "close": "Close"
+    "close": "Close",
+    "diagramError": "Failed to render diagram"
   },
   "code": {
     "copy": "Copy",
@@ -218,7 +219,14 @@
     "predictLabel": "Predict the output, one line per printed line",
     "predictPlaceholder": "first line\nsecond line",
     "realOutput": "What Node printed",
-    "drillTitle": "Practice"
+    "drillTitle": "Practice",
+    "rowsCount": "{n} rows",
+    "checkColumns": "Returns the expected columns, in order",
+    "checkCount": "Returns {n} rows",
+    "checkCountOne": "Returns 1 row",
+    "checkRowsOrdered": "Rows match, in the same order",
+    "checkRows": "Rows match the expected values",
+    "zeroRows": "0 rows"
   },
   "error": {
     "errorCode": "Error {code}",
@@ -436,5 +444,38 @@
     "finalTitle": "Your pace is the right pace.",
     "finalBody": "No account needed. Sign up to keep your progress across devices.",
     "finalSecondary": "Create an account"
+  },
+  "courseTitles": {
+    "typescript-oop": "TypeScript OOP",
+    "docker-for-beginners": "Docker for Beginners",
+    "react-ui-patterns": "React UI Patterns",
+    "go-microservices": "Go Microservices",
+    "claude-agent-skills": "Claude Agent Skills",
+    "nuxt-for-vue-developers": "Nuxt",
+    "harness-agent-for-software-engineers": "Harness Agent for Software Engineers",
+    "claude-code-agent-harness": "Claude Code — Agent Harness",
+    "sql-advanced-querying": "SQL Advanced Querying",
+    "sql-foundations": "SQL Foundations",
+    "sql-performance-and-design": "SQL Performance & Database Design",
+    "node-js-mastery": "Node.js Mastery",
+    "typescript-mastery": "TypeScript Mastery",
+    "secinsight-ui-layers": "SecInsight UI: Tracing the Codebase by Layers",
+    "secinsight-api-layers": "SecInsight API"
+  },
+  "tags": {
+    "ai-agents": "AI Agents",
+    "backend": "Backend",
+    "databases": "Databases",
+    "devops": "DevOps",
+    "claude": "Claude",
+    "docker": "Docker",
+    "go": "Go",
+    "javascript": "JavaScript",
+    "node-js": "Node.js",
+    "nuxt": "Nuxt",
+    "react": "React",
+    "sql": "SQL",
+    "typescript": "TypeScript",
+    "vue": "Vue"
   }
 }

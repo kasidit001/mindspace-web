@@ -10,6 +10,7 @@ const route = useRoute()
 const { data: courses, status, error } = useCourses()
 const progress = useProgressStore()
 const { t, lang } = useLanguage()
+const { courseTitle, tagLabel } = useCourseLabels()
 
 const course = computed(() => courses.value?.find((c) => c.slug === route.params.slug) ?? null)
 const lessons = computed(() => [...(course.value?.lessons ?? [])].sort((a, b) => a.order - b.order))
@@ -61,7 +62,7 @@ function pick(l: LessonSummary) { selected.value = l; open.value = true }
         <div class="flex min-w-0 items-center gap-4">
           <TechLogo :tech="getCourseTech(course)" :size="52" />
           <div class="min-w-0">
-            <h1 class="text-[clamp(1.75rem,4.5vw,2.75rem)] font-extrabold leading-tight tracking-tight">{{ course.title }}</h1>
+            <h1 class="text-[clamp(1.75rem,4.5vw,2.75rem)] font-extrabold leading-tight tracking-tight">{{ courseTitle(course.slug, course.title) }}</h1>
             <p v-if="course.descriptionEn" class="mt-1 max-w-xl text-sm text-muted">{{ pickLocalized(course.descriptionEn, course.descriptionTh, lang) }}</p>
           </div>
         </div>
@@ -101,7 +102,7 @@ function pick(l: LessonSummary) { selected.value = l; open.value = true }
 
     <UiDrawer v-model="open" :title="selected ? label(selected) : ''">
       <div v-if="selected && course" class="space-y-5">
-        <p class="text-sm text-muted">{{ course.title }}</p>
+        <p class="text-sm text-muted">{{ courseTitle(course.slug, course.title) }}</p>
         <ul class="flex list-none flex-wrap gap-2 p-0 text-xs">
           <li class="inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-1"><Clock :size="12" :stroke-width="2" aria-hidden="true" />{{ t('map.minutes', { n: selected.readingMinutes || 1 }) }}</li>
           <li class="inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-1"><FileText :size="12" :stroke-width="2" aria-hidden="true" />{{ t(`dashboard.contentType.${selected.contentType}`) }}</li>
