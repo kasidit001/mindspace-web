@@ -10,6 +10,7 @@ const { data: courses, status } = useCourses()
 const progress = useProgressStore()
 const { user } = useAuth()
 const { t } = useLanguage()
+const { courseTitle, tagLabel } = useCourseLabels()
 
 // Same hydration-safety pattern as dashboard.vue/courses/index.vue: progress
 // is localStorage-only, unknown to the server until mounted on the client.
@@ -102,11 +103,11 @@ const myCourses = computed(() => {
             </UiTag>
             <span class="text-label font-bold tabular-nums text-muted">{{ progressPercent(course) }}%</span>
           </div>
-          <h3 class="mt-3 font-bold leading-snug">{{ course.title }}</h3>
+          <h3 class="mt-3 font-bold leading-snug">{{ courseTitle(course.slug, course.title) }}</h3>
           <p class="mt-1 text-label text-muted">
             {{ t('progress.lessonsCompleted', { done: completedCount(course), total: course.lessons.length }) }}
           </p>
-          <UiProgress class="mt-3" :value="progressPercent(course)" :label="course.title" />
+          <UiProgress class="mt-3" :value="progressPercent(course)" :label="courseTitle(course.slug, course.title)" />
           <span class="mt-3 inline-flex items-center gap-1 text-ui font-bold">
             {{ actionLabel(course) }}
             <ArrowRight :size="14" :stroke-width="2" aria-hidden="true" />

@@ -60,5 +60,12 @@ export function useLanguage() {
     return interpolate(value, params)
   }
 
-  return { lang, setLang, toggle, t }
+  /** True when a translation exists, so callers can fall back to API data
+   *  without tripping the missing-key warning in t(). */
+  function te(path: string): boolean {
+    const dict = dictionaries[lang.value] ?? dictionaries.en
+    return typeof (getPath(dict, path) ?? getPath(dictionaries.en, path)) === 'string'
+  }
+
+  return { lang, setLang, toggle, t, te }
 }

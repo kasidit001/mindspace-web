@@ -7,6 +7,7 @@ import { getCourseTech } from '~/utils/courseTech'
 const { data: courses } = useCourses()
 const { data: drills } = useDrills()
 const { t } = useLanguage()
+const { courseTitle, tagLabel } = useCourseLabels()
 
 // ---- retention chart (illustrative model) ---------------------------------
 const DAYS = 30
@@ -110,7 +111,7 @@ const statValue = (x: { key: string; v: number }) => (motionOn.value && x.key in
 
 // ---- ticker: real course titles, repeated so the loop has no seam ---------
 const tickerItems = computed(() => {
-  const titles = (courses.value ?? []).map((c) => c.title)
+  const titles = (courses.value ?? []).map((c) => courseTitle(c.slug, c.title))
   return titles.length ? [...titles, ...titles] : []
 })
 
@@ -266,7 +267,7 @@ function firstLessonId(course: { lessons: { id: string; order: number }[] }): st
               <ArrowUpRight :size="20" :stroke-width="2" class="tile-arrow" aria-hidden="true" />
             </div>
             <div class="min-w-0 flex-1">
-              <p class="text-lg font-bold leading-snug tracking-tight">{{ course.title }}</p>
+              <p class="text-lg font-bold leading-snug tracking-tight">{{ courseTitle(course.slug, course.title) }}</p>
               <p v-if="course.descriptionEn" class="tile-meta mt-1 line-clamp-2 text-sm">{{ course.descriptionEn }}</p>
             </div>
             <p class="tile-meta border-t border-dashed border-current pt-3 font-mono text-[11px] uppercase tracking-wider">{{ t(levelLabelKey[getCourseLevel(course)]) }} · {{ course.lessons.length }} {{ t('home.lessonsShort') }}<template v-if="drillsByCourse.get(course.slug)"> · {{ drillsByCourse.get(course.slug) }} {{ t('home.drillsShort') }}</template></p>

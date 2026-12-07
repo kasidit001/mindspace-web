@@ -5,13 +5,15 @@ import type { CodeLabResult, CodePreviewResult } from '~/utils/runCodeLab'
 import type { SqlResult } from '~/utils/runSqlLab'
 
 const props = defineProps<{ labs: LessonLab[] }>()
+const { lang } = useLanguage()
+const localLabs = computed(() => props.labs.map((l) => localizeLab(l, lang.value)))
 const emit = defineEmits<{ passed: []; progress: [passedCount: number]; attempt: [labId: string, pass: boolean] }>()
 
 const { t } = useLanguage()
 const progress = useProgressStore()
 
 const activeIndex = ref(0)
-const activeLab = computed<LessonLab>(() => props.labs[activeIndex.value]!)
+const activeLab = computed<LessonLab>(() => localLabs.value[activeIndex.value]!)
 
 // The instructions fold away to give the editor and results more room.
 const instructionsOpen = ref(true)
@@ -22,22 +24,22 @@ const editorHintId = useId()
 // Per-lab state, keyed by lab id, so switching the active lab (or coming
 // back to one already attempted) doesn't lose anything.
 const codeByLab = reactive<Record<string, string>>(
-  Object.fromEntries(props.labs.map((l) => [l.id, l.starterCode]))
+  Object.fromEntries(localLabs.value.map((l) => [l.id, l.starterCode]))
 )
 const resultByLab = reactive<Record<string, CodeLabResult | null>>(
-  Object.fromEntries(props.labs.map((l) => [l.id, null]))
+  Object.fromEntries(localLabs.value.map((l) => [l.id, null]))
 )
 const runningByLab = reactive<Record<string, boolean>>(
-  Object.fromEntries(props.labs.map((l) => [l.id, false]))
+  Object.fromEntries(localLabs.value.map((l) => [l.id, false]))
 )
 // "Run Code" (ungraded — just execute and show console output) is kept
 // separate from "Submit Answer" (graded, below) so trying code out doesn't
 // get conflated with an actual attempt.
 const previewByLab = reactive<Record<string, CodePreviewResult | null>>(
-  Object.fromEntries(props.labs.map((l) => [l.id, null]))
+  Object.fromEntries(localLabs.value.map((l) => [l.id, null]))
 )
 const previewRunningByLab = reactive<Record<string, boolean>>(
-  Object.fromEntries(props.labs.map((l) => [l.id, false]))
+  Object.fromEntries(localLabs.value.map((l) => [l.id, false]))
 )
 // SQL labs show the learner's result table instead of console output.
 const sqlByLab = reactive<Record<string, SqlResult | null>>({})
@@ -64,8 +66,8 @@ const activeAllPassed = computed(() => activeResult.value?.ok && totalCount.valu
 // Marking a lesson read is gated on its coding labs; quizzes and predictions
 // are practice, so they only count when a lesson has nothing else.
 const allLabsPassed = computed(() => {
-  const gated = props.labs.filter(isGated)
-  return (gated.length ? gated : props.labs).every((l) => passedLabIds.value.has(l.id))
+  const gated = localLabs.value.filter(isGated)
+  return (gated.length ? gated : localLabs.value).every((l) => passedLabIds.value.has(l.id))
 })
 
 function onDrillAttempt(pass: boolean) {
@@ -161,13 +163,13 @@ function syncGutterScroll(event: Event) {
 <template>
   <UiSheet flush class="not-prose">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-      <h2 class="text-ui font-extrabold">{{ labs.every((l) => l.kind === 'quiz' || l.kind === 'predict') ? t('lab.drillTitle') : t('lab.title') }}</h2>
+      <h2 class="text-ui font-extrabold">{{ localLabs.every((l) => l.kind === 'quiz' || l.kind === 'predict') ? t('lab.drillTitle') : t('lab.title') }}</h2>
 
       <!-- One numbered switch per lab, only when there's more than one. -->
-      <div v-if="labs.length > 1" class="flex items-center gap-2">
-        <span class="text-label text-muted">{{ t('lab.labProgress', { current: activeIndex + 1, total: labs.length }) }}</span>
+      <div v-if="localLabs.length > 1" class="flex items-center gap-2">
+        <span class="text-label text-muted">{{ t('lab.labProgress', { current: activeIndex + 1, total: localLabs.length }) }}</span>
         <button
-          v-for="(lab, i) in labs"
+          v-for="(lab, i) in localLabs"
           :key="lab.id"
           type="button"
           class="flex size-7 items-center justify-center rounded-lg border border-edge text-label font-bold [@media(pointer:coarse)]:size-11"
@@ -309,7 +311,7 @@ function syncGutterScroll(event: Event) {
               <component :is="check.pass ? Check : X" :size="12" :stroke-width="3" :aria-label="check.pass ? t('lab.pass') : t('lab.fail')" />
             </span>
             <div class="min-w-0 flex-1">
-              <p>{{ check.label }}</p>
+              <p>{{ check.labelKey ? t(check.labelKey, check.labelParams) : check.label }}</p>
               <p v-if="!check.pass" class="mt-0.5 break-words font-mono text-label text-muted">
                 {{ t('lab.expected') }}: {{ JSON.stringify(check.expected) }} · {{ t('lab.actual') }}: {{ JSON.stringify(check.actual) }}
               </p>

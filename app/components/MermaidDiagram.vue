@@ -64,7 +64,7 @@ async function draw() {
   } catch (err) {
     // Malformed diagram source shouldn't take down the whole lesson page —
     // show the raw source as a fallback instead.
-    errorMessage.value = err instanceof Error ? err.message : 'Failed to render diagram'
+    errorMessage.value = err instanceof Error ? err.message : t('common.diagramError')
   }
 }
 

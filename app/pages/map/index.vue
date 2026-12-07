@@ -10,6 +10,7 @@ import { getCourseLevel, type CourseLevel } from '~/utils/courseLevel'
 const { data: courses, status, error, refresh, pending } = useCourses()
 const progress = useProgressStore()
 const { t } = useLanguage()
+const { courseTitle, tagLabel } = useCourseLabels()
 
 const LEVELS: CourseLevel[] = ['Beginner', 'Intermediate', 'Advanced']
 const levelKey: Record<CourseLevel, string> = { Beginner: 'landing.filterBeginner', Intermediate: 'landing.filterIntermediate', Advanced: 'landing.filterAdvanced' }
@@ -71,7 +72,7 @@ const tabs = computed(() => [{ id: 'All' as const, label: t('landing.filterAll')
             <NuxtLink :to="`/map/${resume.c.slug}`" class="resume flex h-full min-h-[72px] items-center gap-3 rounded-lg px-4 py-3 text-white">
               <span class="min-w-0 flex-1">
                 <span class="block text-[11px] font-semibold uppercase tracking-wider opacity-80">{{ t('map.continue') }}</span>
-                <span class="block truncate text-sm font-bold">{{ resume.c.title }}</span>
+                <span class="block truncate text-sm font-bold">{{ courseTitle(resume.c.slug, resume.c.title) }}</span>
               </span>
               <span class="font-mono text-xs">{{ resume.s.pct }}%</span>
               <ArrowRight :size="16" :stroke-width="2.25" aria-hidden="true" />
@@ -81,7 +82,7 @@ const tabs = computed(() => [{ id: 'All' as const, label: t('landing.filterAll')
             <NuxtLink :to="`/map/${c.slug}`" class="card-rm group flex h-full min-h-[72px] flex-col justify-between gap-2.5 rounded-lg px-3 py-3">
               <span class="flex items-center gap-2.5">
                 <TechLogo :tech="getCourseTech(c)" :size="28" />
-                <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ c.title }}</span>
+                <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ courseTitle(c.slug, c.title) }}</span>
                 <span v-if="stats(c).pct === 100" class="grid size-5 place-items-center rounded-full bg-done text-done-ink"><Check :size="12" :stroke-width="3" aria-hidden="true" /></span>
               </span>
               <span class="flex items-center gap-2">

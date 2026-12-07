@@ -97,9 +97,9 @@ export async function runSqlLab(setupSql: string, code: string, expected: SqlExp
     error: null,
     actual,
     checks: [
-      { label: 'Returns the expected columns, in order', pass: colsOk, actual: actual.columns, expected: expected.columns },
-      { label: `Returns ${expected.rows.length} ${expected.rows.length === 1 ? 'row' : 'rows'}`, pass: countOk, actual: actual.rows.length, expected: expected.rows.length },
-      { label: orderMatters ? 'Rows match, in the same order' : 'Rows match the expected values', pass: rowsOk, actual: actual.rows.length > 3 ? `${actual.rows.length} rows` : actual.rows, expected: expected.rows.length > 3 ? `${expected.rows.length} rows` : expected.rows },
+      { label: 'Returns the expected columns, in order', labelKey: 'lab.checkColumns', pass: colsOk, actual: actual.columns, expected: expected.columns },
+      { label: `Returns ${expected.rows.length} ${expected.rows.length === 1 ? 'row' : 'rows'}`, labelKey: expected.rows.length === 1 ? 'lab.checkCountOne' : 'lab.checkCount', labelParams: { n: expected.rows.length }, pass: countOk, actual: actual.rows.length, expected: expected.rows.length },
+      { label: orderMatters ? 'Rows match, in the same order' : 'Rows match the expected values', labelKey: orderMatters ? 'lab.checkRowsOrdered' : 'lab.checkRows', pass: rowsOk, actual: actual.rows.length > 3 ? `${actual.rows.length} rows` : actual.rows, expected: expected.rows.length > 3 ? `${expected.rows.length} rows` : expected.rows },
     ],
   }
 }

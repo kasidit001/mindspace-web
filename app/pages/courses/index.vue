@@ -7,6 +7,7 @@ import type { CourseLevel } from '~/utils/courseLevel'
 const { data: courses, status, error, refresh, pending } = useCourses()
 const progress = useProgressStore()
 const { t } = useLanguage()
+const { courseTitle, tagLabel } = useCourseLabels()
 
 // Avoid a hydration mismatch: progress is localStorage-backed and only
 // known once mounted on the client.
@@ -85,8 +86,8 @@ const filteredCourses = computed(() => {
     if (selectedCategory.value !== 'all' && getCourseCategory(course) !== selectedCategory.value) return false
     if (selectedLevel.value !== 'all' && getCourseLevel(course) !== selectedLevel.value) return false
     if (!q) return true
-    const tagNames = course.tags.map((tag) => tag.name).join(' ')
-    const haystack = `${course.title} ${course.descriptionEn ?? ''} ${TECH_LABELS[getCourseTech(course)]} ${tagNames}`.toLowerCase()
+    const tagNames = course.tags.map((tag) => `${tag.name} ${tagLabel(tag)}`).join(' ')
+    const haystack = `${course.title} ${courseTitle(course.slug, course.title)} ${course.descriptionEn ?? ''} ${TECH_LABELS[getCourseTech(course)]} ${tagNames}`.toLowerCase()
     return haystack.includes(q)
   })
 })
@@ -204,10 +205,10 @@ function durationLabel(course: Course): string {
           <TechLogo :tech="getCourseTech(course)" :size="44" />
           <UiTag :tone="levelTone[getCourseLevel(course)]">{{ t(levelLabelKey[getCourseLevel(course)]) }}</UiTag>
         </div>
-        <h2 class="mt-4 font-bold leading-snug">{{ course.title }}</h2>
+        <h2 class="mt-4 font-bold leading-snug">{{ courseTitle(course.slug, course.title) }}</h2>
         <ul v-if="course.tags.length" class="mt-2 flex flex-wrap gap-1.5">
           <li v-for="tag in course.tags" :key="tag.id" class="rounded-full border border-line bg-raised px-2 py-0.5 text-label text-muted">
-            {{ tag.name }}
+            {{ tagLabel(tag) }}
           </li>
         </ul>
         <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-muted">
@@ -218,7 +219,7 @@ function durationLabel(course: Course): string {
           </span>
         </p>
         <div class="mt-4 flex items-center gap-2.5">
-          <UiProgress class="flex-1" :value="progressPercent(course)" :label="course.title" />
+          <UiProgress class="flex-1" :value="progressPercent(course)" :label="courseTitle(course.slug, course.title)" />
           <span v-if="mounted && progressPercent(course) > 0" class="text-label font-bold tabular-nums">{{ progressPercent(course) }}%</span>
         </div>
       </NuxtLink>

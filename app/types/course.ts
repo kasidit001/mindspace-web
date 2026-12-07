@@ -67,6 +67,8 @@ export interface LessonLab {
   snippet?: string
   expectedOutput?: string[]
   level?: 'beginner' | 'intermediate' | 'advanced'
+  /** Thai text for the learner-facing fields; any missing field falls back to English. */
+  th?: { title?: string; instructions?: string; hint?: string; explanation?: string; options?: string[] }
 }
 
 export interface LessonDetail {

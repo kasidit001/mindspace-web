@@ -11,6 +11,7 @@ const { data: courses } = useCourses()
 const { isDone } = useCourseTotals()
 const progress = useProgressStore()
 const { t, lang } = useLanguage()
+const { courseTitle, tagLabel } = useCourseLabels()
 
 // Thai is a partial translation layered on English — fall back whenever a
 // lesson has no Thai copy yet (see ~/utils/localizedLesson).
@@ -149,7 +150,7 @@ watch(lessonId, () => {
             <article class="sheet mx-auto w-full min-w-0 px-2.5 pb-3 sm:px-4 sm:pb-4">
               <header class="px-1 pt-3.5 sm:px-[18px] sm:pt-[18px]">
                 <p class="crumb flex flex-wrap items-center gap-y-1 text-[12.5px] font-medium text-ink-2">
-                  <span>{{ lesson.course.title }}</span>
+                  <span>{{ courseTitle(lesson.course.slug, lesson.course.title) }}</span>
                   <template v-if="currentIndex >= 0">
                     <span class="mx-1 text-muted-2" aria-hidden="true">/</span>
                     <span>{{ t('lesson.lessonOf', { current: currentIndex + 1, total: siblingLessons.length }) }}</span>

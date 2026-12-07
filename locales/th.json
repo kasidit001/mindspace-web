@@ -5,7 +5,8 @@
     "lessons": "บทเรียน",
     "course": "คอร์ส",
     "courses": "คอร์ส",
-    "close": "ปิด"
+    "close": "ปิด",
+    "diagramError": "แสดงแผนภาพไม่สำเร็จ"
   },
   "code": {
     "copy": "คัดลอก",
@@ -141,8 +142,8 @@
     "categoryLabel": "หมวดหมู่",
     "levelLabel": "ระดับ",
     "all": "ทั้งหมด",
-    "categoryFrontend": "Frontend",
-    "categoryBackend": "Backend",
+    "categoryFrontend": "ฟรอนต์เอนด์",
+    "categoryBackend": "แบ็กเอนด์",
     "categoryDevops": "DevOps",
     "categoryDatabases": "ฐานข้อมูล",
     "categoryLanguages": "ภาษาโปรแกรม",
@@ -218,7 +219,14 @@
     "predictLabel": "ทายผลลัพธ์ บรรทัดละหนึ่งผลที่พิมพ์ออกมา",
     "predictPlaceholder": "บรรทัดแรก\nบรรทัดที่สอง",
     "realOutput": "ผลที่ Node พิมพ์จริง",
-    "drillTitle": "ฝึกฝน"
+    "drillTitle": "ฝึกฝน",
+    "rowsCount": "{n} แถว",
+    "checkColumns": "คืนคอลัมน์ที่คาดหวังตามลำดับ",
+    "checkCount": "คืน {n} แถว",
+    "checkCountOne": "คืน 1 แถว",
+    "checkRowsOrdered": "แถวตรงกันและเรียงลำดับเหมือนกัน",
+    "checkRows": "แถวตรงกับค่าที่คาดหวัง",
+    "zeroRows": "0 แถว"
   },
   "error": {
     "errorCode": "ข้อผิดพลาด {code}",
@@ -436,5 +444,38 @@
     "finalTitle": "จังหวะของคุณคือจังหวะที่ถูก",
     "finalBody": "ไม่ต้องมีบัญชี สมัครเพื่อเก็บความคืบหน้าข้ามอุปกรณ์",
     "finalSecondary": "สร้างบัญชี"
+  },
+  "courseTitles": {
+    "typescript-oop": "TypeScript เชิงวัตถุ (OOP)",
+    "docker-for-beginners": "Docker สำหรับผู้เริ่มต้น",
+    "react-ui-patterns": "รูปแบบการออกแบบ UI ด้วย React",
+    "go-microservices": "ไมโครเซอร์วิสด้วย Go",
+    "claude-agent-skills": "ทักษะเอเจนต์ของ Claude",
+    "nuxt-for-vue-developers": "Nuxt",
+    "harness-agent-for-software-engineers": "Harness Agent สำหรับวิศวกรซอฟต์แวร์",
+    "claude-code-agent-harness": "Claude Code — ระบบควบคุมเอเจนต์",
+    "sql-advanced-querying": "SQL ขั้นสูง: การเขียนคิวรี",
+    "sql-foundations": "พื้นฐาน SQL",
+    "sql-performance-and-design": "ประสิทธิภาพ SQL และการออกแบบฐานข้อมูล",
+    "node-js-mastery": "Node.js ฉบับเชี่ยวชาญ",
+    "typescript-mastery": "TypeScript ฉบับเชี่ยวชาญ",
+    "secinsight-ui-layers": "SecInsight UI: ไล่โค้ดทีละชั้น",
+    "secinsight-api-layers": "SecInsight API: ไล่โค้ดทีละชั้น"
+  },
+  "tags": {
+    "ai-agents": "เอเจนต์ AI",
+    "backend": "แบ็กเอนด์",
+    "databases": "ฐานข้อมูล",
+    "devops": "DevOps",
+    "claude": "Claude",
+    "docker": "Docker",
+    "go": "Go",
+    "javascript": "JavaScript",
+    "node-js": "Node.js",
+    "nuxt": "Nuxt",
+    "react": "React",
+    "sql": "SQL",
+    "typescript": "TypeScript",
+    "vue": "Vue"
   }
 }

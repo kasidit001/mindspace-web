@@ -9,6 +9,7 @@ const props = defineProps<{ course: Course | null }>()
 const { status, error, refresh, pending } = useCourses()
 const { completedIn } = useCourseTotals()
 const { t, lang } = useLanguage()
+const { courseTitle, tagLabel } = useCourseLabels()
 
 const progressOpen = ref(false)
 const done = computed(() => (props.course ? completedIn(props.course) : 0))
@@ -41,7 +42,7 @@ const sections = computed(() => {
 
       <div class="flex items-center gap-[9px] pr-1.5 text-[15px] font-bold">
         <UiFolder :tone="0" :size="24" />
-        <h2 class="min-w-0 flex-1 truncate">{{ course.title }}</h2>
+        <h2 class="min-w-0 flex-1 truncate">{{ courseTitle(course.slug, course.title) }}</h2>
         <span class="shrink-0 text-[11px] font-semibold text-muted">{{ total }} {{ t(total === 1 ? 'common.lesson' : 'common.lessons') }}</span>
       </div>
 
@@ -57,7 +58,7 @@ const sections = computed(() => {
         </button>
         <div class="grid transition-[grid-template-rows] duration-[340ms] ease-out" :class="progressOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'">
           <div class="min-h-0 overflow-hidden transition-opacity duration-200" :class="progressOpen ? 'opacity-100' : 'opacity-0'">
-            <UiProgress class="mb-2.5" :value="done" :max="total" :label="course.title" />
+            <UiProgress class="mb-2.5" :value="done" :max="total" :label="courseTitle(course.slug, course.title)" />
             <ul class="pb-2.5">
               <li v-for="s in sections" :key="s.title" class="flex h-[27px] items-center text-[12.5px] font-medium">
                 <span class="check mr-3" :class="{ 'check-on': s.done === s.total }" aria-hidden="true">
