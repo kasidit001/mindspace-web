@@ -55,7 +55,7 @@ const doneIn = (m: Module) => (mounted.value ? m.lessons.filter((l) => progress.
       <button
         v-if="mod.titleEn"
         type="button"
-        class="flex min-h-[34px] w-full items-center py-[3px] text-left text-sm font-semibold text-ink"
+        class="mt-2 flex min-h-[40px] w-full items-center py-1 text-left text-sm font-semibold text-ink"
         :aria-expanded="isOpen(mod)"
         @click="toggle(mod)"
       >

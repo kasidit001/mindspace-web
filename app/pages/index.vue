@@ -109,12 +109,6 @@ watch([statsEl, stats], ([el, list]) => {
 }, { immediate: true, flush: 'post' })
 const statValue = (x: { key: string; v: number }) => (motionOn.value && x.key in shown ? shown[x.key] : x.v)
 
-// ---- ticker: real course titles, repeated so the loop has no seam ---------
-const tickerItems = computed(() => {
-  const titles = (courses.value ?? []).map((c) => courseTitle(c.slug, c.title))
-  return titles.length ? [...titles, ...titles] : []
-})
-
 // ---- course index ---------------------------------------------------------
 const levels = ['All', 'Beginner', 'Intermediate', 'Advanced'] as const
 type LevelFilter = (typeof levels)[number]
@@ -131,20 +125,18 @@ function firstLessonId(course: { lessons: { id: string; order: number }[] }): st
 
 <template>
   <div ref="root" class="landing grid-paper min-h-app overflow-x-clip bg-paper text-ink" :class="{ 'rv-on': motionOn }">
-    <div v-if="tickerItems.length" class="ticker band" aria-hidden="true">
-      <div class="ticker-track"><span v-for="(title, i) in tickerItems" :key="i" class="ticker-item">{{ title }}<b>/</b></span></div>
-    </div>
 
-    <!-- Hero: headline left, playable terminal right -->
-    <section class="mx-auto max-w-6xl px-6 pb-10 pt-10 sm:pt-16">
+    <LandingScene />
+
+    <!-- Try one drill: intro left, playable terminal right -->
+    <section class="mx-auto max-w-6xl px-6 pb-10 pt-16 sm:pt-24">
       <div class="grid items-start gap-10 [&>*]:min-w-0 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
         <div class="reveal" style="--delay: 0s">
-          <p class="tag">{{ t('home.kicker') }}</p>
-          <h1 class="mt-5 text-balance font-extrabold leading-[0.98] tracking-tight [font-size:clamp(2.5rem,6.2vw,5rem)]">{{ t('home.title') }}</h1>
-          <p class="mt-6 max-w-lg text-base leading-relaxed text-ink-2 sm:text-lg">{{ t('home.body') }}</p>
+          <p class="tag">{{ t('home.stage1') }}</p>
+          <h2 class="mt-5 text-balance font-extrabold leading-[1.02] tracking-tight [font-size:clamp(2rem,4.6vw,3.5rem)]">{{ t('home.predictTitle') }}</h2>
+          <p class="mt-6 max-w-lg text-base leading-relaxed text-ink-2 sm:text-lg">{{ t('home.drillHint') }}</p>
           <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <NuxtLink to="/practice" class="btn btn-primary btn-lg">{{ t('home.ctaPrimary') }}<ArrowRight :size="18" :stroke-width="2.25" aria-hidden="true" /></NuxtLink>
-            <NuxtLink to="/courses" class="link-quiet text-sm font-semibold">{{ t('home.ctaSecondary') }}</NuxtLink>
           </div>
         </div>
 
@@ -295,12 +287,6 @@ function firstLessonId(course: { lessons: { id: string; order: number }[] }): st
 .grid-paper { background-image: linear-gradient(rgb(var(--line) / 0.55) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--line) / 0.55) 1px, transparent 1px); background-size: 32px 32px; background-position: -1px -1px; }
 .tag { display: inline-block; border: 2px solid rgb(var(--ink)); padding: 0.25rem 0.6rem; font-family: ui-monospace, monospace; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; background: rgb(var(--paper)); }
 
-.ticker { overflow: hidden; white-space: nowrap; font-family: ui-monospace, monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.18em; }
-.ticker-track { display: inline-flex; animation: tick 60s linear infinite; padding: 0.55rem 0; }
-.ticker-item { padding-right: 1.5rem; }
-.ticker-item b { padding-left: 1.5rem; color: rgb(var(--rust)); }
-@keyframes tick { to { transform: translateX(-50%); } }
-
 /* Terminal: always dark, in both themes, like a real one. */
 .term { background: #16140f; color: #efe8da; border: 2px solid rgb(var(--ink)); box-shadow: 10px 10px 0 rgb(var(--rust)); }
 .term-bar, .slip-bar { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.9rem; border-bottom: 2px solid rgb(239 232 218 / 0.2); font-family: ui-monospace, monospace; font-size: 0.6875rem; letter-spacing: 0.12em; }
@@ -374,7 +360,7 @@ function firstLessonId(course: { lessons: { id: string; order: number }[] }): st
 
 @media (prefers-reduced-motion: reduce) {
   .rv, .draw, .tile-in, .fade-in, .opt-ok { animation: none; transition: none; }
-  .cursor, .ticker-track { animation: none; }
+  .cursor { animation: none; }
   .tile, .tile-arrow, .opt { transition: none; }
 }
 </style>
@@ -405,5 +391,4 @@ function firstLessonId(course: { lessons: { id: string; order: number }[] }): st
 .dark .landing dl { border: 1px solid rgb(var(--line-strong)); border-radius: 14px; background: rgb(var(--card)); overflow: hidden; }
 .dark .landing dl > div { border-color: rgb(var(--line-strong)); }
 .dark .landing .grid-paper { background-image: linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px); }
-.dark .landing .ticker-item b { color: rgb(var(--rust)); }
 </style>

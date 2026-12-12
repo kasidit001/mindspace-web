@@ -107,6 +107,8 @@
     "readyToDiveIn": "Ready to dive in?",
     "openTheCourses": "Open the courses",
     "filterLabel": "Filter by level",
+    "sceneAria": "Illustration of a warehouse city. Each object stands for a concept from the courses.",
+    "sceneHint": "Click any object to see the idea it stands for",
     "filterAll": "All",
     "filterBeginner": "Beginner",
     "filterIntermediate": "Intermediate",

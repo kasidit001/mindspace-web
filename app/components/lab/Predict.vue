@@ -23,11 +23,11 @@ function retry() {
 </script>
 
 <template>
-  <div class="space-y-3">
-    <pre class="scrollbar-thin overflow-auto rounded-lg border border-edge bg-raised p-3 font-mono text-ui leading-6" tabindex="0"><code>{{ lab.snippet }}</code></pre>
+  <div class="space-y-5">
+    <pre class="scrollbar-thin overflow-auto rounded-xl border border-edge bg-raised p-5 font-mono text-ui leading-7" tabindex="0"><code>{{ lab.snippet }}</code></pre>
 
     <label class="block">
-      <span class="mb-1 block text-label font-bold text-muted">{{ t('lab.predictLabel') }}</span>
+      <span class="mb-2.5 block text-label font-bold text-muted">{{ t('lab.predictLabel') }}</span>
       <textarea
         v-model="answer"
         :disabled="checked && pass"
@@ -45,13 +45,13 @@ function retry() {
       {{ t('lab.checkAnswer') }}
     </UiButton>
 
-    <div v-else aria-live="polite" class="space-y-2">
-      <p class="flex items-center gap-2 rounded-lg border border-edge px-3 py-2 text-ui font-bold" :class="pass ? 'bg-done' : 'bg-problem'">
+    <div v-else aria-live="polite" class="space-y-4">
+      <p class="flex items-center gap-2 rounded-xl border border-edge px-4 py-3 text-ui font-bold" :class="pass ? 'bg-done' : 'bg-problem'">
         <component :is="pass ? Check : X" :size="14" :stroke-width="3" aria-hidden="true" />
         {{ pass ? t('lab.correct') : t('lab.notQuite') }}
       </p>
-      <div class="rounded-lg border border-line bg-raised p-3">
-        <p class="mb-1 flex items-center gap-1.5 text-label font-bold text-muted"><Eye :size="12" :stroke-width="2" aria-hidden="true" />{{ t('lab.realOutput') }}</p>
+      <div class="rounded-xl border border-line bg-raised p-5">
+        <p class="mb-2.5 flex items-center gap-1.5 text-label font-bold text-muted"><Eye :size="12" :stroke-width="2" aria-hidden="true" />{{ t('lab.realOutput') }}</p>
         <pre class="font-mono text-ui leading-6"><code>{{ expected.join('\n') }}</code></pre>
       </div>
       <p v-if="lab.explanation" class="font-reading text-sm leading-relaxed text-ink-2"><LabInline :text="lab.explanation" /></p>

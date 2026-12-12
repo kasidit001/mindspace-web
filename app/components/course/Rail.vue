@@ -35,23 +35,23 @@ const sections = computed(() => {
 <template>
   <div class="flex h-full min-h-0 flex-col">
     <template v-if="course">
-      <NuxtLink to="/courses" class="mb-3 inline-flex items-center gap-1.5 self-start text-[12px] font-semibold text-muted hover:text-ink">
+      <NuxtLink to="/courses" class="mb-6 inline-flex items-center gap-2 self-start text-[12.5px] font-semibold text-muted hover:text-ink">
         <ArrowLeft :size="13" :stroke-width="2" aria-hidden="true" />
         {{ t('sidebar.backToCourses') }}
       </NuxtLink>
 
-      <div class="flex items-center gap-[9px] pr-1.5 text-[15px] font-bold">
+      <div class="flex items-center gap-3 border-b border-line pb-5 pr-1.5 text-[16px] font-bold">
         <UiFolder :tone="0" :size="24" />
         <h2 class="min-w-0 flex-1 truncate">{{ courseTitle(course.slug, course.title) }}</h2>
         <span class="shrink-0 text-[11px] font-semibold text-muted">{{ total }} {{ t(total === 1 ? 'common.lesson' : 'common.lessons') }}</span>
       </div>
 
-      <div class="scrollbar-thin -mr-1.5 mb-3.5 mt-3 min-h-0 flex-1 overflow-y-auto pr-1.5">
+      <div class="scrollbar-thin -mr-1.5 mb-5 mt-5 min-h-0 flex-1 overflow-y-auto pr-1.5">
         <CourseSidebarLessons :lessons="course.lessons" />
       </div>
 
-      <div class="-ml-2.5 shrink-0 bg-paper-2 px-4">
-        <button type="button" class="flex h-[46px] w-full items-center gap-2.5 text-left" :aria-expanded="progressOpen" @click="progressOpen = !progressOpen">
+      <div class="-ml-2.5 shrink-0 border-t border-line bg-paper-2 px-4">
+        <button type="button" class="flex h-14 w-full items-center gap-2.5 text-left" :aria-expanded="progressOpen" @click="progressOpen = !progressOpen">
           <span class="text-[13.5px] font-bold uppercase tracking-[0.02em]">{{ t('shell.progress') }}</span>
           <span class="ml-auto text-[12.5px] font-bold tabular-nums">{{ done }} / {{ total }}</span>
           <ChevronRight :size="15" :stroke-width="2" class="shrink-0 text-muted transition-transform duration-300 ease-out" :class="progressOpen ? '-rotate-90' : 'rotate-90'" aria-hidden="true" />
