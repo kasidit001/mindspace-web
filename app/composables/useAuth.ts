@@ -117,7 +117,7 @@ export function useAuth() {
     writeStored(null, null)
   }
 
-  async function submit(path: '/api/auth/signup' | '/api/auth/login', body: Record<string, string>) {
+  async function submit(path: '/api/auth/signup' | '/api/auth/login' | '/api/auth/google', body: Record<string, string>) {
     let res: { token: string; user: unknown }
     try {
       res = await $fetch<{ token: string; user: unknown }>(path, {
@@ -135,6 +135,8 @@ export function useAuth() {
 
   const signup = (input: { name: string; email: string; password: string }) => submit('/api/auth/signup', input)
   const login = (input: { email: string; password: string }) => submit('/api/auth/login', input)
+  /** `idToken` is the credential Google Identity Services hands the page after sign-in. */
+  const googleLogin = (idToken: string) => submit('/api/auth/google', { idToken })
 
   function logout() {
     clearSession()
@@ -176,5 +178,5 @@ export function useAuth() {
     }
   }
 
-  return { user, token, isAdmin, signup, login, logout, hydrate, syncFromStorage }
+  return { user, token, isAdmin, signup, login, googleLogin, logout, hydrate, syncFromStorage }
 }
