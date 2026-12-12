@@ -13,7 +13,7 @@ const { t } = useLanguage()
 
     <div class="flex min-h-0 flex-1 transition-[padding] duration-300 ease-out" :class="{ 'desk:pr-[var(--tutor-w)]': tutorOpen }">
       <aside
-        class="hidden w-[var(--rail-w)] shrink-0 flex-col pb-3.5 pl-[25px] pr-[13px] pt-[26px] desk:flex"
+        class="hidden w-[var(--rail-w)] shrink-0 flex-col pb-6 pl-[28px] pr-[18px] pt-9 desk:flex"
         :aria-label="t('shell.lessons')"
       >
         <CourseRail :course="course" />

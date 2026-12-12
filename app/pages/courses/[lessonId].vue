@@ -146,9 +146,9 @@ watch(lessonId, () => {
 
       <div ref="workspace" class="workspace flex min-h-0 flex-1" :class="{ 'has-lab': hasLab }" :data-tab="tab" :style="{ '--lab-width': `${labWidth}%` }">
         <div ref="readPane" class="read-pane scrollbar-thin min-w-0 flex-1 overflow-y-auto pb-[84px] tab:pb-0">
-          <div class="read-grid mx-auto grid w-full max-w-[104rem] grid-cols-1 items-start gap-3.5 pb-3.5 pl-2.5 pr-2.5 pt-3 sm:pl-3.5 sm:pr-3.5 desk:pl-0.5">
-            <article class="sheet mx-auto w-full min-w-0 px-2.5 pb-3 sm:px-4 sm:pb-4">
-              <header class="px-1 pt-3.5 sm:px-[18px] sm:pt-[18px]">
+          <div class="read-grid mx-auto grid w-full max-w-[104rem] grid-cols-1 items-start gap-8 pb-10 pl-3 pr-3 pt-6 sm:pl-6 sm:pr-6 desk:pl-2">
+            <article class="sheet mx-auto w-full min-w-0 px-3 pb-8 sm:px-8 sm:pb-12">
+              <header class="px-1 pt-6 sm:px-[18px] sm:pt-10">
                 <p class="crumb flex flex-wrap items-center gap-y-1 text-[12.5px] font-medium text-ink-2">
                   <span>{{ courseTitle(lesson.course.slug, lesson.course.title) }}</span>
                   <template v-if="currentIndex >= 0">
@@ -156,7 +156,7 @@ watch(lessonId, () => {
                     <span>{{ t('lesson.lessonOf', { current: currentIndex + 1, total: siblingLessons.length }) }}</span>
                   </template>
                 </p>
-                <div class="mt-1.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5">
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
                   <h1 class="min-w-0 text-balance text-[clamp(22px,6.4vw,30px)] font-extrabold leading-[1.12]" style="letter-spacing: -0.015em"><FormattedTitle :text="lessonTitle" /></h1>
                   <p class="flex flex-wrap gap-[9px] max-sm:gap-1.5">
                     <UiTag tone="note"><Clock :size="12" :stroke-width="2" aria-hidden="true" />{{ t('lesson.minRead', { count: readingMinutes }) }}</UiTag>
@@ -176,11 +176,11 @@ watch(lessonId, () => {
                 <LessonOutline class="px-3 pb-3" :entries="outline" :active-id="activeId" @jump="jumpFromDisclosure" />
               </details>
 
-              <div ref="prose" class="prose mt-4 max-w-none px-1 sm:px-[18px]">
+              <div ref="prose" class="prose mt-8 max-w-none px-1 sm:px-[18px]">
                 <MDC :key="`${lesson.id}-${lang}`" :value="lessonContent" tag="div" />
               </div>
 
-              <footer class="mt-8 flex flex-col items-start gap-4 px-1 sm:px-[18px]">
+              <footer class="mt-14 flex flex-col items-start gap-6 px-1 sm:px-[18px]">
                 <LessonCompletion class="w-full sm:w-auto" :done="completed" :allowed="canMarkAsRead" @complete="markAsRead" />
                 <UiButton v-if="hasLab && !labPassed" class="to-lab" @click="tab = 'lab'">{{ t('lesson.openLab') }}</UiButton>
                 <p v-if="!nextLesson && siblingLessons.length" class="text-ui text-muted">{{ t('lesson.lastLesson') }}</p>
@@ -190,7 +190,7 @@ watch(lessonId, () => {
             </article>
 
             <!-- The rail: where you are on the page, and what's left to do. -->
-            <aside v-if="!hasLab" class="margin-panel sticky top-3 space-y-3.5">
+            <aside v-if="!hasLab" class="margin-panel sticky top-6 space-y-6">
               <LessonGuide
                 :index="Math.max(currentIndex, 0)"
                 :total="siblingLessons.length"
@@ -247,7 +247,7 @@ watch(lessonId, () => {
 }
 @container reader (min-width: 56rem) {
   .workspace:not(.has-lab) .read-grid {
-    grid-template-columns: minmax(0, 1fr) 348px;
+    grid-template-columns: minmax(0, 1fr) 340px;
   }
   .workspace:not(.has-lab) .margin-panel {
     display: block;

@@ -31,7 +31,7 @@ const OPTIONS = [
         v-for="option in OPTIONS"
         :key="option.code"
         type="button"
-        class="flex w-full items-center gap-3 rounded-[9px] border-[1.3px] px-2 py-1.5 text-left"
+        class="mt-1.5 flex w-full items-center gap-3 rounded-[9px] border-[1.3px] px-2 py-1.5 text-left"
         :class="lang === option.code ? 'border-ink bg-action shadow-[1.5px_2px_0_rgb(var(--drop))]' : 'border-transparent hover:bg-line-soft'"
         :lang="option.code"
         :aria-pressed="lang === option.code"

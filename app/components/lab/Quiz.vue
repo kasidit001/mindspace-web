@@ -23,8 +23,8 @@ function retry() {
 </script>
 
 <template>
-  <div class="space-y-3">
-    <div role="radiogroup" :aria-label="lab.title" class="space-y-2">
+  <div class="space-y-5">
+    <div role="radiogroup" :aria-label="lab.title" class="space-y-3">
       <button
         v-for="(option, i) in lab.options"
         :key="i"
@@ -32,7 +32,7 @@ function retry() {
         role="radio"
         :aria-checked="selected === i"
         :disabled="checked"
-        class="flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left text-ui transition-colors"
+        class="flex w-full items-start gap-4 rounded-xl border px-4 py-4 text-left text-[14px] leading-relaxed transition-colors"
         :class="[
           checked && i === lab.answerIndex ? 'border-edge bg-done' : checked && selected === i ? 'border-edge bg-problem' : selected === i ? 'border-edge bg-action' : 'border-line bg-raised hover:border-edge'
         ]"
@@ -48,8 +48,8 @@ function retry() {
       {{ t('lab.checkAnswer') }}
     </UiButton>
 
-    <div v-else aria-live="polite" class="space-y-2">
-      <p class="flex items-center gap-2 rounded-lg border border-edge px-3 py-2 text-ui font-bold" :class="pass ? 'bg-done' : 'bg-problem'">
+    <div v-else aria-live="polite" class="space-y-4">
+      <p class="flex items-center gap-2 rounded-xl border border-edge px-4 py-3 text-ui font-bold" :class="pass ? 'bg-done' : 'bg-problem'">
         <component :is="pass ? Check : X" :size="14" :stroke-width="3" aria-hidden="true" />
         {{ pass ? t('lab.correct') : t('lab.notQuite') }}
       </p>

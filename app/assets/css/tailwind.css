@@ -131,7 +131,7 @@
   :root {
     --header-h: 54px;
     --tutor-w: 376px;
-    --rail-w: 296px;
+    --rail-w: 328px;
     --bottom-h: 0px;
   }
 
@@ -197,7 +197,7 @@
   /* The big reading sheet: a faint highlight fading out over 220px. */
   .sheet {
     @apply border border-line bg-sheet;
-    border-radius: 14px;
+    border-radius: 16px;
     background-image: linear-gradient(var(--hi-soft), transparent 220px);
     box-shadow: inset 0 1px 0 var(--glass-hi), 0 1px 0 rgb(80 60 35 / 0.05), 0 18px 40px -30px var(--shade);
   }
@@ -378,7 +378,7 @@
   /* ----- Course tree (left rail) ---------------------------------- */
   .tree-lessons {
     @apply relative;
-    margin: 1px 5px 8px 20px;
+    margin: 4px 6px 18px 22px;
   }
   .tree-lessons::before {
     content: '';
@@ -390,9 +390,10 @@
   }
   .tree-row {
     @apply relative flex items-center;
-    min-height: 30px;
-    padding-left: 25px;
-    font-size: 13px;
+    min-height: 40px;
+    padding-left: 28px;
+    margin-block: 3px;
+    font-size: 13.5px;
     font-weight: 500;
   }
   .tree-row::before {
@@ -405,9 +406,9 @@
   }
   .tree-link {
     @apply flex min-w-0 flex-1 items-center text-ink;
-    min-height: 26px;
+    min-height: 36px;
     margin-left: -8px;
-    padding: 2px 8px;
+    padding: 7px 12px;
     border: 1.5px solid transparent;
     border-radius: 8px;
     transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
@@ -426,7 +427,7 @@
   }
   .tree-title {
     @apply line-clamp-2 min-w-0;
-    line-height: 1.3;
+    line-height: 1.45;
     overflow-wrap: anywhere;
   }
 

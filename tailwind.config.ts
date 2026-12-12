@@ -139,9 +139,9 @@ export default <Partial<Config>>{
               ...vars,
               maxWidth: '70ch',
               fontFamily: UI_FONT.join(', '),
-              fontSize: '0.84375rem',
-              lineHeight: '1.7',
-              p: { marginTop: '1.15em', marginBottom: '1.15em' },
+              fontSize: '0.90625rem',
+              lineHeight: '1.8',
+              p: { marginTop: '1.3em', marginBottom: '1.3em' },
               a: {
                 fontWeight: '600',
                 textDecorationLine: 'underline',
@@ -150,11 +150,11 @@ export default <Partial<Config>>{
               },
               'a:hover': { textDecorationThickness: '2px' },
               'h1, h2, h3, h4': { fontFamily: UI_FONT.join(', '), letterSpacing: '-0.01em' },
-              h2: { fontSize: '1.45em', fontWeight: '800', lineHeight: '1.25', marginTop: '2.2em', marginBottom: '0.8em' },
-              h3: { fontSize: '1.15em', fontWeight: '800', marginTop: '1.8em', marginBottom: '0.6em' },
+              h2: { fontSize: '1.45em', fontWeight: '800', lineHeight: '1.25', marginTop: '2.6em', marginBottom: '1em' },
+              h3: { fontSize: '1.15em', fontWeight: '800', marginTop: '2.1em', marginBottom: '0.75em' },
               h4: { fontSize: '1em', fontWeight: '700' },
-              'ul, ol': { marginTop: '1.15em', marginBottom: '1.15em' },
-              li: { marginTop: '0.35em', marginBottom: '0.35em' },
+              'ul, ol': { marginTop: '1.3em', marginBottom: '1.3em' },
+              li: { marginTop: '0.5em', marginBottom: '0.5em' },
               // A quote is an aside, so it reads as a note stuck in the margin.
               blockquote: {
                 fontStyle: 'normal',
@@ -163,7 +163,7 @@ export default <Partial<Config>>{
                 backgroundColor: 'rgb(var(--tutor) / 0.55)',
                 border: '1px solid rgb(var(--line-strong))',
                 borderRadius: '10px',
-                padding: '0.2em 1.1em'
+                padding: '0.4em 1.3em'
               },
               img: { borderRadius: '8px', border: '1px solid rgb(var(--line))' },
               /* ~/components/mdc/ProsePre owns the code block chrome. */
