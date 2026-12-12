@@ -1,15 +1,74 @@
 <script setup lang="ts">
-// Shared social-auth block for login.vue and signup.vue. Real OAuth isn't
-// wired up yet (no provider Client ID/Secret registered on the API side),
-// so clicking a button surfaces an explicit "not connected yet" message
-// instead of either doing nothing (a dead button) or pretending to sign
-// the user in. Swap `handleClick` for real `navigateTo` redirects to the
-// API's OAuth start routes once those exist.
+// Shared social-auth block for login.vue and signup.vue. Google is real
+// (Google Identity Services: Google renders its own button, hands back an ID
+// token, and the API verifies it at POST /api/auth/google). It needs
+// NUXT_PUBLIC_GOOGLE_CLIENT_ID; without one the button is a placeholder.
+// Facebook and Apple are not connected yet, so their buttons surface an
+// explicit "not connected yet" message instead of doing nothing.
 const { t } = useLanguage()
+const { googleLogin } = useAuth()
+const toast = useToast()
+const config = useRuntimeConfig()
 
 const props = defineProps<{ mode: 'signup' | 'login' }>()
 
 const pendingProvider = ref<string | null>(null)
+const googleError = ref<string | null>(null)
+const googleHost = ref<HTMLElement | null>(null)
+const googleReady = ref(false)
+const googleEnabled = computed(() => !!config.public.googleClientId)
+
+interface GoogleId {
+  initialize: (o: { client_id: string; callback: (r: { credential: string }) => void }) => void
+  renderButton: (el: HTMLElement, o: Record<string, unknown>) => void
+}
+declare global {
+  interface Window { google?: { accounts: { id: GoogleId } } }
+}
+
+function loadGoogleScript(): Promise<void> {
+  if (window.google?.accounts?.id) return Promise.resolve()
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-gsi]')
+    const script = existing ?? Object.assign(document.createElement('script'), {
+      src: 'https://accounts.google.com/gsi/client', async: true, defer: true
+    })
+    script.dataset.gsi = '1'
+    script.addEventListener('load', () => resolve())
+    script.addEventListener('error', () => reject(new Error('gsi')))
+    if (!existing) document.head.appendChild(script)
+  })
+}
+
+async function onGoogleCredential(credential: string) {
+  googleError.value = null
+  try {
+    await googleLogin(credential)
+    toast.success(t('toast.loginSuccess'))
+    await navigateTo('/dashboard')
+  } catch (err) {
+    googleError.value = authErrorKey(err)
+  }
+}
+
+onMounted(async () => {
+  if (!googleEnabled.value || !googleHost.value) return
+  try {
+    await loadGoogleScript()
+    window.google!.accounts.id.initialize({
+      client_id: config.public.googleClientId,
+      callback: (r) => onGoogleCredential(r.credential)
+    })
+    window.google!.accounts.id.renderButton(googleHost.value, {
+      type: 'standard', theme: 'outline', size: 'large', shape: 'rectangular',
+      text: props.mode === 'signup' ? 'signup_with' : 'continue_with',
+      width: googleHost.value.clientWidth || 320
+    })
+    googleReady.value = true
+  } catch {
+    googleError.value = 'auth.error.network'
+  }
+})
 
 const providers = [
   { id: 'Google', labelKey: 'auth.continueWithGoogle' },
@@ -31,8 +90,10 @@ function handleClick(providerId: string) {
     </div>
 
     <div class="space-y-2.5">
+      <!-- Google renders its own (required) button into this host when configured. -->
+      <div v-show="googleEnabled && googleReady" ref="googleHost" class="flex min-h-11 justify-center" />
       <button
-        v-for="provider in providers"
+        v-for="provider in providers.filter((p) => !(p.id === 'Google' && googleEnabled && googleReady))"
         :key="provider.id"
         type="button"
         class="btn btn-secondary btn-md w-full"
@@ -54,6 +115,7 @@ function handleClick(providerId: string) {
       </button>
     </div>
 
+    <p v-if="googleError" role="alert" class="mt-3 text-center text-xs text-problem-ink">{{ t(googleError) }}</p>
     <p v-if="pendingProvider" class="mt-3 text-center text-xs text-muted">
       {{ t('auth.socialComingSoon', { provider: pendingProvider }) }}
     </p>
