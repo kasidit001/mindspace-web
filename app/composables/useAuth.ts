@@ -104,6 +104,8 @@ export function useAuth() {
   const user = useState<AuthUser | null>('auth-user', () => null)
   const token = useState<string | null>('auth-token', () => null)
   const isAdmin = computed(() => user.value?.role === 'SYSTEM_ADMIN')
+  const toast = useToast()
+  const { t } = useLanguage()
 
   function setSession(nextToken: string, nextUser: AuthUser) {
     token.value = nextToken
@@ -138,8 +140,15 @@ export function useAuth() {
   /** `idToken` is the credential Google Identity Services hands the page after sign-in. */
   const googleLogin = (idToken: string) => submit('/api/auth/google', { idToken })
 
-  function logout() {
+  /**
+   * Ends the session, confirms it with a toast and sends the user to the
+   * login page. The toast lives in app.vue's <ToastHost>, outside the page
+   * being left, so it is still on screen after the redirect.
+   */
+  async function logout() {
     clearSession()
+    toast.success(t('toast.logoutSuccess'))
+    await navigateTo('/login')
   }
 
   /** Synchronous, no network: restores the cached session so the first paint (and route middleware) already knows who's logged in. */
@@ -174,7 +183,11 @@ export function useAuth() {
       // Only apply the result if the session wasn't logged out / replaced while this was in flight.
       if (fresh && token.value === current) setSession(current, fresh)
     } catch (err) {
-      if (httpStatus(err) === 401 && token.value === current) clearSession()
+      if (httpStatus(err) === 401 && token.value === current) {
+        clearSession()
+        toast.error(t('toast.sessionExpired'))
+        await navigateTo('/login')
+      }
     }
   }
 

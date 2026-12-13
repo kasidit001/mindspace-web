@@ -1,6 +1,6 @@
 import type { Course } from '~/types/course'
 
-export type TechId = 'ts' | 'js' | 'python' | 'node' | 'go' | 'docker' | 'react' | 'vue' | 'nuxt' | 'claude' | 'sql' | 'harness'
+export type TechId = 'ts' | 'js' | 'python' | 'node' | 'go' | 'docker' | 'react' | 'vue' | 'nuxt' | 'claude' | 'sql' | 'harness' | 'linux' | 'ai'
 
 // Full names for tooltips/aria-labels. The logos themselves live in
 // ~/utils/techLogos (official artwork, not a hand-drawn approximation).
@@ -16,7 +16,9 @@ export const TECH_LABELS: Record<TechId, string> = {
   nuxt: 'Nuxt',
   claude: 'Claude',
   sql: 'SQL',
-  harness: 'Harness'
+  harness: 'Harness',
+  linux: 'Linux',
+  ai: 'AI'
 }
 
 // Order matters: 'nuxt' is checked before the plain 'vue' pattern so a Nuxt
@@ -26,6 +28,7 @@ const TECH_HINTS: Array<{ id: TechId; pattern: RegExp }> = [
   { id: 'js', pattern: /\bjavascript\b/i },
   { id: 'python', pattern: /\bpython\b/i },
   { id: 'go', pattern: /\bgo(lang)?\b/i },
+  { id: 'linux', pattern: /\b(linux|shell|bash)\b/i },
   { id: 'harness', pattern: /\bharness (agent|ai|platform)\b/i },
   { id: 'sql', pattern: /\b(sql|postgres(ql)?|database)\b/i },
   { id: 'docker', pattern: /\bdocker\b/i },
@@ -33,7 +36,8 @@ const TECH_HINTS: Array<{ id: TechId; pattern: RegExp }> = [
   { id: 'nuxt', pattern: /\bnuxt\b/i },
   { id: 'vue', pattern: /\bvue\b/i },
   { id: 'node', pattern: /\bnode(\.js)?\b/i },
-  { id: 'claude', pattern: /\b(claude|agent skills?|ai agents?)\b/i }
+  { id: 'claude', pattern: /\b(claude|agent skills?|ai agents?)\b/i },
+  { id: 'ai', pattern: /\b(ai|llm)\b/i }
 ]
 
 // Curated tags (assigned in the API seed) are authoritative; the title/description
@@ -49,6 +53,8 @@ const TAG_PRIORITY: Array<{ id: TechId; tags: string[] }> = [
   { id: 'go', tags: ['go'] },
   { id: 'node', tags: ['node.js', 'nodejs'] },
   { id: 'claude', tags: ['claude', 'ai agents'] },
+  { id: 'linux', tags: ['linux', 'shell'] },
+  { id: 'ai', tags: ['ai', 'llm'] },
   { id: 'ts', tags: ['typescript'] },
   { id: 'js', tags: ['javascript'] },
   { id: 'python', tags: ['python'] }
@@ -111,7 +117,9 @@ const TECH_CATEGORY: Record<TechId, CourseCategory> = {
   python: 'languages',
   claude: 'ai',
   sql: 'databases',
-  harness: 'ai'
+  harness: 'ai',
+  linux: 'devops',
+  ai: 'ai'
 }
 
 export function getCourseCategory(course: Parameters<typeof getCourseTech>[0]): CourseCategory {

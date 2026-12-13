@@ -6,6 +6,7 @@ import type { ChatAskResult, ChatExchange } from '~/types/course'
  */
 export function useChatAsk() {
   const config = useRuntimeConfig()
+  const { token } = useAuth()
   const exchanges = useState<ChatExchange[]>('chat-exchanges', () => [])
   const { t } = useLanguage()
 
@@ -30,7 +31,9 @@ export function useChatAsk() {
       const result = await $fetch<ChatAskResult>('/api/chat/ask', {
         method: 'POST',
         baseURL: config.public.apiBase,
-        body: { question: trimmed }
+        body: { question: trimmed },
+        // Lets the tutor use lessons from courses this account is assigned to.
+        headers: token.value ? { Authorization: `Bearer ${token.value}` } : {}
       })
       exchange.answer = result.answer
       exchange.references = result.references
