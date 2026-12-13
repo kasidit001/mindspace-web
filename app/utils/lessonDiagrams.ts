@@ -1,5 +1,5 @@
 // Pre-rendered lesson figures, drawn once with Archify (workflow type) and cleaned to bare SVG: no
-// page chrome, legend or grid. They replace the runtime Mermaid renderer. Colors come from
+// page chrome, legend or grid. No diagram library runs in the browser. Colors come from
 // the `.lesson-diagram` rules in tailwind.css, so every figure follows the light and dark theme.
 // To add one: lesson content writes a fence named `diagram` whose body is the id below.
 
