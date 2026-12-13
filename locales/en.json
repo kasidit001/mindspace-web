@@ -740,7 +740,7 @@
     "sql-performance-and-design": "SQL Performance & Database Design",
     "node-js-mastery": "Node.js Mastery",
     "typescript-mastery": "TypeScript Mastery",
-    "secinsight-ui-layers": "SecInsight UI: Tracing the Codebase by Layers",
+    "secinsight-ui-layers": "SecInsight UI",
     "secinsight-api-layers": "SecInsight API"
   },
   "tags": {
