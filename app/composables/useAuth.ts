@@ -55,7 +55,7 @@ function toAuthError(err: unknown): AuthError {
 
 function normalizeUser(raw: unknown): AuthUser | null {
   const u = raw as Partial<AuthUser> | null
-  if (!u || typeof u.id !== 'string' || typeof u.name !== 'string' || typeof u.email !== 'string') return null
+  if (!u || typeof u.id !== 'number' || typeof u.name !== 'string' || typeof u.email !== 'string') return null
   const role: Role = typeof u.role === 'string' && u.role ? u.role : 'USER'
   // A session cached before permissions existed has none stored; SYSTEM_ADMIN holds them all,
   // and GET /api/auth/me corrects anything else right after the page loads.
