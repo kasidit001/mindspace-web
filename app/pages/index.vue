@@ -366,29 +366,37 @@ function firstLessonId(course: { lessons: { id: string; order: number }[] }): st
 </style>
 
 <style scoped>
-/* Dark treatment, after Algo Lab: rounded panels, hairlines, coral glow. */
-.dark .landing .band { background: rgb(var(--card)); color: rgb(var(--ink)); border-block: 1px solid rgb(var(--line)); }
-.dark .landing .hatch { background-image: none; background: radial-gradient(60% 120% at 85% 100%, rgb(var(--rust) / 0.16), transparent 70%), rgb(var(--card)); }
-.dark .landing .slip { background: rgb(var(--paper-2)); color: rgb(var(--ink)); border: 1px solid rgb(var(--line-strong)); border-radius: 12px; box-shadow: none; overflow: hidden; }
-.dark .landing .slip:hover { transform: none; box-shadow: none; }
-.dark .landing .slip-bar { border-bottom-color: rgb(var(--line)); }
-.dark .landing .slip-bar i { border-color: rgb(var(--muted-2)); }
-.dark .landing .term { background: rgb(var(--card)); color: rgb(var(--ink)); border: 1px solid rgb(var(--line-strong)); border-radius: 14px; box-shadow: 0 24px 60px -30px rgb(var(--rust) / 0.5); overflow: hidden; }
-.dark .landing .term-bar { border-bottom-color: rgb(var(--line)); }
-.dark .landing .term-bar i { border-color: rgb(var(--muted-2)); }
-.dark .landing .opt { border-color: rgb(var(--line-strong)); border-radius: 8px; }
-.dark .landing .opt:enabled:hover { background: rgb(var(--raised)); color: rgb(var(--ink)); border-color: rgb(var(--rust)); }
-.dark .landing .opt-ok { border-color: #8fd6a2; color: #8fd6a2; }
-.dark .landing .tag { background: rgb(var(--rust) / 0.14); color: rgb(var(--action-ink)); border: 1px solid rgb(var(--rust) / 0.5); border-radius: 6px; }
-.dark .landing .cell { background: rgb(var(--card)); border: 1px solid rgb(var(--line-strong)); border-radius: 14px; box-shadow: none; }
-.dark .landing .cell-ink { background: rgb(var(--rust) / 0.1); border-color: rgb(var(--rust) / 0.5); color: rgb(var(--ink)); }
-.dark .landing .cell-tag b { border-radius: 6px; }
-.dark .landing .tile { background: rgb(var(--card)); border: 1px solid rgb(var(--line-strong)); border-radius: 14px; box-shadow: none; color: rgb(var(--ink)); }
-.dark .landing .tile:hover { background: rgb(var(--raised)); color: rgb(var(--ink)); border-color: rgb(var(--rust)); box-shadow: 0 14px 34px -18px rgb(var(--rust) / 0.55); transform: translateY(-3px); }
-.dark .landing .tile:hover .tile-meta { color: rgb(var(--muted)); }
-.dark .landing .final-btn { background: rgb(var(--rust)); color: #fff; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 10px; box-shadow: 0 10px 28px -8px rgb(var(--rust) / 0.6); }
-.dark .landing .final-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 34px -8px rgb(var(--rust) / 0.7); }
-.dark .landing dl { border: 1px solid rgb(var(--line-strong)); border-radius: 14px; background: rgb(var(--card)); overflow: hidden; }
-.dark .landing dl > div { border-color: rgb(var(--line-strong)); }
-.dark .landing .grid-paper { background-image: linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px); }
+/* One treatment for both themes, matching the app: flat rounded panels, hairlines, no hard offset shadows. */
+.landing .band { background: rgb(var(--card)); color: rgb(var(--ink)); border-block: 1px solid rgb(var(--line)); }
+.landing .hatch { background-image: none; background: radial-gradient(60% 120% at 85% 100%, rgb(var(--rust) / 0.16), transparent 70%), rgb(var(--card)); }
+.landing .slip { background: rgb(var(--paper-2)); color: rgb(var(--ink)); border: 1px solid rgb(var(--line-strong)); border-radius: 12px; box-shadow: none; overflow: hidden; }
+.landing .slip:hover { transform: none; box-shadow: none; }
+.landing .slip-bar { border-bottom-color: rgb(var(--line)); }
+.landing .slip-bar i { border-color: rgb(var(--muted-2)); }
+.landing .term { background: rgb(var(--card)); color: rgb(var(--ink)); border: 1px solid rgb(var(--line-strong)); border-radius: 12px; box-shadow: none; overflow: hidden; }
+.landing .term-bar { border-bottom-color: rgb(var(--line)); }
+.landing .term-bar i { border-color: rgb(var(--muted-2)); }
+.landing .opt { border-color: rgb(var(--line-strong)); border-radius: 8px; }
+.landing .opt:enabled:hover { background: rgb(var(--raised)); color: rgb(var(--ink)); border-color: rgb(var(--rust)); }
+.landing .opt-ok { border-color: rgb(var(--done-ink)); color: rgb(var(--done-ink)); }
+.landing .tag { font-family: inherit; font-weight: 800; letter-spacing: 0.04em; background: rgb(var(--rust) / 0.14); color: rgb(var(--action-ink)); border: 1px solid rgb(var(--rust) / 0.5); border-radius: 6px; }
+.landing .cell { background: rgb(var(--card)); border: 1px solid rgb(var(--line-strong)); border-radius: 12px; box-shadow: none; }
+.landing .cell-ink { background: rgb(var(--rust) / 0.1); border-color: rgb(var(--rust) / 0.5); color: rgb(var(--ink)); }
+.landing .cell-tag b { border-radius: 6px; }
+.landing .tile { background: rgb(var(--card)); border: 1px solid rgb(var(--line-strong)); border-radius: 12px; box-shadow: none; color: rgb(var(--ink)); }
+.landing .tile:hover { background: rgb(var(--raised)); color: rgb(var(--ink)); border-color: rgb(var(--rust)); box-shadow: 0 14px 34px -18px rgb(var(--rust) / 0.55); transform: translateY(-3px); }
+.landing .tile:hover .tile-meta { color: rgb(var(--muted)); }
+.landing .final-btn { background: rgb(var(--rust)); color: #fff; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 10px; box-shadow: 0 10px 28px -8px rgb(var(--rust) / 0.6); }
+.landing .final-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 34px -8px rgb(var(--rust) / 0.7); }
+.landing dl { border: 1px solid rgb(var(--line-strong)); border-radius: 12px; background: rgb(var(--card)); overflow: hidden; }
+.landing dl > div { border-color: rgb(var(--line-strong)); }
+.landing.grid-paper { background-image: none; }
+</style>
+
+<style scoped>
+/* The terminal now follows the theme, so its secondary text uses theme colors. */
+.landing .term-dim { color: rgb(var(--muted)); opacity: 1; }
+.landing .term-ok { color: rgb(var(--done-ink)); }
+.landing .term-bad { color: rgb(var(--problem-ink)); }
+.landing .opt-bad { border-color: rgb(var(--problem-ink)); color: rgb(var(--problem-ink)); }
 </style>

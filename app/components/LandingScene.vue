@@ -204,7 +204,7 @@ const brackets = computed<string[]>(() => {
 .link-quiet:hover { text-decoration-color: rgb(var(--rust, 196 84 40)); }
 
 /* Dark theme: hairline rounded panels, like the rest of the landing. */
-.dark .scene-hero .scene-frame { border: 1px solid rgb(var(--line-strong)); border-radius: 14px; box-shadow: 0 24px 60px -30px rgb(var(--rust, 234 106 79) / 0.5); }
-.dark .scene-hero .hud-card { background: rgb(var(--card)); border: 1px solid rgb(var(--line-strong)); border-radius: 12px; box-shadow: none; }
-.dark .scene-hero .tag { border: 1px solid rgb(var(--line-strong)); border-radius: 6px; }
+.scene-hero .scene-frame { border: 1px solid rgb(var(--line-strong)); border-radius: 12px; box-shadow: none; }
+.scene-hero .hud-card { background: rgb(var(--card)); border: 1px solid rgb(var(--line-strong)); border-radius: 12px; box-shadow: none; }
+.scene-hero .tag { border: 1px solid rgb(var(--line-strong)); border-radius: 6px; font-family: inherit; font-weight: 800; letter-spacing: 0.04em; }
 </style>
