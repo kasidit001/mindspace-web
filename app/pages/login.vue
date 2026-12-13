@@ -92,6 +92,9 @@ async function submit() {
               @blur="touched.password = true"
             />
           </UiField>
+          <p class="-mt-2 text-right text-sm">
+            <NuxtLink to="/forgot-password" class="font-semibold text-action-ink hover:underline">{{ t('auth.forgotPassword') }}</NuxtLink>
+          </p>
 
           <UiButton type="submit" variant="primary" size="lg" block :loading="submitting">
             {{ submitting ? t('auth.signingIn') : t('auth.logIn') }}
