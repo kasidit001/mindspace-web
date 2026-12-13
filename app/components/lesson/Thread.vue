@@ -4,7 +4,7 @@ import type { LessonSummary } from '~/types/course'
 // "In this course": the reference's timeline. A rail with one numbered dot per
 // lesson, the finished stretch inked in, the current dot raised and green.
 // Under it the phone gets a fixed Back/Next bar, and ← → turn the page.
-const props = defineProps<{ lessons: LessonSummary[]; currentId: string }>()
+const props = defineProps<{ lessons: LessonSummary[]; currentId: number }>()
 const { isDone } = useCourseTotals()
 const { t, lang } = useLanguage()
 

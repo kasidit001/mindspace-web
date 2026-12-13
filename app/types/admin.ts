@@ -16,7 +16,7 @@ export type Permission = (typeof PERMISSIONS)[number]
 export const permKey = (permission: string) => permission.replace('.', '_')
 
 export interface AdminUser {
-  id: string
+  id: number
   name: string
   email: string
   role: string
@@ -24,11 +24,11 @@ export interface AdminUser {
   hasGoogle: boolean
   createdAt: string
   /** Courses this user is assigned to. A course with any assignment is restricted to them (and admins). */
-  courseIds: string[]
+  courseIds: number[]
 }
 
 export interface AdminCourse {
-  id: string
+  id: number
   title: string
   slug: string
   descriptionEn: string | null
@@ -72,8 +72,8 @@ export interface AdminRole {
 export type ContentType = 'article' | 'video' | 'advlab' | 'ctf'
 
 export interface AdminLessonRow {
-  id: string
-  courseId: string
+  id: number
+  courseId: number
   courseTitle: string
   titleEn: string
   titleTh: string | null
@@ -129,7 +129,7 @@ export interface AdminLab {
 export type MenuArea = 'main' | 'admin'
 
 export interface AdminMenu {
-  id: string
+  id: number
   key: string
   area: MenuArea
   labelEn: string

@@ -14,7 +14,7 @@ export function useCourseTotals() {
     mounted.value ? course.lessons.filter((l) => progress.isCompleted(l.id)).length : 0
   const total = computed(() => (courses.value ?? []).reduce((n, c) => n + c.lessons.length, 0))
   const completed = computed(() => (courses.value ?? []).reduce((n, c) => n + completedIn(c), 0))
-  const isDone = (lessonId: string) => mounted.value && progress.isCompleted(lessonId)
+  const isDone = (lessonId: number) => mounted.value && progress.isCompleted(lessonId)
 
   return { total, completed, completedIn, isDone }
 }

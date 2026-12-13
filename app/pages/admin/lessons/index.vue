@@ -8,7 +8,8 @@ const api = useAdminApi()
 const route = useRoute()
 
 const courses = ref<AdminCourse[]>([])
-const courseId = ref(typeof route.query.course === 'string' ? route.query.course : '')
+const queryCourse = Number(route.query.course)
+const courseId = ref<number | ''>(Number.isInteger(queryCourse) && queryCourse > 0 ? queryCourse : '')
 const lessons = ref<AdminLessonRow[]>([])
 const { loading, loadError, reload, fail, confirmDelete, toast, t } = useAdminPage(async () => {
   courses.value = await api.courses()
@@ -55,12 +56,12 @@ async function create() {
 }
 
 /* ---------- order & delete ---------- */
-const busy = ref<string | null>(null)
+const busy = ref<number | null>(null)
 
 async function move(index: number, by: -1 | 1) {
   const next = [...lessons.value]
   const target = index + by
-  if (target < 0 || target >= next.length) return
+  if (target < 0 || target >= next.length || !courseId.value) return
   ;[next[index], next[target]] = [next[target]!, next[index]!]
   busy.value = next[target]!.id
   try {

@@ -4,7 +4,7 @@ export function useCurrentCourse() {
   const route = useRoute()
   const { data: courses } = useCourses()
   return computed(() => {
-    const lessonId = route.params.lessonId as string | undefined
+    const lessonId = Number(route.params.lessonId)
     return (courses.value ?? []).find((c) => c.lessons.some((l) => l.id === lessonId)) ?? null
   })
 }

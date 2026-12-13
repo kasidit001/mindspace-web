@@ -14,10 +14,10 @@ const { loading, loadError, reload, fail, confirmDelete, toast, t } = useAdminPa
 
 /** The form is the same for a new course and an edit; `editingId` null means "new". */
 const showForm = ref(false)
-const editingId = ref<string | null>(null)
+const editingId = ref<number | null>(null)
 const form = reactive({ title: '', slug: '', descriptionEn: '', descriptionTh: '' })
 const saving = ref(false)
-const busy = ref<string | null>(null)
+const busy = ref<number | null>(null)
 
 function openNew() {
   editingId.value = null

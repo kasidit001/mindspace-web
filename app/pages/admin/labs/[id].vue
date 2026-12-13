@@ -6,7 +6,7 @@ definePageMeta({ layout: 'admin', middleware: 'admin', permission: 'labs.manage'
 
 const api = useAdminApi()
 const route = useRoute()
-const lessonId = String(route.params.id)
+const lessonId = Number(route.params.id)
 
 const lesson = ref<AdminLesson | null>(null)
 const drafts = ref<LabDraft[]>([])

@@ -63,7 +63,7 @@ function progressPercent(course: Course): number {
 
 /** First lesson the learner hasn't finished yet, or the first lesson if
  * none are done, or the last one if the course is fully complete. */
-function nextLessonId(course: Course): string | null {
+function nextLessonId(course: Course): number | null {
   const lessons = sortedLessons(course)
   const next = lessons.find((l) => !mounted.value || !progress.isCompleted(l.id))
   return (next ?? lessons[0])?.id ?? null
@@ -221,7 +221,7 @@ const pathNodes = computed<RoadmapNode[]>(() => {
   const prevLesson = lessons[currentIdx - 1]
   if (prevLesson) {
     nodes.push({
-      id: prevLesson.id,
+      id: String(prevLesson.id),
       kind: 'lesson',
       title: pickLocalized(prevLesson.titleEn, prevLesson.titleTh, lang.value),
       contentType: prevLesson.contentType,
@@ -232,7 +232,7 @@ const pathNodes = computed<RoadmapNode[]>(() => {
 
   const currentLesson = lessons[currentIdx]!
   nodes.push({
-    id: currentLesson.id,
+    id: String(currentLesson.id),
     kind: 'lesson',
     title: pickLocalized(currentLesson.titleEn, currentLesson.titleTh, lang.value),
     caption: t('dashboard.pathCurrentCaption'),
@@ -256,7 +256,7 @@ const pathNodes = computed<RoadmapNode[]>(() => {
     const nextLesson = lessons[currentIdx + 1]
     if (nextLesson) {
       nodes.push({
-        id: nextLesson.id,
+        id: String(nextLesson.id),
         kind: 'lesson',
         title: pickLocalized(nextLesson.titleEn, nextLesson.titleTh, lang.value),
         contentType: nextLesson.contentType,

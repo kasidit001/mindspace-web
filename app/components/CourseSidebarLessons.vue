@@ -29,7 +29,10 @@ const modules = computed<Module[]>(() => {
   return result
 })
 
-const currentId = computed(() => route.params.lessonId as string | undefined)
+const currentId = computed(() => {
+  const id = Number(route.params.lessonId)
+  return Number.isInteger(id) ? id : undefined
+})
 const closed = ref(new Set<number>())
 // Open the module you're reading in, whenever you move to another one.
 watch([currentId, modules], () => {

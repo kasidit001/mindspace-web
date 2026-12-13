@@ -10,7 +10,7 @@
 export type LessonContentType = 'article' | 'video' | 'advlab' | 'ctf'
 
 export interface LessonSummary {
-  id: string
+  id: number
   titleEn: string
   titleTh: string | null
   slug: string
@@ -28,13 +28,13 @@ export interface LessonSummary {
  *  distinct from ~/utils/courseTech's title-regex tech-detection heuristic,
  *  which is a display-only guess, not queryable data from the API. */
 export interface Tag {
-  id: string
+  id: number
   name: string
   slug: string
 }
 
 export interface Course {
-  id: string
+  id: number
   title: string
   slug: string
   descriptionEn: string | null
@@ -72,8 +72,8 @@ export interface LessonLab {
 }
 
 export interface LessonDetail {
-  id: string
-  courseId: string
+  id: number
+  courseId: number
   titleEn: string
   titleTh: string | null
   slug: string
@@ -84,14 +84,14 @@ export interface LessonDetail {
    *  the overwhelming majority of lessons that don't have any yet. */
   labs: LessonLab[] | null
   course: {
-    id: string
+    id: number
     title: string
     slug: string
   }
 }
 
 export interface ChatReference {
-  lessonId: string
+  lessonId: number
   lessonTitle: string
   lessonSlug: string
   courseTitle: string
@@ -114,10 +114,10 @@ export interface ChatExchange {
 /** One practice item from GET /api/drills: a lab plus where it came from. */
 export interface Drill {
   id: string
-  lessonId: string
+  lessonId: number
   lessonTitle: string
   section: string | null
-  courseId: string
+  courseId: number
   courseTitle: string
   courseSlug: string
   lab: LessonLab

@@ -7,7 +7,7 @@ definePageMeta({ layout: 'admin', middleware: 'admin', permission: 'lessons.mana
 const api = useAdminApi()
 const route = useRoute()
 const { can } = useAuth()
-const lessonId = String(route.params.id)
+const lessonId = Number(route.params.id)
 
 const lesson = ref<AdminLesson | null>(null)
 const form = reactive({ titleEn: '', titleTh: '', slug: '', contentType: 'article' as ContentType, sectionEn: '', sectionTh: '', contentEn: '', contentTh: '' })

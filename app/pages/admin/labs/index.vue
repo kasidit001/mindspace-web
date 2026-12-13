@@ -16,7 +16,7 @@ const { loading, loadError, reload, fail, t } = useAdminPage(async () => {
 
 /** Lessons with labs grouped by course, in the order the API sends them. */
 const groups = computed(() => {
-  const map = new Map<string, { title: string; lessons: AdminLessonRow[] }>()
+  const map = new Map<number, { title: string; lessons: AdminLessonRow[] }>()
   for (const l of withLabs.value) {
     if (!map.has(l.courseId)) map.set(l.courseId, { title: l.courseTitle, lessons: [] })
     map.get(l.courseId)!.lessons.push(l)
@@ -25,9 +25,9 @@ const groups = computed(() => {
 })
 
 /* Add labs to a lesson that has none yet. */
-const pickCourse = ref('')
+const pickCourse = ref<number | ''>('')
 const pickLessons = ref<AdminLessonRow[]>([])
-const pickLesson = ref('')
+const pickLesson = ref<number | ''>('')
 
 watch(pickCourse, async (id) => {
   pickLesson.value = ''

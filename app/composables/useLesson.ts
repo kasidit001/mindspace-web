@@ -6,7 +6,7 @@ import type { LessonDetail } from '~/types/course'
  * SYSTEM_ADMIN viewing a lesson under their own draft course; every other
  * caller sees the same response either way.
  */
-export function useLesson(lessonId: MaybeRefOrGetter<string>) {
+export function useLesson(lessonId: MaybeRefOrGetter<number>) {
   const config = useRuntimeConfig()
   const { token } = useAuth()
 

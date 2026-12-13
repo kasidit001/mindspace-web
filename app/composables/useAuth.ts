@@ -5,7 +5,7 @@ import { PERMISSIONS, type Permission } from '~/types/admin'
 export type Role = string
 
 export interface AuthUser {
-  id: string
+  id: number
   name: string
   email: string
   role: Role

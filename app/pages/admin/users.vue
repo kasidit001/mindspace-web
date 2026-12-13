@@ -60,7 +60,7 @@ async function createUser() {
 }
 
 /* ---------- role ---------- */
-const busyUser = ref<string | null>(null)
+const busyUser = ref<number | null>(null)
 
 async function changeRole(target: AdminUser, event: Event) {
   const select = event.target as HTMLSelectElement
@@ -78,8 +78,8 @@ async function changeRole(target: AdminUser, event: Event) {
 }
 
 /* ---------- course access ---------- */
-const editingId = ref<string | null>(null)
-const selected = ref<Set<string>>(new Set())
+const editingId = ref<number | null>(null)
+const selected = ref<Set<number>>(new Set())
 const savingAccess = ref(false)
 const editing = computed(() => users.value.find((u) => u.id === editingId.value) ?? null)
 
@@ -88,7 +88,7 @@ function openAccess(target: AdminUser) {
   selected.value = new Set(target.courseIds)
 }
 
-function toggleCourse(id: string) {
+function toggleCourse(id: number) {
   const next = new Set(selected.value)
   if (next.has(id)) next.delete(id)
   else next.add(id)

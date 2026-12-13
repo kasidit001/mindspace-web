@@ -39,8 +39,8 @@ export function useAdminApi() {
 
     users: () => call<AdminUser[]>('/users'),
     createUser: (body: { name: string; email: string; password: string; role: string }) => call<AdminUser>('/users', { method: 'POST', body }),
-    updateUser: (id: string, body: { name?: string; role?: string; password?: string }) => call<AdminUser>(`/users/${id}`, { method: 'PATCH', body }),
-    setUserCourses: (id: string, courseIds: string[]) => call<AdminUser>(`/users/${id}/courses`, { method: 'PUT', body: { courseIds } }),
+    updateUser: (id: number, body: { name?: string; role?: string; password?: string }) => call<AdminUser>(`/users/${id}`, { method: 'PATCH', body }),
+    setUserCourses: (id: number, courseIds: number[]) => call<AdminUser>(`/users/${id}/courses`, { method: 'PUT', body: { courseIds } }),
 
     roles: () => call<{ roles: AdminRole[]; permissions: string[] }>('/roles'),
     createRole: (body: { name: string; description?: string; permissions: string[] }) => call<AdminRole>('/roles', { method: 'POST', body }),
@@ -49,25 +49,25 @@ export function useAdminApi() {
 
     courses: () => call<AdminCourse[]>('/courses'),
     createCourse: (body: AdminCourseInput) => call<AdminCourse>('/courses', { method: 'POST', body }),
-    updateCourse: (id: string, body: AdminCourseInput) => call<AdminCourse>(`/courses/${id}`, { method: 'PATCH', body }),
-    setCoursePublished: (id: string, published: boolean) => call<AdminCourse>(`/courses/${id}`, { method: 'PATCH', body: { published } }),
-    deleteCourse: (id: string) => call<void>(`/courses/${id}`, { method: 'DELETE' }),
+    updateCourse: (id: number, body: AdminCourseInput) => call<AdminCourse>(`/courses/${id}`, { method: 'PATCH', body }),
+    setCoursePublished: (id: number, published: boolean) => call<AdminCourse>(`/courses/${id}`, { method: 'PATCH', body: { published } }),
+    deleteCourse: (id: number) => call<void>(`/courses/${id}`, { method: 'DELETE' }),
 
-    lessons: (courseId?: string) => call<AdminLessonRow[]>('/lessons', { query: courseId ? { courseId } : undefined }),
-    lesson: (id: string) => call<AdminLesson>(`/lessons/${id}`),
-    createLesson: (courseId: string, body: AdminLessonInput) => call<AdminLesson>(`/courses/${courseId}/lessons`, { method: 'POST', body }),
-    updateLesson: (id: string, body: AdminLessonInput) => call<AdminLesson>(`/lessons/${id}`, { method: 'PATCH', body }),
-    deleteLesson: (id: string) => call<void>(`/lessons/${id}`, { method: 'DELETE' }),
-    reorderLessons: (courseId: string, ids: string[]) => call<AdminLessonRow[]>(`/courses/${courseId}/lessons/order`, { method: 'PUT', body: { ids } }),
+    lessons: (courseId?: number) => call<AdminLessonRow[]>('/lessons', { query: courseId ? { courseId: String(courseId) } : undefined }),
+    lesson: (id: number) => call<AdminLesson>(`/lessons/${id}`),
+    createLesson: (courseId: number, body: AdminLessonInput) => call<AdminLesson>(`/courses/${courseId}/lessons`, { method: 'POST', body }),
+    updateLesson: (id: number, body: AdminLessonInput) => call<AdminLesson>(`/lessons/${id}`, { method: 'PATCH', body }),
+    deleteLesson: (id: number) => call<void>(`/lessons/${id}`, { method: 'DELETE' }),
+    reorderLessons: (courseId: number, ids: number[]) => call<AdminLessonRow[]>(`/courses/${courseId}/lessons/order`, { method: 'PUT', body: { ids } }),
 
     labLessons: () => call<AdminLessonRow[]>('/labs'),
-    setLabs: (lessonId: string, labs: AdminLab[]) => call<AdminLesson>(`/lessons/${lessonId}/labs`, { method: 'PUT', body: { labs } }),
+    setLabs: (lessonId: number, labs: AdminLab[]) => call<AdminLesson>(`/lessons/${lessonId}/labs`, { method: 'PUT', body: { labs } }),
 
     menus: () => call<AdminMenu[]>('/menus'),
     createMenu: (body: AdminMenuInput) => call<AdminMenu>('/menus', { method: 'POST', body }),
-    updateMenu: (id: string, body: AdminMenuInput) => call<AdminMenu>(`/menus/${id}`, { method: 'PATCH', body }),
-    deleteMenu: (id: string) => call<void>(`/menus/${id}`, { method: 'DELETE' }),
-    reorderMenus: (ids: string[]) => call<AdminMenu[]>('/menus/order', { method: 'PUT', body: { ids } }),
+    updateMenu: (id: number, body: AdminMenuInput) => call<AdminMenu>(`/menus/${id}`, { method: 'PATCH', body }),
+    deleteMenu: (id: number) => call<void>(`/menus/${id}`, { method: 'DELETE' }),
+    reorderMenus: (ids: number[]) => call<AdminMenu[]>('/menus/order', { method: 'PUT', body: { ids } }),
 
     settings: () => call<SystemSettings>('/settings'),
     updateSettings: (body: Partial<SystemSettings>) => call<SystemSettings>('/settings', { method: 'PUT', body })

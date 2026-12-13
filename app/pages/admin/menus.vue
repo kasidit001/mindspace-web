@@ -28,7 +28,7 @@ function replace(next: AdminMenu) {
 }
 
 /* ---------- edit ---------- */
-const editingId = ref<string | null>(null)
+const editingId = ref<number | null>(null)
 const form = reactive({ key: '', area: 'main' as MenuArea, labelEn: '', labelTh: '', path: '', icon: 'Circle', permission: '' })
 const saving = ref(false)
 const editing = computed(() => menus.value.find((m) => m.id === editingId.value) ?? null)
@@ -80,7 +80,7 @@ async function save() {
 }
 
 /* ---------- visibility, order, delete ---------- */
-const busy = ref<string | null>(null)
+const busy = ref<number | null>(null)
 
 async function toggleVisible(m: AdminMenu) {
   busy.value = m.id
