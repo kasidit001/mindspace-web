@@ -10,7 +10,7 @@ const { user: me, isAdmin, can } = useAuth()
 const users = ref<AdminUser[]>([])
 const roles = ref<AdminRole[]>([])
 const courses = ref<AdminCourse[]>([])
-const { loading, loadError, reload, fail, confirmDelete, toast, t } = useAdminPage(async () => {
+const { loading, loadError, reload, fail, toast, t } = useAdminPage(async () => {
   const [u, r, c] = await Promise.all([api.users(), api.roles(), api.courses()])
   users.value = u
   roles.value = r.roles
@@ -78,18 +78,31 @@ async function changeRole(target: AdminUser, event: Event) {
 }
 
 /* ---------- delete ---------- */
-async function remove(target: AdminUser) {
-  if (!confirmDelete(t('admin.confirmDeleteUser', { name: target.name, email: target.email }))) return
-  busyUser.value = target.id
+const pendingDelete = ref<AdminUser | null>(null)
+const deleting = ref(false)
+const deleteError = ref<string | null>(null)
+
+function askDelete(target: AdminUser) {
+  deleteError.value = null
+  pendingDelete.value = target
+}
+
+/** Deletes after the admin re-enters their own password; a wrong one keeps the dialog open. */
+async function confirmDeleteUser(password: string) {
+  const target = pendingDelete.value
+  if (!target) return
+  deleting.value = true
+  deleteError.value = null
   try {
-    await api.deleteUser(target.id)
+    await api.deleteUser(target.id, password)
     users.value = users.value.filter((u) => u.id !== target.id)
     if (editingId.value === target.id) editingId.value = null
+    pendingDelete.value = null
     toast.success(t('admin.userDeleted', { name: target.name }))
   } catch (err) {
-    fail(err)
+    deleteError.value = adminErrorMessage(err, t('admin.errorGeneric'))
   } finally {
-    busyUser.value = null
+    deleting.value = false
   }
 }
 
@@ -210,13 +223,24 @@ async function saveAccess() {
                 size="sm" variant="danger" icon
                 :aria-label="`${t('admin.delete')}: ${u.name}`" :title="t('admin.delete')"
                 :disabled="busyUser === u.id"
-                @click="remove(u)"
+                @click="askDelete(u)"
               ><Trash2 :size="14" :stroke-width="2" aria-hidden="true" /></UiButton>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
+
+    <AdminPasswordConfirm
+      :model-value="!!pendingDelete"
+      :title="t('admin.deleteUserTitle', { name: pendingDelete?.name ?? '' })"
+      :message="t('admin.confirmDeleteUser', { name: pendingDelete?.name ?? '', email: pendingDelete?.email ?? '' })"
+      :confirm-label="t('admin.deleteUserConfirm')"
+      :busy="deleting"
+      :error="deleteError"
+      @update:model-value="(open: boolean) => { if (!open) pendingDelete = null }"
+      @confirm="confirmDeleteUser"
+    />
 
     <section v-if="editing" class="card mt-6 p-5" aria-labelledby="admin-access">
       <h2 id="admin-access" class="text-base font-bold">{{ t('admin.accessFor', { name: editing.name }) }}</h2>
