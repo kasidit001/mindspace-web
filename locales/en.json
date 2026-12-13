@@ -58,6 +58,8 @@
     "nameRequired": "Enter your full name.",
     "confirmRequired": "Re-enter your password to confirm it.",
     "fixErrors": "Fix the highlighted fields to continue.",
+    "guestPrompt": "Just looking around?",
+    "guestLink": "Try a practice question without an account",
     "passwordHint": "At least 6 characters.",
     "aside": {
       "home": "Mindspace home",
@@ -68,6 +70,12 @@
       "p2Body": "Write code and SQL, answer quizzes and predict output. Nothing to install.",
       "p3Title": "An AI tutor on every lesson",
       "p3Body": "Ask about the page you are reading and get answers grounded in it.",
+      "eyebrow": "Interactive learning for developers",
+      "lede": "Short lessons, labs that run in your browser and an AI tutor that reads the same page you do.",
+      "popular": "Popular courses",
+      "perkSync": "Progress saved across devices",
+      "perkNotes": "Notes on every lesson",
+      "perkResume": "Pick up where you stopped",
       "footer": "Free to use while in preview."
     }
   },
