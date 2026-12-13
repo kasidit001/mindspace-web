@@ -39,6 +39,7 @@ export function useAdminApi() {
 
     users: () => call<AdminUser[]>('/users'),
     createUser: (body: { name: string; email: string; password: string; role: string }) => call<AdminUser>('/users', { method: 'POST', body }),
+    deleteUser: (id: number) => call<void>(`/users/${id}`, { method: 'DELETE' }),
     updateUser: (id: number, body: { name?: string; role?: string; password?: string }) => call<AdminUser>(`/users/${id}`, { method: 'PATCH', body }),
     setUserCourses: (id: number, courseIds: number[]) => call<AdminUser>(`/users/${id}/courses`, { method: 'PUT', body: { courseIds } }),
 

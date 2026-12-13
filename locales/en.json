@@ -322,6 +322,8 @@
     "unpublish": "Unpublish",
     "createdToast": "Created {name}",
     "roleToast": "Role updated for {name}",
+    "confirmDeleteUser": "Delete {name} ({email}) with their progress, notes and course assignments? This cannot be undone.",
+    "userDeleted": "Deleted {name}",
     "accessToast": "Course access saved for {name}",
     "publishedToast": "{title} is published",
     "unpublishedToast": "{title} is now a draft",

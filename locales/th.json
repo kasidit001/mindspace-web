@@ -322,6 +322,8 @@
     "unpublish": "ยกเลิกเผยแพร่",
     "createdToast": "สร้าง {name} แล้ว",
     "roleToast": "อัปเดตสิทธิ์ของ {name} แล้ว",
+    "confirmDeleteUser": "ลบ {name} ({email}) พร้อมความคืบหน้า โน้ต และสิทธิ์เข้าคอร์สทั้งหมดหรือไม่ การลบนี้ย้อนกลับไม่ได้",
+    "userDeleted": "ลบ {name} แล้ว",
     "accessToast": "บันทึกสิทธิ์เข้าคอร์สของ {name} แล้ว",
     "publishedToast": "เผยแพร่ {title} แล้ว",
     "unpublishedToast": "{title} กลับเป็นฉบับร่างแล้ว",

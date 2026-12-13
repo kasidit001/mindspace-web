@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyRound, UserPlus } from '@lucide/vue'
+import { KeyRound, Trash2, UserPlus } from '@lucide/vue'
 import type { AdminCourse, AdminRole, AdminUser, Permission } from '~/types/admin'
 
 definePageMeta({ layout: 'admin', middleware: 'admin', permission: 'users.manage' })
@@ -10,7 +10,7 @@ const { user: me, isAdmin, can } = useAuth()
 const users = ref<AdminUser[]>([])
 const roles = ref<AdminRole[]>([])
 const courses = ref<AdminCourse[]>([])
-const { loading, loadError, reload, fail, toast, t } = useAdminPage(async () => {
+const { loading, loadError, reload, fail, confirmDelete, toast, t } = useAdminPage(async () => {
   const [u, r, c] = await Promise.all([api.users(), api.roles(), api.courses()])
   users.value = u
   roles.value = r.roles
@@ -71,6 +71,22 @@ async function changeRole(target: AdminUser, event: Event) {
     toast.success(t('admin.roleToast', { name: target.name }))
   } catch (err) {
     select.value = target.role
+    fail(err)
+  } finally {
+    busyUser.value = null
+  }
+}
+
+/* ---------- delete ---------- */
+async function remove(target: AdminUser) {
+  if (!confirmDelete(t('admin.confirmDeleteUser', { name: target.name, email: target.email }))) return
+  busyUser.value = target.id
+  try {
+    await api.deleteUser(target.id)
+    users.value = users.value.filter((u) => u.id !== target.id)
+    if (editingId.value === target.id) editingId.value = null
+    toast.success(t('admin.userDeleted', { name: target.name }))
+  } catch (err) {
     fail(err)
   } finally {
     busyUser.value = null
@@ -155,10 +171,11 @@ async function saveAccess() {
             <th class="px-5 py-3 font-medium">{{ t('admin.colRole') }}</th>
             <th class="px-5 py-3 font-medium">{{ t('admin.colSignIn') }}</th>
             <th class="px-5 py-3 font-medium">{{ t('admin.colCourses') }}</th>
+            <th class="w-14 px-5 py-3"><span class="sr-only">{{ t('admin.delete') }}</span></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-divider">
-          <tr v-if="loading"><td colspan="4" class="px-5 py-6 text-muted">{{ t('admin.loading') }}</td></tr>
+          <tr v-if="loading"><td colspan="5" class="px-5 py-6 text-muted">{{ t('admin.loading') }}</td></tr>
           <tr v-for="u in users" :key="u.id" class="transition-colors hover:bg-line-soft">
             <td class="px-5 py-3">
               <p class="truncate font-medium text-ink">{{ u.name }}<span v-if="u.id === me?.id" class="ml-1.5 text-label text-muted">({{ t('admin.you') }})</span></p>
@@ -186,6 +203,15 @@ async function saveAccess() {
               <UiButton v-else size="sm" @click="openAccess(u)">
                 {{ u.courseIds.length ? t('admin.assignedCount', { n: u.courseIds.length }) : t('admin.noAssignments') }}
               </UiButton>
+            </td>
+            <td class="px-5 py-3 text-right">
+              <UiButton
+                v-if="u.id !== me?.id && (isAdmin || roleOptions.some((r) => r.name === u.role))"
+                size="sm" variant="danger" icon
+                :aria-label="`${t('admin.delete')}: ${u.name}`" :title="t('admin.delete')"
+                :disabled="busyUser === u.id"
+                @click="remove(u)"
+              ><Trash2 :size="14" :stroke-width="2" aria-hidden="true" /></UiButton>
             </td>
           </tr>
         </tbody>
