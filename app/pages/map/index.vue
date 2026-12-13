@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ layout: 'app' })
+
 // Roadmap index, laid out like roadmap.sh: a title, level tabs, then grouped
 // grids of plain cards. Every course is a roadmap; progress comes from the
 // same store the sidebar uses.

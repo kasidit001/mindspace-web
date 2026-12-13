@@ -9,7 +9,11 @@ const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`
 /** `bg-<name>` is the fill, `text-<name>-ink` is readable text in that hue. */
 const meaning = (name: string) => ({ DEFAULT: token(name), ink: token(`${name}-ink`) })
 
-const UI_FONT = ['"JetBrains Mono"', '"Sarabun"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+/* DataCamp sets its whole interface in Studio Feixen Sans (a licensed face). We name it first so a
+ * licensed copy dropped into public/fonts/ (see tailwind.css @font-face) takes over with no other
+ * change; until then Hanken Grotesk, the closest open match, renders. Sarabun covers Thai. */
+const UI_FONT = ['"Feixen Sans"', '"Hanken Grotesk"', '"Sarabun"', 'system-ui', 'sans-serif']
+const CODE_FONT = ['"JetBrains Mono"', '"Sarabun"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
 const READING_FONT = UI_FONT
 
 export default <Partial<Config>>{
@@ -26,7 +30,7 @@ export default <Partial<Config>>{
       fontFamily: {
         sans: UI_FONT,
         display: UI_FONT,
-        mono: UI_FONT,
+        mono: CODE_FONT,
         reading: READING_FONT
       },
       fontSize: {

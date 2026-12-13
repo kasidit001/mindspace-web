@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { TriangleAlert } from '@lucide/vue'
 
-// Standalone page — no app frame around the sign-in form.
-definePageMeta({ layout: false })
+definePageMeta({ layout: 'auth' })
 
 const { t } = useLanguage()
+const { settings } = useSiteConfig()
 const { login } = useAuth()
 const toast = useToast()
 
@@ -48,16 +48,11 @@ async function submit() {
 </script>
 
 <template>
-  <main class="min-h-app flex items-center justify-center bg-paper px-5 py-14 text-ink">
-    <div class="reveal w-full max-w-[26rem]">
-      <NuxtLink to="/" class="mb-8 flex items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action-ink">
-        <AppLogo />
-      </NuxtLink>
-
-      <div class="sheet p-6 sm:p-8">
+  <div>
+      <div class="auth-card">
         <header>
-          <h1 class="text-title font-extrabold">{{ t('auth.loginTitle') }}</h1>
-          <p class="mt-1.5 text-sm text-muted">{{ t('auth.loginSubtitle') }}</p>
+          <h1 class="h-page">{{ t('auth.loginTitle') }}</h1>
+          <p class="t-lede mt-2">{{ t('auth.loginSubtitle') }}</p>
         </header>
 
         <form class="mt-7 space-y-5" novalidate :aria-busy="submitting" @submit.prevent="submit">
@@ -107,12 +102,11 @@ async function submit() {
         <SocialLoginButtons mode="login" />
       </div>
 
-      <p class="mt-6 text-center text-sm text-muted">
+      <p v-if="settings.allowSignup" class="mt-6 text-center text-sm text-muted">
         {{ t('auth.noAccount') }}
         <NuxtLink to="/signup" class="font-semibold text-action-ink hover:underline">
           {{ t('auth.signUp') }}
         </NuxtLink>
       </p>
-    </div>
-  </main>
+  </div>
 </template>

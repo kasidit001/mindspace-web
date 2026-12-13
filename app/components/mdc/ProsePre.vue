@@ -45,14 +45,8 @@ async function copy() {
 </script>
 
 <template>
-  <!-- ```mermaid fences render as an actual diagram, not as code text.
-       ClientOnly because mermaid needs the DOM to lay itself out. -->
-  <ClientOnly v-if="language === 'mermaid'">
-    <MermaidDiagram :code="code" />
-    <template #fallback>
-      <div class="skeleton my-5 h-32" />
-    </template>
-  </ClientOnly>
+  <!-- A `diagram` fence names a figure from ~/utils/lessonDiagrams; it is not code to show. -->
+  <LessonDiagram v-if="language === 'diagram'" :id="code" />
 
   <div v-else class="not-prose my-5 overflow-hidden rounded-lg border border-line bg-sheet text-ink">
     <div class="flex min-h-10 items-center gap-2.5 border-b border-line py-1 pl-3.5 pr-1.5">

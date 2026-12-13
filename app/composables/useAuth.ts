@@ -1,15 +1,16 @@
-// Mirrors the roles in mindspace-api's `roles` table: every account is `USER`
-// unless someone elevates it to `SYSTEM_ADMIN` directly in the database (the
-// signup endpoint never grants it). Keep this union in sync with the API.
-export type Role = 'SYSTEM_ADMIN' | 'USER'
+import { PERMISSIONS, type Permission } from '~/types/admin'
 
-const ROLES: Role[] = ['SYSTEM_ADMIN', 'USER']
+// A role name from mindspace-api's `roles` table. Every account is `USER` unless an
+// admin gives it another role; `SYSTEM_ADMIN` is never granted by signup.
+export type Role = string
 
 export interface AuthUser {
   id: string
   name: string
   email: string
   role: Role
+  /** What this role may do in the admin area. The API checks the same list on every call. */
+  permissions: Permission[]
 }
 
 const TOKEN_KEY = 'mindspace:auth-token'
@@ -18,7 +19,7 @@ const USER_KEY = 'mindspace:auth-user'
 // Such a "session" can't be verified, so it's discarded rather than migrated.
 const LEGACY_DEMO_KEY = 'mindspace:auth'
 
-export type AuthErrorCode = 'invalid_credentials' | 'email_taken' | 'invalid_input' | 'network' | 'unknown'
+export type AuthErrorCode = 'invalid_credentials' | 'email_taken' | 'signup_closed' | 'invalid_input' | 'network' | 'unknown'
 
 export class AuthError extends Error {
   code: AuthErrorCode
@@ -47,6 +48,7 @@ function toAuthError(err: unknown): AuthError {
   if (status === undefined) return new AuthError('network')
   if (status === 401) return new AuthError('invalid_credentials')
   if (status === 409) return new AuthError('email_taken')
+  if (status === 403) return new AuthError('signup_closed')
   if (status === 400) return new AuthError('invalid_input')
   return new AuthError('unknown')
 }
@@ -54,9 +56,12 @@ function toAuthError(err: unknown): AuthError {
 function normalizeUser(raw: unknown): AuthUser | null {
   const u = raw as Partial<AuthUser> | null
   if (!u || typeof u.id !== 'string' || typeof u.name !== 'string' || typeof u.email !== 'string') return null
-  // A role the frontend doesn't know is treated as a plain USER, never as an elevation.
-  const role: Role = ROLES.includes(u.role as Role) ? (u.role as Role) : 'USER'
-  return { id: u.id, name: u.name, email: u.email, role }
+  const role: Role = typeof u.role === 'string' && u.role ? u.role : 'USER'
+  // A session cached before permissions existed has none stored; SYSTEM_ADMIN holds them all,
+  // and GET /api/auth/me corrects anything else right after the page loads.
+  const stored = Array.isArray(u.permissions) ? u.permissions.filter((p): p is Permission => (PERMISSIONS as readonly string[]).includes(p)) : []
+  const permissions = role === 'SYSTEM_ADMIN' && stored.length === 0 ? [...PERMISSIONS] : stored
+  return { id: u.id, name: u.name, email: u.email, role, permissions }
 }
 
 function readStored(): { token: string; user: AuthUser } | null {
@@ -104,6 +109,9 @@ export function useAuth() {
   const user = useState<AuthUser | null>('auth-user', () => null)
   const token = useState<string | null>('auth-token', () => null)
   const isAdmin = computed(() => user.value?.role === 'SYSTEM_ADMIN')
+  /** True when the signed-in role holds `permission` (SYSTEM_ADMIN holds them all). */
+  const can = (permission: Permission) => !!user.value?.permissions.includes(permission)
+  const canAdmin = computed(() => can('dashboard.view'))
   const toast = useToast()
   const { t } = useLanguage()
 
@@ -191,5 +199,5 @@ export function useAuth() {
     }
   }
 
-  return { user, token, isAdmin, signup, login, googleLogin, logout, hydrate, syncFromStorage }
+  return { user, token, isAdmin, can, canAdmin, signup, login, googleLogin, logout, hydrate, syncFromStorage }
 }

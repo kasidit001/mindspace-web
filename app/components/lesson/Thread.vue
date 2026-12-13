@@ -54,8 +54,25 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       <p class="text-[11.5px] font-semibold text-muted">{{ t('lesson.lessonOf', { current: index + 1, total: count }) }}</p>
     </div>
 
-    <div ref="track" class="scrollbar-thin -mx-1 mt-1.5 overflow-x-auto px-1 pb-1">
-      <div class="relative" :style="{ minWidth: `${count * 34}px` }">
+    <template v-if="tight">
+    <ol class="mt-2.5 flex flex-wrap gap-x-2.5 gap-y-2.5">
+      <li v-for="(lesson, i) in lessons" :key="lesson.id">
+        <NuxtLink
+          :to="`/courses/${lesson.id}`"
+          class="block"
+          :aria-current="lesson.id === currentId ? 'page' : undefined"
+          :aria-label="`${i + 1}. ${titleOf(lesson)}${isDone(lesson.id) ? ` (${t('sidebar.completed')})` : ''}`"
+          :title="titleOf(lesson)"
+        >
+          <span class="thread-stop" :class="lesson.id === currentId ? 'thread-stop-current' : isDone(lesson.id) ? '!bg-done' : ''">{{ i + 1 }}</span>
+        </NuxtLink>
+      </li>
+    </ol>
+    <p v-if="index >= 0" class="mt-2 text-[12px] font-bold text-ink">{{ titleOf(lessons[index]!) }}</p>
+    </template>
+
+    <div v-else ref="track" class="scrollbar-thin -mx-1 mt-1.5 overflow-x-auto px-1 pb-1">
+      <div class="relative" :style="{ minWidth: `${count * 46}px` }">
         <div class="absolute top-[13px] h-[1.3px] bg-line-strong" :style="{ left: `${50 / count}%`, right: `${50 / count}%` }" aria-hidden="true">
           <span class="absolute inset-y-[-1px] left-0 bg-ink transition-[width] duration-700 ease-[cubic-bezier(.65,0,.35,1)]" :style="{ width: fill }" />
         </div>

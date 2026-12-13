@@ -13,7 +13,8 @@ useHead({
 })
 
 const { syncFromDom } = useTheme()
-const { syncFromStorage } = useAuth()
+const { syncFromStorage, token } = useAuth()
+const { loadSiteConfig } = useSiteConfig()
 onMounted(async () => {
   syncFromDom()
   // Every page's own useFetch (useCourses, useLesson, ...) already ran in
@@ -25,6 +26,9 @@ onMounted(async () => {
   // everything on the page once the real session state is known.
   await syncFromStorage()
   refreshNuxtData()
+  loadSiteConfig()
+  // The menu depends on who is signed in, so reload it whenever the session changes.
+  watch(token, () => loadSiteConfig())
 })
 </script>
 

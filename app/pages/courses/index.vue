@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Clock, RefreshCw, Search, SearchX, Unplug, X } from '@lucide/vue'
+definePageMeta({ layout: 'app' })
+
+import { RefreshCw, Search, SearchX, Unplug, X } from '@lucide/vue'
 import type { Course } from '~/types/course'
 import type { CourseCategory } from '~/utils/courseTech'
 import type { CourseLevel } from '~/utils/courseLevel'
 
 const { data: courses, status, error, refresh, pending } = useCourses()
 const progress = useProgressStore()
-const { t } = useLanguage()
+const { t, lang } = useLanguage()
 const { courseTitle, tagLabel } = useCourseLabels()
 
 // Avoid a hydration mismatch: progress is localStorage-backed and only
@@ -113,10 +115,9 @@ function durationLabel(course: Course): string {
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
-    <section class="sheet p-5 sm:p-8">
-      <p class="text-label font-bold uppercase tracking-wider text-muted">{{ t('courses.title') }}</p>
-      <h1 class="mt-2 text-balance text-title font-extrabold">{{ t('courses.title') }}</h1>
+  <div class="page">
+    <section class="card p-5 sm:p-7">
+      <h1 class="h-page text-balance">{{ t('courses.title') }}</h1>
       <p class="mt-2 max-w-2xl text-ui text-muted">{{ t('courses.subtitle') }}</p>
 
       <div v-if="courses?.length" class="mt-6 space-y-4">
@@ -178,7 +179,7 @@ function durationLabel(course: Course): string {
       </div>
     </section>
 
-    <div v-if="status === 'pending'" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+    <div v-if="status === 'pending'" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
       <div v-for="i in 3" :key="i" class="sheet space-y-3 p-5">
         <div class="skeleton size-11" />
         <div class="skeleton h-4 w-2/3" />
@@ -193,36 +194,24 @@ function durationLabel(course: Course): string {
       </UiButton>
     </UiState>
 
-    <div v-else-if="filteredCourses.length" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <NuxtLink
+    <div v-else-if="filteredCourses.length" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <UiCourseCard
         v-for="course in filteredCourses"
         :key="course.id"
-        :to="firstLessonId(course) ? `/courses/${firstLessonId(course)}` : '/courses'"
-        class="sheet flex flex-col p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-edge hover:shadow-pop"
-        :class="{ 'pointer-events-none opacity-60': !firstLessonId(course) }"
-      >
-        <div class="flex items-start justify-between gap-2">
-          <TechLogo :tech="getCourseTech(course)" :size="44" />
-          <UiTag :tone="levelTone[getCourseLevel(course)]">{{ t(levelLabelKey[getCourseLevel(course)]) }}</UiTag>
-        </div>
-        <h2 class="mt-4 font-bold leading-snug">{{ courseTitle(course.slug, course.title) }}</h2>
-        <ul v-if="course.tags.length" class="mt-2 flex flex-wrap gap-1.5">
-          <li v-for="tag in course.tags" :key="tag.id" class="rounded-full border border-line bg-raised px-2 py-0.5 text-label text-muted">
-            {{ tagLabel(tag) }}
-          </li>
-        </ul>
-        <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-muted">
-          <span>{{ lessonCountLabel(course) }}</span>
-          <span class="inline-flex items-center gap-1">
-            <Clock :size="13" :stroke-width="2" aria-hidden="true" />
-            {{ durationLabel(course) }}
-          </span>
-        </p>
-        <div class="mt-4 flex items-center gap-2.5">
-          <UiProgress class="flex-1" :value="progressPercent(course)" :label="courseTitle(course.slug, course.title)" />
-          <span v-if="mounted && progressPercent(course) > 0" class="text-label font-bold tabular-nums">{{ progressPercent(course) }}%</span>
-        </div>
-      </NuxtLink>
+        :to="`/course/${course.slug}`"
+        :tech="getCourseTech(course)"
+        :title="courseTitle(course.slug, course.title)"
+        :level="t(levelLabelKey[getCourseLevel(course)])"
+        :level-rank="({ Beginner: 1, Intermediate: 2, Advanced: 3 } as const)[getCourseLevel(course)]"
+        :description="lang === 'th' && course.descriptionTh ? course.descriptionTh : (course.descriptionEn ?? undefined)"
+        :eyebrow="t('courses.eyebrow')"
+        :action-label="t('dashboard.start')"
+        :continue-label="t('dashboard.continue')"
+        :lessons="lessonCountLabel(course)"
+        :duration="durationLabel(course)"
+        :percent="mounted ? progressPercent(course) : 0"
+        :disabled="!firstLessonId(course)"
+      />
     </div>
 
     <UiState v-else-if="courses?.length" :icon="SearchX" :title="t('courses.noMatches')" :body="t('courses.noMatchesBody')">
