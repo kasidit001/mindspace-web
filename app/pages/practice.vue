@@ -118,9 +118,9 @@ watch([courseFilter, levelFilter], () => stop())
       <dl v-if="mounted" class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
         <div v-for="stat in [
           { k: 'streak', v: practice.streak, flame: true },
-          { k: 'today', v: practice.todayCount },
-          { k: 'due', v: dueCount },
-          { k: 'fresh', v: freshCount }
+          { k: 'today', v: practice.todayCount, flame: false },
+          { k: 'due', v: dueCount, flame: false },
+          { k: 'fresh', v: freshCount, flame: false }
         ]" :key="stat.k" class="card px-5 py-5">
           <dt class="text-label font-bold uppercase tracking-wider text-muted">{{ t(`practice.${stat.k}`) }}</dt>
           <dd class="mt-3 flex items-center gap-2 text-[30px] font-extrabold leading-none tabular-nums">

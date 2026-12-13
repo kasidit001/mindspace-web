@@ -71,5 +71,5 @@ export function useThreeStage(
 /** Respect the user's motion preference — freeze idle rotation/pulse, but
  * OrbitControls drag/zoom (direct user input) still works either way. */
 export function prefersReducedMotion(): boolean {
-  return import.meta.client && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return !!import.meta.client && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
