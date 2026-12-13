@@ -132,7 +132,7 @@ watch([courseFilter, levelFilter], () => stop())
       </dl>
     </header>
 
-    <UiState v-if="status === 'pending'" class="mt-10" :icon="Dumbbell" :title="t('practice.title')" body="…" />
+    <UiLoading v-if="status === 'pending'" class="mt-10 justify-center" />
     <UiState v-else-if="error" class="mt-10" tone="error" :icon="Unplug" :title="t('courses.cantReach')" :body="t('practice.loadError')" />
 
     <template v-else>

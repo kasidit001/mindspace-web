@@ -68,7 +68,7 @@ watch(pickCourse, async (id) => {
       </div>
     </section>
 
-    <p v-if="loading" class="text-sm text-muted">{{ t('admin.loading') }}</p>
+    <UiLoading v-if="loading" />
     <p v-else-if="!groups.length" class="card px-5 py-4 text-sm text-muted">{{ t('admin.labs.empty') }}</p>
 
     <section v-for="g in groups" :key="g.title" class="mb-6">

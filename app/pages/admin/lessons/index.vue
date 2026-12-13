@@ -127,7 +127,7 @@ async function remove(lesson: AdminLessonRow) {
       </div>
     </form>
 
-    <p v-if="loading" class="text-sm text-muted">{{ t('admin.loading') }}</p>
+    <UiLoading v-if="loading" />
     <p v-else-if="!lessons.length" class="card px-5 py-4 text-sm text-muted">{{ t('admin.lessons.empty') }}</p>
 
     <ol v-else class="card divide-y divide-divider">

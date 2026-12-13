@@ -172,7 +172,7 @@ async function remove(m: AdminMenu) {
       </div>
     </form>
 
-    <p v-if="loading" class="text-sm text-muted">{{ t('admin.loading') }}</p>
+    <UiLoading v-if="loading" />
 
     <section v-for="area in AREAS" :key="area" class="mb-8" :aria-labelledby="`menu-${area}`">
       <div class="mb-2 flex items-center justify-between gap-3">

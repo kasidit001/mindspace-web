@@ -188,7 +188,7 @@ async function saveAccess() {
           </tr>
         </thead>
         <tbody class="divide-y divide-divider">
-          <tr v-if="loading"><td colspan="5" class="px-5 py-6 text-muted">{{ t('admin.loading') }}</td></tr>
+          <tr v-if="loading"><td colspan="5" class="px-5 py-6"><UiLoading /></td></tr>
           <tr v-for="u in users" :key="u.id" class="transition-colors hover:bg-line-soft">
             <td class="px-5 py-3">
               <p class="truncate font-medium text-ink">{{ u.name }}<span v-if="u.id === me?.id" class="ml-1.5 text-label text-muted">({{ t('admin.you') }})</span></p>

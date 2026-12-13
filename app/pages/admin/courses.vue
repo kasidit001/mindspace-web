@@ -131,7 +131,7 @@ async function remove(course: AdminCourse) {
           </tr>
         </thead>
         <tbody class="divide-y divide-divider">
-          <tr v-if="loading"><td colspan="4" class="px-5 py-6 text-muted">{{ t('admin.loading') }}</td></tr>
+          <tr v-if="loading"><td colspan="4" class="px-5 py-6"><UiLoading /></td></tr>
           <tr v-for="c in courses" :key="c.id" class="transition-colors hover:bg-line-soft">
             <td class="px-5 py-3">
               <p class="truncate font-medium text-ink">{{ c.title }}</p>
