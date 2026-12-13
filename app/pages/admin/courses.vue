@@ -14,10 +14,10 @@ const { loading, loadError, reload, fail, confirmDelete, toast, t } = useAdminPa
 
 /** The form is the same for a new course and an edit; `editingId` null means "new". */
 const showForm = ref(false)
-const editingId = ref<string | null>(null)
+const editingId = ref<number | null>(null)
 const form = reactive({ title: '', slug: '', descriptionEn: '', descriptionTh: '' })
 const saving = ref(false)
-const busy = ref<string | null>(null)
+const busy = ref<number | null>(null)
 
 function openNew() {
   editingId.value = null
@@ -131,7 +131,7 @@ async function remove(course: AdminCourse) {
           </tr>
         </thead>
         <tbody class="divide-y divide-divider">
-          <tr v-if="loading"><td colspan="4" class="px-5 py-6 text-muted">{{ t('admin.loading') }}</td></tr>
+          <tr v-if="loading"><td colspan="4" class="px-5 py-6"><UiLoading /></td></tr>
           <tr v-for="c in courses" :key="c.id" class="transition-colors hover:bg-line-soft">
             <td class="px-5 py-3">
               <p class="truncate font-medium text-ink">{{ c.title }}</p>

@@ -118,7 +118,7 @@ const filteredCourses = computed(() => {
   const list = courses.value ?? []
   return selectedLevel.value === 'All' ? list : list.filter((course) => getCourseLevel(course) === selectedLevel.value)
 })
-function firstLessonId(course: { lessons: { id: string; order: number }[] }): string | null {
+function firstLessonId(course: { lessons: { id: number; order: number }[] }): number | null {
   return [...course.lessons].sort((a, b) => a.order - b.order)[0]?.id ?? null
 }
 </script>

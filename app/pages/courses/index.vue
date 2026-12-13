@@ -18,7 +18,7 @@ onMounted(() => {
   mounted.value = true
 })
 
-function firstLessonId(course: Course): string | null {
+function firstLessonId(course: Course): number | null {
   return [...course.lessons].sort((a, b) => a.order - b.order)[0]?.id ?? null
 }
 

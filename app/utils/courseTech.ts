@@ -1,6 +1,6 @@
 import type { Course } from '~/types/course'
 
-export type TechId = 'ts' | 'js' | 'python' | 'node' | 'go' | 'docker' | 'react' | 'vue' | 'nuxt' | 'claude' | 'sql' | 'harness' | 'linux' | 'ai'
+export type TechId = 'ts' | 'js' | 'python' | 'node' | 'go' | 'docker' | 'react' | 'vue' | 'nuxt' | 'claude' | 'sql' | 'harness' | 'linux' | 'ai' | 'secinsight'
 
 // Full names for tooltips/aria-labels. The logos themselves live in
 // ~/utils/techLogos (official artwork, not a hand-drawn approximation).
@@ -18,7 +18,8 @@ export const TECH_LABELS: Record<TechId, string> = {
   sql: 'SQL',
   harness: 'Harness',
   linux: 'Linux',
-  ai: 'AI'
+  ai: 'AI',
+  secinsight: 'SecInsight'
 }
 
 // Order matters: 'nuxt' is checked before the plain 'vue' pattern so a Nuxt
@@ -61,6 +62,8 @@ const TAG_PRIORITY: Array<{ id: TechId; tags: string[] }> = [
 ]
 
 export function getCourseTech(course: Pick<Course, 'title' | 'descriptionEn'> & { tags?: Array<{ name: string }> }): TechId {
+  // Every SecInsight course shares the SecInsight mark, whatever stack it teaches.
+  if (/\bsecinsight\b/i.test(course.title)) return 'secinsight'
   // Harness (the DevOps platform) has no curated tag; its courses are tagged 'AI Agents', which would otherwise read as Claude.
   if (/\bharness (agent|ai|platform)\b/i.test(course.title)) return 'harness'
   const names = new Set((course.tags ?? []).map((t) => t.name.toLowerCase()))
@@ -119,7 +122,8 @@ const TECH_CATEGORY: Record<TechId, CourseCategory> = {
   sql: 'databases',
   harness: 'ai',
   linux: 'devops',
-  ai: 'ai'
+  ai: 'ai',
+  secinsight: 'backend'
 }
 
 export function getCourseCategory(course: Parameters<typeof getCourseTech>[0]): CourseCategory {

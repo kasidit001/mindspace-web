@@ -57,6 +57,8 @@ useHead(() => ({ title: course.value ? courseTitle(course.value.slug, course.val
       <NuxtLink to="/courses" class="btn btn-primary btn-md">{{ t('dashboard.browseCourses') }}</NuxtLink>
     </UiState>
 
+    <UiLoading v-else-if="!course" class="mt-10 justify-center" />
+
     <template v-else-if="course">
       <section class="card p-6 sm:p-8">
         <p class="cc-eyebrow">{{ t('courses.eyebrow') }}</p>

@@ -30,19 +30,23 @@ const props = withDefaults(
 <template>
   <NuxtLink :to="to" class="cc" :class="{ 'pointer-events-none opacity-60': disabled }" :aria-disabled="disabled || undefined">
     <div class="cc-body">
-      <span v-if="eyebrow" class="cc-eyebrow">{{ eyebrow }}</span>
-      <h3 class="cc-title">{{ title }}</h3>
-      <p class="flex items-center gap-2 text-[14px] font-extrabold text-ink">
-        <span class="level-bars" aria-hidden="true"><i v-for="n in 3" :key="n" :class="{ on: n <= levelRank }" /></span>
-        {{ level }}
-      </p>
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex min-w-0 flex-col gap-2">
+          <span v-if="eyebrow" class="cc-eyebrow">{{ eyebrow }}</span>
+          <h3 class="cc-title">{{ title }}</h3>
+          <p class="flex items-center gap-2 text-[14px] font-extrabold text-ink">
+            <span class="level-bars" aria-hidden="true"><i v-for="n in 3" :key="n" :class="{ on: n <= levelRank }" /></span>
+            {{ level }}
+          </p>
+        </div>
+        <TechLogo :tech="tech" :size="64" :rounded="false" class="shrink-0 !rounded-2xl" />
+      </div>
       <p v-if="description" class="cc-desc line-clamp-3">{{ description }}</p>
       <ul v-if="tags.length" class="mt-auto flex flex-wrap gap-1.5 pt-1">
         <li v-for="tag in tags.slice(0, 3)" :key="tag" class="t-caption rounded-md bg-line-soft px-1.5 py-0.5">{{ tag }}</li>
       </ul>
     </div>
     <div class="cc-foot">
-      <TechLogo :tech="tech" :size="28" :rounded="false" class="!rounded-full" />
       <template v-if="props.percent > 0">
         <UiProgress class="flex-1" :value="props.percent" :label="title" />
         <span class="w-9 text-right text-label font-bold tabular-nums text-muted">{{ props.percent }}%</span>

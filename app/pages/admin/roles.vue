@@ -117,7 +117,7 @@ async function remove(role: AdminRole) {
       </div>
     </form>
 
-    <p v-if="loading" class="text-sm text-muted">{{ t('admin.loading') }}</p>
+    <UiLoading v-if="loading" />
 
     <ul class="grid gap-4">
       <li v-for="role in roles" :key="role.id" class="card p-5">

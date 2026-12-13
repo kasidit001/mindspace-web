@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyRound, UserPlus } from '@lucide/vue'
+import { KeyRound, Trash2, UserPlus } from '@lucide/vue'
 import type { AdminCourse, AdminRole, AdminUser, Permission } from '~/types/admin'
 
 definePageMeta({ layout: 'admin', middleware: 'admin', permission: 'users.manage' })
@@ -60,7 +60,7 @@ async function createUser() {
 }
 
 /* ---------- role ---------- */
-const busyUser = ref<string | null>(null)
+const busyUser = ref<number | null>(null)
 
 async function changeRole(target: AdminUser, event: Event) {
   const select = event.target as HTMLSelectElement
@@ -77,9 +77,38 @@ async function changeRole(target: AdminUser, event: Event) {
   }
 }
 
+/* ---------- delete ---------- */
+const pendingDelete = ref<AdminUser | null>(null)
+const deleting = ref(false)
+const deleteError = ref<string | null>(null)
+
+function askDelete(target: AdminUser) {
+  deleteError.value = null
+  pendingDelete.value = target
+}
+
+/** Deletes after the admin re-enters their own password; a wrong one keeps the dialog open. */
+async function confirmDeleteUser(password: string) {
+  const target = pendingDelete.value
+  if (!target) return
+  deleting.value = true
+  deleteError.value = null
+  try {
+    await api.deleteUser(target.id, password)
+    users.value = users.value.filter((u) => u.id !== target.id)
+    if (editingId.value === target.id) editingId.value = null
+    pendingDelete.value = null
+    toast.success(t('admin.userDeleted', { name: target.name }))
+  } catch (err) {
+    deleteError.value = adminErrorMessage(err, t('admin.errorGeneric'))
+  } finally {
+    deleting.value = false
+  }
+}
+
 /* ---------- course access ---------- */
-const editingId = ref<string | null>(null)
-const selected = ref<Set<string>>(new Set())
+const editingId = ref<number | null>(null)
+const selected = ref<Set<number>>(new Set())
 const savingAccess = ref(false)
 const editing = computed(() => users.value.find((u) => u.id === editingId.value) ?? null)
 
@@ -88,7 +117,7 @@ function openAccess(target: AdminUser) {
   selected.value = new Set(target.courseIds)
 }
 
-function toggleCourse(id: string) {
+function toggleCourse(id: number) {
   const next = new Set(selected.value)
   if (next.has(id)) next.delete(id)
   else next.add(id)
@@ -155,10 +184,11 @@ async function saveAccess() {
             <th class="px-5 py-3 font-medium">{{ t('admin.colRole') }}</th>
             <th class="px-5 py-3 font-medium">{{ t('admin.colSignIn') }}</th>
             <th class="px-5 py-3 font-medium">{{ t('admin.colCourses') }}</th>
+            <th class="w-14 px-5 py-3"><span class="sr-only">{{ t('admin.delete') }}</span></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-divider">
-          <tr v-if="loading"><td colspan="4" class="px-5 py-6 text-muted">{{ t('admin.loading') }}</td></tr>
+          <tr v-if="loading"><td colspan="5" class="px-5 py-6"><UiLoading /></td></tr>
           <tr v-for="u in users" :key="u.id" class="transition-colors hover:bg-line-soft">
             <td class="px-5 py-3">
               <p class="truncate font-medium text-ink">{{ u.name }}<span v-if="u.id === me?.id" class="ml-1.5 text-label text-muted">({{ t('admin.you') }})</span></p>
@@ -187,10 +217,30 @@ async function saveAccess() {
                 {{ u.courseIds.length ? t('admin.assignedCount', { n: u.courseIds.length }) : t('admin.noAssignments') }}
               </UiButton>
             </td>
+            <td class="px-5 py-3 text-right">
+              <UiButton
+                v-if="u.id !== me?.id && (isAdmin || roleOptions.some((r) => r.name === u.role))"
+                size="sm" variant="danger" icon
+                :aria-label="`${t('admin.delete')}: ${u.name}`" :title="t('admin.delete')"
+                :disabled="busyUser === u.id"
+                @click="askDelete(u)"
+              ><Trash2 :size="14" :stroke-width="2" aria-hidden="true" /></UiButton>
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
+
+    <AdminPasswordConfirm
+      :model-value="!!pendingDelete"
+      :title="t('admin.deleteUserTitle', { name: pendingDelete?.name ?? '' })"
+      :message="t('admin.confirmDeleteUser', { name: pendingDelete?.name ?? '', email: pendingDelete?.email ?? '' })"
+      :confirm-label="t('admin.deleteUserConfirm')"
+      :busy="deleting"
+      :error="deleteError"
+      @update:model-value="(open: boolean) => { if (!open) pendingDelete = null }"
+      @confirm="confirmDeleteUser"
+    />
 
     <section v-if="editing" class="card mt-6 p-5" aria-labelledby="admin-access">
       <h2 id="admin-access" class="text-base font-bold">{{ t('admin.accessFor', { name: editing.name }) }}</h2>

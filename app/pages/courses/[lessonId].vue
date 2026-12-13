@@ -4,7 +4,7 @@ import { BookOpen, Check, Clock, ListTree, RefreshCw, Unplug } from '@lucide/vue
 definePageMeta({ layout: 'course' })
 
 const route = useRoute()
-const lessonId = computed(() => route.params.lessonId as string)
+const lessonId = computed(() => Number(route.params.lessonId))
 
 const { data: lesson, status, error, refresh } = useLesson(lessonId)
 const { data: courses } = useCourses()

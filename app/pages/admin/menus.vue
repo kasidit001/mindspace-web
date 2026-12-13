@@ -28,7 +28,7 @@ function replace(next: AdminMenu) {
 }
 
 /* ---------- edit ---------- */
-const editingId = ref<string | null>(null)
+const editingId = ref<number | null>(null)
 const form = reactive({ key: '', area: 'main' as MenuArea, labelEn: '', labelTh: '', path: '', icon: 'Circle', permission: '' })
 const saving = ref(false)
 const editing = computed(() => menus.value.find((m) => m.id === editingId.value) ?? null)
@@ -80,7 +80,7 @@ async function save() {
 }
 
 /* ---------- visibility, order, delete ---------- */
-const busy = ref<string | null>(null)
+const busy = ref<number | null>(null)
 
 async function toggleVisible(m: AdminMenu) {
   busy.value = m.id
@@ -172,7 +172,7 @@ async function remove(m: AdminMenu) {
       </div>
     </form>
 
-    <p v-if="loading" class="text-sm text-muted">{{ t('admin.loading') }}</p>
+    <UiLoading v-if="loading" />
 
     <section v-for="area in AREAS" :key="area" class="mb-8" :aria-labelledby="`menu-${area}`">
       <div class="mb-2 flex items-center justify-between gap-3">

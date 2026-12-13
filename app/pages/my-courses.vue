@@ -36,7 +36,7 @@ function progressPercent(course: Course): number {
   return Math.round((completedCount(course) / course.lessons.length) * 100)
 }
 
-function nextLessonId(course: Course): string | null {
+function nextLessonId(course: Course): number | null {
   const lessons = sortedLessons(course)
   const next = lessons.find((l) => !mounted.value || !progress.isCompleted(l.id))
   return (next ?? lessons[0])?.id ?? null

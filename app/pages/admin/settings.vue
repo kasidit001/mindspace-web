@@ -40,7 +40,7 @@ async function save() {
       {{ t('admin.loadError') }}
       <UiButton size="sm" class="ml-2" @click="reload()">{{ t('admin.retry') }}</UiButton>
     </p>
-    <p v-else-if="loading" class="text-sm text-muted">{{ t('admin.loading') }}</p>
+    <UiLoading v-else-if="loading" />
 
     <form v-else class="card grid max-w-2xl gap-5 p-5" novalidate @submit.prevent="save">
       <UiField v-slot="{ id }" :label="t('admin.settings.siteName')">

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { LogOut, ShieldCheck, User, GraduationCap } from '@lucide/vue'
+import { KeyRound, LogOut, ShieldCheck, User, GraduationCap } from '@lucide/vue'
 
 const { t } = useLanguage()
 const { user, isAdmin, canAdmin, logout } = useAuth()
 const { total, completed } = useCourseTotals()
+const passwordOpen = ref(false)
 
 const initials = computed(() => {
   const parts = user.value?.name?.trim().split(/\s+/) ?? []
@@ -24,6 +25,7 @@ const initials = computed(() => {
         <span v-if="user && initials" aria-hidden="true">{{ initials }}</span>
         <User v-else :size="15" :stroke-width="2" aria-hidden="true" />
       </button>
+      <ShellPasswordDialog v-model="passwordOpen" />
     </template>
 
     <template #default="{ close }">
@@ -56,6 +58,10 @@ const initials = computed(() => {
         <UiButton v-if="canAdmin" to="/admin" variant="quiet" size="sm" block class="!justify-start" @click="close()">
           <ShieldCheck :size="15" :stroke-width="2" aria-hidden="true" />
           {{ t('admin.title') }}
+        </UiButton>
+        <UiButton v-if="user" variant="quiet" size="sm" block class="!justify-start" @click="close(); passwordOpen = true">
+          <KeyRound :size="15" :stroke-width="2" aria-hidden="true" />
+          {{ user.hasPassword ? t('auth.changePassword') : t('auth.setPassword') }}
         </UiButton>
         <UiButton v-if="user" variant="quiet" size="sm" block class="!justify-start" @click="close(); logout()">
           <LogOut :size="15" :stroke-width="2" aria-hidden="true" />

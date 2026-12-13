@@ -5,12 +5,14 @@ import { PERMISSIONS, type Permission } from '~/types/admin'
 export type Role = string
 
 export interface AuthUser {
-  id: string
+  id: number
   name: string
   email: string
   role: Role
   /** What this role may do in the admin area. The API checks the same list on every call. */
   permissions: Permission[]
+  /** False for a Google-only account until it sets a password. */
+  hasPassword: boolean
 }
 
 const TOKEN_KEY = 'mindspace:auth-token'
@@ -55,13 +57,13 @@ function toAuthError(err: unknown): AuthError {
 
 function normalizeUser(raw: unknown): AuthUser | null {
   const u = raw as Partial<AuthUser> | null
-  if (!u || typeof u.id !== 'string' || typeof u.name !== 'string' || typeof u.email !== 'string') return null
+  if (!u || typeof u.id !== 'number' || typeof u.name !== 'string' || typeof u.email !== 'string') return null
   const role: Role = typeof u.role === 'string' && u.role ? u.role : 'USER'
   // A session cached before permissions existed has none stored; SYSTEM_ADMIN holds them all,
   // and GET /api/auth/me corrects anything else right after the page loads.
   const stored = Array.isArray(u.permissions) ? u.permissions.filter((p): p is Permission => (PERMISSIONS as readonly string[]).includes(p)) : []
   const permissions = role === 'SYSTEM_ADMIN' && stored.length === 0 ? [...PERMISSIONS] : stored
-  return { id: u.id, name: u.name, email: u.email, role, permissions }
+  return { id: u.id, name: u.name, email: u.email, role, permissions, hasPassword: u.hasPassword !== false }
 }
 
 function readStored(): { token: string; user: AuthUser } | null {
@@ -149,6 +151,20 @@ export function useAuth() {
   const googleLogin = (idToken: string) => submit('/api/auth/google', { idToken })
 
   /**
+   * Sets the account password (Google-only accounts need no current one) or changes it.
+   * Rejects with the fetch error so the dialog can tell a wrong current password (403) from the rest.
+   */
+  async function setPassword(input: { currentPassword?: string; newPassword: string }) {
+    await $fetch('/api/auth/password', {
+      baseURL: config.public.apiBase,
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token.value}` },
+      body: input
+    })
+    if (user.value && token.value) setSession(token.value, { ...user.value, hasPassword: true })
+  }
+
+  /**
    * Ends the session, confirms it with a toast and sends the user to the
    * login page. The toast lives in app.vue's <ToastHost>, outside the page
    * being left, so it is still on screen after the redirect.
@@ -199,5 +215,5 @@ export function useAuth() {
     }
   }
 
-  return { user, token, isAdmin, can, canAdmin, signup, login, googleLogin, logout, hydrate, syncFromStorage }
+  return { user, token, isAdmin, can, canAdmin, signup, login, googleLogin, setPassword, logout, hydrate, syncFromStorage }
 }

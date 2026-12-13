@@ -22,7 +22,7 @@ export const useProgressStore = defineStore('progress', {
     hintsUsed: {} as Record<string, true>
   }),
   getters: {
-    isCompleted: (state) => (lessonId: string) => lessonId in state.completed,
+    isCompleted: (state) => (lessonId: number) => String(lessonId) in state.completed,
     hasUsedHint: (state) => (labId: string) => labId in state.hintsUsed,
     hintsUsedCount: (state) => Object.keys(state.hintsUsed).length,
     /** Consecutive-day count ending today or yesterday, from real completion
@@ -63,9 +63,12 @@ export const useProgressStore = defineStore('progress', {
           const parsed = JSON.parse(raw)
           // Migrate the old `string[]` shape (no timestamps) to the record
           // shape, so existing progress isn't lost — just undated.
-          this.completed = Array.isArray(parsed)
+          const saved: Record<string, string> = Array.isArray(parsed)
             ? Object.fromEntries(parsed.map((id: string) => [id, '']))
             : parsed
+          // Lesson ids are integers now. Keys saved under the old UUID ids no longer
+          // match any lesson, so drop them instead of trying to upload them.
+          this.completed = Object.fromEntries(Object.entries(saved).filter(([id]) => /^\d+$/.test(id)))
         }
       } catch {
         this.completed = {}
@@ -77,9 +80,9 @@ export const useProgressStore = defineStore('progress', {
         this.hintsUsed = {}
       }
     },
-    markCompleted(lessonId: string) {
-      if (lessonId in this.completed) return
-      this.completed = { ...this.completed, [lessonId]: new Date().toISOString() }
+    markCompleted(lessonId: number) {
+      if (String(lessonId) in this.completed) return
+      this.completed = { ...this.completed, [String(lessonId)]: new Date().toISOString() }
       this.persist()
       void this.pushRemote(lessonId)
       if (import.meta.client) useToast().success(useLanguage().t('toast.lessonCompleted'))
@@ -87,7 +90,7 @@ export const useProgressStore = defineStore('progress', {
     /** Records one completion on the server (POST /api/lessons/:id/complete,
      *  an upsert). Silent no-op when logged out; a failure leaves the local
      *  copy in place and the next syncRemote() retries it. */
-    async pushRemote(lessonId: string) {
+    async pushRemote(lessonId: number) {
       if (!import.meta.client) return
       const { token } = useAuth()
       if (!token.value) return
@@ -109,7 +112,7 @@ export const useProgressStore = defineStore('progress', {
       const { token } = useAuth()
       const current = token.value
       if (!current) return
-      let rows: Array<{ lessonId: string; completed: boolean; completedAt: string }>
+      let rows: Array<{ lessonId: number; completed: boolean; completedAt: string }>
       try {
         rows = await $fetch('/api/progress', {
           baseURL: useRuntimeConfig().public.apiBase,
@@ -119,16 +122,16 @@ export const useProgressStore = defineStore('progress', {
         return
       }
       if (token.value !== current) return
-      const remote = new Set<string>()
+      const remote = new Set<number>()
       const merged = { ...this.completed }
       for (const row of rows) {
         if (!row.completed) continue
         remote.add(row.lessonId)
-        merged[row.lessonId] = row.completedAt
+        merged[String(row.lessonId)] = row.completedAt
       }
       this.completed = merged
       this.persist()
-      await Promise.all(Object.keys(merged).filter((id) => !remote.has(id)).map((id) => this.pushRemote(id)))
+      await Promise.all(Object.keys(merged).map(Number).filter((id) => !remote.has(id)).map((id) => this.pushRemote(id)))
     },
     /** Forget this browser's copy, e.g. on logout, so the next account that
      *  signs in here does not inherit (and upload) it. */

@@ -6,7 +6,7 @@ definePageMeta({ layout: 'admin', middleware: 'admin', permission: 'labs.manage'
 
 const api = useAdminApi()
 const route = useRoute()
-const lessonId = String(route.params.id)
+const lessonId = Number(route.params.id)
 
 const lesson = ref<AdminLesson | null>(null)
 const drafts = ref<LabDraft[]>([])
@@ -102,7 +102,7 @@ onBeforeRouteLeave(() => !dirty.value || window.confirm(t('admin.unsaved')))
       {{ t('admin.loadError') }}
       <UiButton size="sm" class="ml-2" @click="reload()">{{ t('admin.retry') }}</UiButton>
     </p>
-    <p v-else-if="loading" class="text-sm text-muted">{{ t('admin.loading') }}</p>
+    <UiLoading v-else-if="loading" />
 
     <template v-else-if="lesson">
       <AdminPageHeader :title="lesson.titleEn" :subtitle="t('admin.labs.editing', { course: lesson.courseTitle })">

@@ -914,7 +914,7 @@
   /* ----- Auth layout --------------------------------------------- */
   .auth-split { @apply min-h-app grid bg-paper text-ink desk:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]; }
   .auth-aside {
-    @apply relative hidden flex-col justify-between overflow-hidden border-r border-line bg-paper-2 p-12 desk:flex;
+    @apply relative hidden flex-col justify-between overflow-hidden border-r border-line bg-paper-2 p-10 desk:flex;
     background-image: radial-gradient(90% 60% at 0% 0%, rgb(var(--action) / 0.1), transparent 60%);
   }
   .auth-panel { @apply mx-auto flex w-full max-w-[26rem] flex-col justify-center px-5 py-14; }
@@ -1049,7 +1049,7 @@
 
 @layer components {
   /* Left rail (learner) and the admin section menu share one row style. */
-  .rail { @apply sticky top-[60px] h-[calc(100dvh-60px)] w-[230px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line-soft bg-paper-2 px-2 py-3; }
+  .rail { @apply sticky top-[60px] h-[calc(100dvh-60px)] w-[230px] shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-line-soft bg-paper-2 px-2 py-3; }
   .rail-group { @apply px-3 pb-1 pt-4 text-muted-2 font-extrabold uppercase; font-size: 11px; letter-spacing: .12em; }
   .rail-group:first-child { @apply pt-1; }
   .rail-item { @apply flex items-center gap-3 rounded-lg px-3 text-muted; height: 36px; font-size: 14px; transition: background-color .125s ease-out, color .125s ease-out; }
@@ -1063,6 +1063,9 @@
   .t-overline { font-weight: 800; letter-spacing: .12em; font-size: 11px; }
   /* Auth: flat card, same radius as the rest. */
   .auth-card { border-radius: 12px; }
+  .auth-stats { @apply grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line; }
+  .auth-stats > div { @apply bg-card px-4 py-3; }
+  .auth-course { @apply flex items-center gap-3 rounded-xl border border-line bg-card px-3.5 py-3 transition-colors hover:border-line-strong hover:bg-raised; }
   .dark .auth-card { box-shadow: none; }
   .auth-aside { background-image: radial-gradient(80% 50% at 0% 0%, rgb(var(--action) / .08), transparent 60%); }
 }

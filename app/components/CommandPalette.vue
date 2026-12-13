@@ -3,7 +3,7 @@ import { Check, CornerDownLeft, Search, Sparkles } from '@lucide/vue'
 import type { LessonSummary } from '~/types/course'
 import { CONTENT_TYPE_ICONS } from '~/utils/contentType'
 
-const { data: courses, error } = useCourses()
+const { data: courses, error, status: coursesStatus } = useCourses()
 const { completedIn, isDone } = useCourseTotals()
 const { ask } = useChatAsk()
 const { t, lang } = useLanguage()
@@ -138,7 +138,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydownGlobal))
         <button type="button" class="grid h-5 min-w-5 place-items-center rounded-[5px] border border-line-strong border-b-2 bg-paper-2 px-[5px] text-[10.5px] font-bold text-muted" @click="close">esc</button>
       </div>
 
-      <p v-if="!lessonOptions.length" class="px-6 pb-9 pt-10 text-center text-[12.5px] text-muted" role="status">
+      <UiLoading v-if="!lessonOptions.length && coursesStatus === 'pending'" class="justify-center px-6 pb-9 pt-10" />
+      <p v-else-if="!lessonOptions.length" class="px-6 pb-9 pt-10 text-center text-[12.5px] text-muted" role="status">
         {{ question ? t('commandPalette.noMatches') : error ? t('sidebar.loadError') : t('commandPalette.noLessons') }}
       </p>
 
