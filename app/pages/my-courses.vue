@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ layout: 'app' })
+
 // "My Courses" — only courses the learner has actually started or finished,
 // most-recently-touched first. Distinct from /courses (the full, unfiltered
 // catalog) and /dashboard (a single featured "continue learning" course) —

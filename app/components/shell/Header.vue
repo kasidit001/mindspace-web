@@ -11,6 +11,7 @@ const paletteOpen = useCommandPaletteOpen()
 const tutorOpen = useChatDrawerOpen()
 const route = useRoute()
 const course = useCurrentCourse()
+const { settings } = useSiteConfig()
 
 const menuOpen = ref(false)
 watch(() => route.fullPath, () => { menuOpen.value = false })
@@ -19,6 +20,7 @@ watch(isWide, (wide) => { if (wide) menuOpen.value = false })
 </script>
 
 <template>
+  <p v-if="settings.announcement" class="announce" role="status">{{ settings.announcement }}</p>
   <header class="topbar">
     <a href="#main-content" class="btn btn-primary btn-sm sr-only focus:not-sr-only focus:!absolute focus:left-2 focus:top-2 focus:z-50">
       {{ t('shell.skipToContent') }}

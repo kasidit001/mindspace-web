@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ layout: 'app' })
+
 // The learner's personal "Home" — everything on it is computed from real
 // data (useCourses() + the localStorage-backed progress store already used
 // by layouts/course.vue and courses/index.vue), not mocked. There's no
@@ -11,7 +13,7 @@
 // layout — left is the main focus ("Continue learning" plus a browsable,
 // invitational course grid), right is compact gamification widgets (streak,
 // points, overall progress) — no raw 4-box stat grid, no sortable table.
-import { ArrowRight, BookOpenCheck, Compass, Flame, GraduationCap, Medal, PartyPopper, Rocket, Sparkles, Sprout, Trophy, Zap } from '@lucide/vue'
+import { ArrowRight, BookOpenCheck, ChevronRight, Compass, Dumbbell, Waypoints, Flame, GraduationCap, Medal, PartyPopper, Rocket, Sparkles, Sprout, Trophy, Zap } from '@lucide/vue'
 import type { Course, LessonContentType } from '~/types/course'
 import { pickLocalized } from '~/utils/localizedLesson'
 import { getBadgeDefinition, getBadges, type BadgeMetric } from '~/utils/badges'
@@ -31,6 +33,12 @@ const { courseTitle, tagLabel } = useCourseLabels()
 // mismatch.
 const mounted = ref(false)
 onMounted(() => { mounted.value = true })
+
+const nextTiles = computed(() => [
+  { to: '/practice', eyebrow: t('shell.practice'), label: t('dashboard.tilePractice'), icon: Dumbbell, tone: 'bg-orange text-orange-ink' },
+  { to: '/courses', eyebrow: t('shell.courses'), label: t('dashboard.tileCourses'), icon: BookOpenCheck, tone: 'bg-done text-done-ink' },
+  { to: '/map', eyebrow: t('shell.map'), label: t('dashboard.tileMap'), icon: Waypoints, tone: 'bg-tutor text-tutor-ink' }
+])
 
 const levelIcon = { Beginner: Sprout, Intermediate: Zap, Advanced: Rocket } as const
 const levelBadgeClass = {
@@ -294,7 +302,7 @@ const exploreCourses = computed(() => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl px-6 py-10 sm:px-10 sm:py-12">
+  <div class="page">
     <!-- Signed-out state: progress lives in this browser regardless of
          login, but the personalized summary is gated behind an account
          like the rest of the app's per-user surfaces. -->
@@ -312,16 +320,16 @@ const exploreCourses = computed(() => {
     <template v-else>
       <ShellTodayTabs class="mb-6" />
       <header>
-        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 class="h-page">
           {{ t('dashboard.title', { name: user.name.split(' ')[0] ?? user.name }) }}
         </h1>
-        <p class="mt-1.5 text-muted">{{ t('dashboard.subtitle') }}</p>
+        <p class="t-lede mt-1">{{ t('dashboard.subtitle') }}</p>
       </header>
 
       <!-- 2-column layout: left is the main focus (what to do right now, plus
            a browsable course grid), right is compact "gamification" widgets
            (streak, points, overall progress) — not one flat stat grid. -->
-      <div class="mt-8 grid grid-cols-12 gap-6">
+      <div class="mt-6 grid grid-cols-12 gap-6">
         <div class="col-span-12 lg:col-span-8">
           <!-- Continue learning: a deliberately dark, contrasting card (not
                the site's usual light .card) so it reads as THE thing to do,
@@ -335,30 +343,18 @@ const exploreCourses = computed(() => {
           <NuxtLink
             v-else-if="continueCourse"
             :to="`/courses/${nextLessonId(continueCourse)}`"
-            class="group relative flex flex-col gap-5 overflow-hidden sheet p-6 transition-transform duration-200 hover:-translate-y-0.5 sm:flex-row sm:items-end sm:justify-between sm:p-8"
+            class="card group flex flex-col gap-4 p-6 transition-colors hover:border-line-strong sm:flex-row sm:items-center"
           >
-            <!-- Purely decorative "premium SaaS banner" dressing — a two-tone
-                 mesh-gradient glow plus a dot-grid texture, both clipped by
-                 the card's own overflow-hidden and faded out toward the left
-                 so they never compete with the readable text there. -->
-            <!-- Premium "stamp": a large tech-logo badge tilted and bled off
-                 the card's top-right corner, clipped by the card's own
-                 overflow-hidden — the hero's signature graphic. -->
-            <TechLogo
-              :tech="getCourseTech(continueCourse)"
-              :size="128"
-              class="pointer-events-none absolute -right-6 -top-6 origin-top-right scale-[0.6] rotate-[8deg] opacity-95 sm:scale-100"
-            />
-
-            <div class="relative min-w-0 pr-16 sm:pr-0">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{{ t('dashboard.continueLearning') }}</p>
-              <h2 class="mt-2 truncate text-xl font-bold tracking-tight sm:text-2xl">{{ continueCourse.title }}</h2>
-              <p class="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
+            <TechLogo :tech="getCourseTech(continueCourse)" :size="64" class="!rounded-full" />
+            <div class="min-w-0 flex-1">
+              <p class="cc-eyebrow">{{ t('dashboard.continueLearning') }}</p>
+              <h2 class="mt-0.5 truncate text-[20px] font-extrabold leading-tight tracking-tight">{{ courseTitle(continueCourse.slug, continueCourse.title) }}</h2>
+              <p class="mt-1 flex items-center gap-1.5 text-muted">
                 <component
                   :is="CONTENT_TYPE_ICONS[continueLessonContentType(continueCourse)]"
                   :size="14"
                   :stroke-width="2"
-                  class="shrink-0 text-muted"
+                  class="shrink-0"
                   :aria-label="t(`dashboard.contentType.${continueLessonContentType(continueCourse)}`)"
                 />
                 <span class="min-w-0 truncate">
@@ -366,18 +362,18 @@ const exploreCourses = computed(() => {
                   &mdash; {{ continueLessonTitle(continueCourse) }}
                 </span>
               </p>
-              <div class="mt-4 flex items-center gap-3">
-                <div class="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line-soft">
-                  <div class="h-full rounded-full bg-action transition-all duration-500" :style="{ width: `${progressPercent(continueCourse)}%` }" />
-                </div>
-                <span class="shrink-0 text-xs font-medium text-muted">{{ progressPercent(continueCourse) }}%</span>
+              <div class="mt-3 flex items-center gap-3">
+                <UiProgress class="max-w-xs flex-1" :value="progressPercent(continueCourse)" :label="continueCourse.title" />
+                <span class="shrink-0 text-label font-bold tabular-nums text-muted">{{ progressPercent(continueCourse) }}%</span>
               </div>
             </div>
-            <span class="btn btn-primary btn-md relative shrink-0 self-start sm:self-auto">
+            <span class="btn btn-primary btn-md shrink-0 self-start sm:self-center">
               {{ actionLabel(continueCourse) }}
               <ArrowRight :size="14" :stroke-width="2" class="transition-transform duration-200 group-hover:translate-x-0.5" />
             </span>
           </NuxtLink>
+
+
 
           <div v-else-if="allCaughtUp" class="flex flex-col items-center sheet p-6 text-center sm:p-8">
             <span class="flex size-11 items-center justify-center rounded-full bg-done text-done-ink">
@@ -398,6 +394,18 @@ const exploreCourses = computed(() => {
             </NuxtLink>
           </div>
 
+          <!-- Next steps: three small tiles under the resume card. -->
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <NuxtLink v-for="tile in nextTiles" :key="tile.to" :to="tile.to" class="card flex items-center gap-3 p-4 transition-colors hover:border-line-strong hover:bg-raised">
+              <span class="grid size-11 shrink-0 place-items-center rounded-full" :class="tile.tone"><component :is="tile.icon" :size="18" :stroke-width="2" aria-hidden="true" /></span>
+              <span class="min-w-0 flex-1">
+                <span class="cc-eyebrow block">{{ tile.eyebrow }}</span>
+                <span class="block truncate text-[15px] font-extrabold text-ink">{{ tile.label }}</span>
+              </span>
+              <ChevronRight :size="16" :stroke-width="2" class="shrink-0 text-muted" aria-hidden="true" />
+            </NuxtLink>
+          </div>
+
           <!-- Learning path: a mini node-flow roadmap (previous/current/next),
                same visual language as the full Skill Map — real lesson data
                only, plus a real badge-threshold node when finishing the next
@@ -405,7 +413,7 @@ const exploreCourses = computed(() => {
           <div v-if="pathNodes.length" class="card mt-6 p-6">
             <div class="flex items-baseline justify-between gap-4">
               <div>
-                <h2 class="text-base font-bold tracking-tight">{{ t('dashboard.pathHeading') }}</h2>
+                <h2 class="h-section !text-[15px]">{{ t('dashboard.pathHeading') }}</h2>
                 <p class="mt-1 text-sm text-muted">
                   {{ t('dashboard.pathSubtitle', { course: continueCourse!.title }) }}
                 </p>
@@ -421,10 +429,10 @@ const exploreCourses = computed(() => {
           <!-- Explore: a browsable, invitational course grid — not-started
                courses lead, so this reads as "here's what to try next", not a
                re-listing of the same stats in the right column. -->
-          <section class="mt-10">
+          <section class="mt-8">
             <div class="flex items-baseline justify-between gap-4">
               <div>
-                <h2 class="text-lg font-bold tracking-tight">{{ t('dashboard.exploreHeading') }}</h2>
+                <h2 class="h-section">{{ t('dashboard.exploreHeading') }}</h2>
                 <p class="mt-1 text-sm text-muted">{{ t('dashboard.exploreSubtitle') }}</p>
               </div>
               <NuxtLink to="/courses" class="hidden shrink-0 items-center gap-1 text-sm font-semibold text-action-ink hover:underline sm:inline-flex">
@@ -441,36 +449,21 @@ const exploreCourses = computed(() => {
             </div>
 
             <div v-else class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <NuxtLink
+              <UiCourseCard
                 v-for="course in exploreCourses"
                 :key="course.id"
-                :to="nextLessonId(course) ? `/courses/${nextLessonId(course)}` : '/courses'"
-                class="card flex flex-col p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                <div class="flex items-start justify-between gap-2">
-                  <div class="flex min-w-0 items-center gap-3">
-                    <TechLogo :tech="getCourseTech(course)" :size="40" />
-                    <div class="min-w-0">
-                      <h3 class="truncate font-semibold leading-snug">{{ courseTitle(course.slug, course.title) }}</h3>
-                      <span
-                        class="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                        :class="levelBadgeClass[getCourseLevel(course)]"
-                      >
-                        <component :is="levelIcon[getCourseLevel(course)]" :size="11" :stroke-width="2" />
-                        {{ getCourseLevel(course) }}
-                      </span>
-                    </div>
-                  </div>
-                  <span class="shrink-0 text-xs font-medium text-muted">{{ progressPercent(course) }}%</span>
-                </div>
-                <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-line-soft">
-                  <div class="h-full rounded-full bg-action" :style="{ width: `${progressPercent(course)}%` }" />
-                </div>
-                <span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-action-ink">
-                  {{ actionLabel(course) }}
-                  <ArrowRight :size="14" :stroke-width="2" />
-                </span>
-              </NuxtLink>
+                :to="`/course/${course.slug}`"
+                :tech="getCourseTech(course)"
+                :title="courseTitle(course.slug, course.title)"
+                :level="t(`courses.level${getCourseLevel(course)}`)"
+                :level-rank="({ Beginner: 1, Intermediate: 2, Advanced: 3 } as const)[getCourseLevel(course)]"
+                :description="lang === 'th' && course.descriptionTh ? course.descriptionTh : (course.descriptionEn ?? undefined)"
+                :eyebrow="t('courses.eyebrow')"
+                :lessons="`${course.lessons.length} ${t(course.lessons.length === 1 ? 'common.lesson' : 'common.lessons')}`"
+                :percent="progressPercent(course)"
+                :action-label="actionLabel(course)"
+                :continue-label="actionLabel(course)"
+              />
 
               <p v-if="!courses?.length" class="text-sm text-muted">{{ t('courses.noCourses') }}</p>
             </div>
@@ -479,8 +472,8 @@ const exploreCourses = computed(() => {
 
         <!-- Right column: clean white widget cards for at-a-glance stats. -->
         <div class="col-span-12 flex flex-col gap-6 lg:col-span-4">
-          <div class="card p-6">
-            <h2 class="text-base font-bold tracking-tight">{{ t('dashboard.myActivity') }}</h2>
+          <div class="card p-5">
+            <h2 class="h-section !text-[15px]">{{ t('dashboard.myActivity') }}</h2>
             <div class="mt-4 flex items-center justify-between gap-4">
               <div class="flex min-w-0 flex-col items-start gap-2">
                 <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-action text-base font-bold text-ink">
@@ -539,8 +532,8 @@ const exploreCourses = computed(() => {
             </div>
           </div>
 
-          <div class="card p-6">
-            <h2 class="text-base font-bold tracking-tight">{{ t('dashboard.yourProgress') }}</h2>
+          <div class="card p-5">
+            <h2 class="h-section !text-[15px]">{{ t('dashboard.yourProgress') }}</h2>
             <p class="mt-3 text-2xl font-bold tracking-tight">
               {{ completedLessons }}<span class="text-sm font-normal text-muted">/{{ totalLessons }}</span>
             </p>

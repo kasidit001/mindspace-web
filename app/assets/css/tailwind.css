@@ -162,8 +162,8 @@
 
   body {
     @apply bg-paper font-sans text-ink antialiased;
-    font-size: 13px;
-    line-height: 1.4;
+    font-size: 14px;
+    line-height: 1.5;
     font-feature-settings: 'calt' 0, 'liga' 0;
     background-image: radial-gradient(120% 80% at 50% 0%, var(--hi-soft), transparent 60%);
     background-attachment: fixed;
@@ -222,6 +222,22 @@
   }
 
   /* ----- Top bar ------------------------------------------------- */
+  .admin-link {
+    @apply flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] font-semibold text-muted;
+    border: 1.3px solid transparent;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .admin-link:hover {
+    @apply bg-line-soft text-ink;
+  }
+  .admin-link-active,
+  .admin-link-active:hover {
+    @apply bg-action text-ink;
+    border-color: rgb(var(--ink-2));
+  }
+  .announce {
+    @apply bg-action px-4 py-1.5 text-center text-[13px] font-bold text-ink;
+  }
   .topbar {
     @apply relative z-20 flex shrink-0 items-center;
     height: 54px;
@@ -808,4 +824,250 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+
+/* ---------------------------------------------------------------------
+   Learning-platform layer (after DataCamp, in our dark palette).
+
+   Rules: flat 1px surfaces, one radius (12px) for containers and 10px for
+   controls, color only where it means something (progress, status, the
+   single coral action), and room to breathe. The "press" shadow of the
+   paper theme is dropped in dark; hover is a border and a 2px lift.
+--------------------------------------------------------------------- */
+@layer components {
+  /* ----- Type scale ---------------------------------------------- */
+  .h-page { @apply text-ink; font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.01em; font-weight: 800; }
+  .h-section { @apply text-ink; font-size: 1.125rem; line-height: 1.3; letter-spacing: -0.01em; font-weight: 800; }
+  .t-lede { @apply text-muted; font-size: 0.875rem; line-height: 1.65; max-width: 62ch; }
+  .t-caption { @apply text-muted; font-size: 0.75rem; line-height: 1.4; }
+  .t-overline { @apply text-muted-2 font-semibold uppercase; font-size: 0.6875rem; letter-spacing: 0.08em; }
+
+  /* ----- Page frame ---------------------------------------------- */
+  .page { @apply mx-auto w-full max-w-[1280px] px-5 py-8 desk:px-10 desk:py-8; }
+  .page-head { @apply mb-6 flex flex-wrap items-end justify-between gap-4; }
+
+  /* ----- Course / lab cards -------------------------------------- */
+  .course-card {
+    @apply relative flex flex-col rounded-xl border border-line bg-card p-5;
+    transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  }
+  .course-card:hover,
+  .course-card:focus-visible {
+    @apply border-line-strong bg-raised;
+    transform: translateY(-2px);
+  }
+  .dark .course-card { box-shadow: none; }
+  .dark .course-card:hover { box-shadow: 0 14px 30px -20px rgb(0 0 0 / 0.9); }
+  .course-card-title { @apply font-semibold text-ink; font-size: 0.9375rem; line-height: 1.4; }
+  .lab-card {
+    @apply flex items-center gap-4 rounded-xl border border-line bg-card px-4 py-3.5;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+  .lab-card:hover { @apply border-line-strong bg-raised; }
+  .lab-card-icon {
+    @apply grid shrink-0 place-items-center rounded-lg border border-line bg-paper-2 text-muted;
+    width: 40px; height: 40px;
+  }
+  .lab-card-done .lab-card-icon { @apply border-transparent bg-done text-done-ink; }
+
+  /* ----- Progress ------------------------------------------------- */
+  .dark .meter {
+    height: 6px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(var(--line));
+  }
+  .dark .meter-fill {
+    border: 0;
+    border-radius: 999px;
+    background-image: none;
+    background-color: rgb(var(--done-ink));
+  }
+  .dark .meter-fill.bg-action { background-color: rgb(var(--action)); }
+  .ring-track { stroke: rgb(var(--line)); }
+  .ring-fill { stroke: rgb(var(--done-ink)); transition: stroke-dashoffset 0.6s ease; }
+
+  /* ----- Side navigation ----------------------------------------- */
+  .side-nav { @apply flex flex-col gap-0.5; }
+  .side-nav-title { @apply mb-1.5 px-3; }
+  .side-item {
+    @apply relative flex items-center gap-3 rounded-lg px-3 text-muted;
+    height: 38px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .side-item:hover { @apply bg-line-soft text-ink; }
+  .side-item-active,
+  .side-item-active:hover { @apply bg-raised font-semibold text-ink; }
+  .side-item-active::before {
+    content: '';
+    position: absolute;
+    left: -1px; top: 9px; bottom: 9px;
+    width: 3px;
+    border-radius: 3px;
+    background: rgb(var(--action));
+  }
+  .side-item-active svg { color: rgb(var(--action-ink)); }
+
+  /* ----- Auth layout --------------------------------------------- */
+  .auth-split { @apply min-h-app grid bg-paper text-ink desk:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]; }
+  .auth-aside {
+    @apply relative hidden flex-col justify-between overflow-hidden border-r border-line bg-paper-2 p-12 desk:flex;
+    background-image: radial-gradient(90% 60% at 0% 0%, rgb(var(--action) / 0.1), transparent 60%);
+  }
+  .auth-panel { @apply mx-auto flex w-full max-w-[26rem] flex-col justify-center px-5 py-14; }
+  .auth-card { @apply rounded-2xl border border-line bg-card p-6 sm:p-8; }
+  .dark .auth-card { box-shadow: 0 24px 48px -32px rgb(0 0 0 / 0.9); }
+
+  /* ----- Toasts --------------------------------------------------- */
+  .toast {
+    @apply relative flex items-start gap-3 overflow-hidden rounded-xl border border-line-strong bg-raised py-3 pl-5 pr-3 text-ink;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    box-shadow: 0 18px 36px -22px rgb(0 0 0 / 0.85);
+  }
+  .toast::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--toast-accent, rgb(var(--muted))); }
+  .toast-success { --toast-accent: rgb(var(--done-ink)); }
+  .toast-error { --toast-accent: rgb(var(--problem-ink)); }
+  .toast-info { --toast-accent: rgb(var(--blue-ink)); }
+  .toast-success .toast-icon { @apply text-done-ink; }
+  .toast-error .toast-icon { @apply text-problem-ink; }
+  .toast-info .toast-icon { @apply text-blue-ink; }
+
+  /* ----- Dark restyle of the shared controls --------------------- */
+  .dark .sheet { box-shadow: none; background-image: none; border-radius: 14px; }
+  .dark .card { box-shadow: none; }
+  .dark .tag {
+    height: 22px;
+    padding: 0 9px;
+    border: 0;
+    box-shadow: none;
+    font-weight: 600;
+    font-size: 11px;
+  }
+  .dark .tag-neutral { @apply bg-line-soft text-muted; }
+  .dark .tag-action { background: rgb(var(--action) / 0.16); color: rgb(var(--action-ink)); }
+  .dark .tag-done { background: rgb(var(--done-ink) / 0.14); color: rgb(var(--done-ink)); }
+  .dark .tag-tutor { background: rgb(var(--tutor-ink) / 0.14); color: rgb(var(--tutor-ink)); }
+  .dark .tag-note { background: rgb(var(--note-ink) / 0.14); color: rgb(var(--note-ink)); }
+  .dark .tag-problem { background: rgb(var(--problem-ink) / 0.14); color: rgb(var(--problem-ink)); }
+  .dark .tag-orange { background: rgb(var(--orange-ink) / 0.14); color: rgb(var(--orange-ink)); }
+  .dark .tag-blue { background: rgb(var(--blue-ink) / 0.14); color: rgb(var(--blue-ink)); }
+  .dark .field {
+    background: rgb(var(--paper-2));
+    border: 1px solid rgb(var(--line-strong));
+    border-radius: 10px;
+    box-shadow: none;
+    padding: 0.625rem 0.8125rem;
+  }
+  .dark .field:hover { border-color: rgb(var(--edge)); }
+  .dark .field:focus { border-color: rgb(var(--action)); box-shadow: 0 0 0 3px rgb(var(--action) / 0.22); }
+  .dark .btn-primary { box-shadow: 0 1px 0 rgb(255 255 255 / 0.14) inset; }
+  .dark .btn-primary:not(:disabled):hover { box-shadow: 0 8px 20px -10px rgb(var(--action) / 0.7), 0 1px 0 rgb(255 255 255 / 0.14) inset; }
+  .dark .topbar { background: rgb(var(--paper) / 0.85); backdrop-filter: blur(10px); box-shadow: none; border-bottom-color: rgb(var(--line)); }
+  .dark .admin-link-active,
+  .dark .admin-link-active:hover { background: rgb(var(--raised)); color: rgb(var(--ink)); border-color: rgb(var(--line-strong)); }
+}
+
+/* ----- Lesson figures (see ~/utils/lessonDiagrams) -------------------
+   The figures are Archify drawings stripped to bare SVG. Their class names are Archify's;
+   these rules paint them from the app's tokens, so light and dark both work. Hue keeps
+   its one meaning: blue is a class or caller, amber is stored data, red is a blocked path,
+   and the brightest line is the main flow. */
+@layer components {
+  .lesson-diagram { display: block; width: 100%; height: auto; }
+  .lesson-diagram .semantic-sigil { display: none; }
+  .lesson-diagram .t-primary { fill: rgb(var(--ink)); font-size: 13px; }
+  .lesson-diagram .t-muted { fill: rgb(var(--muted)); font-size: 10.5px; }
+  .lesson-diagram [class^='t-edge'] { font-size: 10.5px; fill: rgb(var(--muted)); }
+  .lesson-diagram .t-edge-emphasis { fill: rgb(var(--ink)); }
+  .lesson-diagram .c-mask { fill: rgb(var(--sheet)); stroke: none; }
+  .lesson-diagram .c-backend { fill: rgb(var(--raised)); stroke: rgb(var(--edge)); }
+  .lesson-diagram .c-frontend { fill: rgb(var(--blue)); stroke: rgb(var(--blue-ink)); }
+  .lesson-diagram .c-database { fill: rgb(var(--note)); stroke: rgb(var(--note-ink)); }
+  .lesson-diagram .c-external { fill: rgb(var(--paper-2)); stroke: rgb(var(--edge)); stroke-dasharray: 4 3; }
+  .lesson-diagram .c-security { fill: rgb(var(--problem)); stroke: rgb(var(--problem-ink)); }
+  .lesson-diagram [class^='a-'] { fill: none; stroke: rgb(var(--edge)); }
+  .lesson-diagram .a-emphasis { stroke: rgb(var(--ink)); stroke-width: 1.8; }
+  .lesson-diagram .a-security { stroke: rgb(var(--problem-ink)); }
+  .lesson-diagram .a-dashed { stroke: rgb(var(--muted)); stroke-dasharray: 4 4; }
+  .lesson-diagram .m-default { fill: rgb(var(--edge)); }
+  .lesson-diagram .m-emphasis { fill: rgb(var(--ink)); }
+  .lesson-diagram .m-security { fill: rgb(var(--problem-ink)); }
+  .lesson-diagram .m-dashed { fill: rgb(var(--muted)); }
+}
+
+/* ---------------------------------------------------------------------
+   DataCamp-informed dark UI (approved concept, Dec 2026).
+   Type: weights 400 and 800 only for UI text, 14px body, 18px titles.
+   Shape: 12px cards, 8px controls, 36px buttons, flat 1px lines.
+   Nav: a pill group in the top bar. Cards end in a footer strip.
+--------------------------------------------------------------------- */
+/* Drop licensed Studio Feixen Sans files here to take over from Hanken Grotesk:
+   public/fonts/FeixenSans-Regular.woff2 and FeixenSans-ExtraBold.woff2 */
+@font-face { font-family: 'Feixen Sans'; font-weight: 400; font-display: swap; src: local('Feixen Sans'), url('/fonts/FeixenSans-Regular.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Feixen Sans'; font-weight: 800; font-display: swap; src: local('Feixen Sans ExtraBold'), url('/fonts/FeixenSans-ExtraBold.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+
+@layer components {
+  .topbar { height: 60px; padding-inline: 20px; border-bottom: 1px solid rgb(var(--line)); background: rgb(var(--paper)); backdrop-filter: none; box-shadow: none; }
+  .nav-tab {
+    height: 30px; padding: 0 14px; gap: 8px; border: 0; border-radius: 15px;
+    font-size: 14px; font-weight: 700; color: rgb(var(--muted));
+  }
+  .nav-tab:hover { background: rgb(var(--raised)); color: rgb(var(--ink)); }
+  .nav-tab-active,
+  .nav-tab-active:hover { background: rgb(var(--ink)); color: rgb(var(--paper)); padding: 0 14px; border: 0; box-shadow: none; font-weight: 800; }
+  .glass { border: 2px solid rgb(var(--line)); border-radius: 18px; font-weight: 400; }
+
+  .btn, .btn-primary { border-radius: 8px; font-weight: 800; box-shadow: none; }
+  .btn { background: transparent; border: 1px solid rgb(var(--line-strong)); }
+  .btn:hover { background: rgb(var(--raised)); }
+  .btn-primary { border: 1px solid rgb(var(--action)); background-color: rgb(var(--action)); }
+  .btn-primary:hover { background-color: rgb(var(--action)); }
+  .btn-danger { background-color: rgb(var(--problem)); }
+  .btn-quiet { border-color: transparent; background-color: transparent; }
+  .card { border-radius: 12px; }
+  .h-page, .h-section { font-weight: 800; }
+  .tag { font-weight: 800; border-radius: 4px; }
+
+  /* Course card: eyebrow, title, level bars, blurb, then a divider footer strip. */
+  .cc { @apply flex flex-col overflow-hidden rounded-xl border border-line bg-card; transition: border-color .125s ease-out, background-color .125s ease-out; }
+  .cc:hover, .cc:focus-visible { @apply border-line-strong bg-raised; }
+  .cc-body { @apply flex flex-1 flex-col gap-2 px-6 pb-4 pt-5; }
+  .cc-eyebrow { @apply text-muted-2 font-extrabold uppercase; font-size: 11px; letter-spacing: .12em; }
+  .cc-title { @apply text-ink font-extrabold; font-size: 18px; line-height: 1.3; letter-spacing: -.01em; }
+  .cc-desc { @apply text-muted; font-size: 14px; line-height: 1.5; }
+  .cc-foot { @apply flex items-center gap-3 border-t border-line px-6 py-3; }
+  .level-bars { @apply inline-flex items-end gap-0.5; height: 14px; }
+  .level-bars i { display: block; width: 4px; border-radius: 1px; background: rgb(var(--line-strong)); }
+  .level-bars i:nth-child(1) { height: 6px } .level-bars i:nth-child(2) { height: 10px } .level-bars i:nth-child(3) { height: 14px }
+  .level-bars i.on { background: rgb(var(--done-ink)); }
+  .dark .course-card { @apply rounded-xl; }
+}
+
+@layer components {
+  /* Left rail (learner) and the admin section menu share one row style. */
+  .rail { @apply sticky top-[60px] h-[calc(100dvh-60px)] w-[230px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line-soft bg-paper-2 px-2 py-3; }
+  .rail-group { @apply px-3 pb-1 pt-4 text-muted-2 font-extrabold uppercase; font-size: 11px; letter-spacing: .12em; }
+  .rail-group:first-child { @apply pt-1; }
+  .rail-item { @apply flex items-center gap-3 rounded-lg px-3 text-muted; height: 36px; font-size: 14px; transition: background-color .125s ease-out, color .125s ease-out; }
+  .rail-item:hover { @apply bg-raised text-ink; }
+  .rail-item-active, .rail-item-active:hover { @apply bg-raised text-ink; font-weight: 800; }
+  .rail-item-active svg { color: rgb(var(--action)); }
+  .side-item { height: 36px; font-size: 14px; font-weight: 400; border-radius: 8px; }
+  .side-item-active, .side-item-active:hover { font-weight: 800; }
+  .side-item-active::before { display: none; }
+  .side-item-active svg { color: rgb(var(--action)); }
+  .t-overline { font-weight: 800; letter-spacing: .12em; font-size: 11px; }
+  /* Auth: flat card, same radius as the rest. */
+  .auth-card { border-radius: 12px; }
+  .dark .auth-card { box-shadow: none; }
+  .auth-aside { background-image: radial-gradient(80% 50% at 0% 0%, rgb(var(--action) / .08), transparent 60%); }
+}
+
+@layer components {
+  /* Lesson tree: the current lesson is a flat raised row with a coral edge, not a pressed button. */
+  .dark .tree-row-current .tree-link { background: rgb(var(--raised)); color: rgb(var(--ink)); font-weight: 800; border-color: transparent; box-shadow: inset 3px 0 0 rgb(var(--action)); }
 }

@@ -2,7 +2,7 @@
 import { LogOut, ShieldCheck, User, GraduationCap } from '@lucide/vue'
 
 const { t } = useLanguage()
-const { user, isAdmin, logout } = useAuth()
+const { user, isAdmin, canAdmin, logout } = useAuth()
 const { total, completed } = useCourseTotals()
 
 const initials = computed(() => {
@@ -30,7 +30,7 @@ const initials = computed(() => {
       <template v-if="user">
         <div class="flex items-center gap-2">
           <p class="truncate font-bold">{{ user.name }}</p>
-          <UiTag :tone="isAdmin ? 'action' : 'neutral'">{{ isAdmin ? t('auth.roleAdmin') : t('auth.roleUser') }}</UiTag>
+          <UiTag :tone="canAdmin ? 'action' : 'neutral'">{{ isAdmin ? t('auth.roleAdmin') : user?.role === 'USER' ? t('auth.roleUser') : user?.role }}</UiTag>
         </div>
         <p class="truncate text-label text-muted">{{ user.email }}</p>
       </template>
@@ -53,7 +53,7 @@ const initials = computed(() => {
           <GraduationCap :size="15" :stroke-width="2" aria-hidden="true" />
           {{ t('dashboard.navMyCourses') }}
         </UiButton>
-        <UiButton v-if="isAdmin" to="/admin" variant="quiet" size="sm" block class="!justify-start" @click="close()">
+        <UiButton v-if="canAdmin" to="/admin" variant="quiet" size="sm" block class="!justify-start" @click="close()">
           <ShieldCheck :size="15" :stroke-width="2" aria-hidden="true" />
           {{ t('admin.title') }}
         </UiButton>

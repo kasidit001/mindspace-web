@@ -42,7 +42,8 @@ export default defineNuxtConfig({
    */
   fonts: {
     families: [
-      { name: 'JetBrains Mono', provider: 'google', weights: [400, 500, 600, 700, 800], global: true }
+      { name: 'Hanken Grotesk', provider: 'google', weights: [400, 500, 600, 700, 800], global: true },
+      { name: 'JetBrains Mono', provider: 'google', weights: [400, 500, 600, 700], global: true }
     ]
   },
   runtimeConfig: {
@@ -58,7 +59,11 @@ export default defineNuxtConfig({
         default: 'github-light-default',
         dark: 'github-dark-default'
       },
-      langs: ['ts', 'typescript', 'js', 'javascript', 'json', 'bash', 'html', 'css', 'vue', 'md', 'java', 'mermaid', 'sql']
+      langs: ['ts', 'typescript', 'js', 'javascript', 'json', 'bash', 'html', 'css', 'vue', 'md', 'java', 'sql',
+        // `diagram` fences name a lesson figure (see ~/utils/lessonDiagrams). An empty grammar keeps
+        // Shiki from warning that the language is unknown; the fence is never shown as code.
+        { name: 'diagram', scopeName: 'source.diagram', patterns: [] } as never
+      ]
     }
   }
 })

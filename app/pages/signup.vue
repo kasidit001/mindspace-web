@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { TriangleAlert } from '@lucide/vue'
 
-// Standalone page — no app frame around the sign-in form.
-definePageMeta({ layout: false })
+definePageMeta({ layout: 'auth' })
 
 const { t } = useLanguage()
 const { signup } = useAuth()
@@ -53,16 +52,11 @@ async function submit() {
 </script>
 
 <template>
-  <main class="min-h-app flex items-center justify-center bg-paper px-5 py-14 text-ink">
-    <div class="reveal w-full max-w-[26rem]">
-      <NuxtLink to="/" class="mb-8 flex items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action-ink">
-        <AppLogo />
-      </NuxtLink>
-
-      <div class="sheet p-6 sm:p-8">
+  <div>
+      <div class="auth-card">
         <header>
-          <h1 class="text-title font-extrabold">{{ t('auth.signupTitle') }}</h1>
-          <p class="mt-1.5 text-sm text-muted">{{ t('auth.signupSubtitle') }}</p>
+          <h1 class="h-page">{{ t('auth.signupTitle') }}</h1>
+          <p class="t-lede mt-2">{{ t('auth.signupSubtitle') }}</p>
         </header>
 
         <form class="mt-7 space-y-5" novalidate :aria-busy="submitting" @submit.prevent="submit">
@@ -148,6 +142,5 @@ async function submit() {
           {{ t('auth.logIn') }}
         </NuxtLink>
       </p>
-    </div>
-  </main>
+  </div>
 </template>

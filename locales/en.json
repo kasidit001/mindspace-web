@@ -46,7 +46,8 @@
       "email_taken": "An account with this email already exists — try logging in instead.",
       "invalid_input": "Please check your details — the password needs at least 6 characters.",
       "network": "Couldn't reach the server. Check your connection and try again.",
-      "unknown": "Something went wrong. Please try again."
+      "unknown": "Something went wrong. Please try again.",
+      "signup_closed": "Sign-up is currently closed."
     },
     "signingIn": "Signing in…",
     "signingUp": "Creating account…",
@@ -57,7 +58,18 @@
     "nameRequired": "Enter your full name.",
     "confirmRequired": "Re-enter your password to confirm it.",
     "fixErrors": "Fix the highlighted fields to continue.",
-    "passwordHint": "At least 6 characters."
+    "passwordHint": "At least 6 characters.",
+    "aside": {
+      "home": "Mindspace home",
+      "headline": "Learn by doing, with a tutor that knows the lesson.",
+      "p1Title": "Structured courses",
+      "p1Body": "Short lessons in a fixed order, so you always know what comes next.",
+      "p2Title": "Labs that run in your browser",
+      "p2Body": "Write code and SQL, answer quizzes and predict output. Nothing to install.",
+      "p3Title": "An AI tutor on every lesson",
+      "p3Body": "Ask about the page you are reading and get answers grounded in it.",
+      "footer": "Free to use while in preview."
+    }
   },
   "nav": {
     "closeAssistant": "Close AI tutor",
@@ -170,7 +182,8 @@
     "duration": "~{minutes} min",
     "durationHours": "~{hours} h {minutes} min",
     "durationHoursOnly": "~{hours} h",
-    "subtitle": "Pick up where you left off, or start something new."
+    "subtitle": "Pick up where you left off, or start something new.",
+    "eyebrow": "Course"
   },
   "lesson": {
     "minRead": "{count} min read",
@@ -275,7 +288,6 @@
   },
   "admin": {
     "title": "Admin console",
-    "subtitle": "SYSTEM_ADMIN only. Create accounts, set roles, choose which courses each account can open, and publish or hide courses.",
     "newUser": "New user",
     "create": "Create user",
     "cancel": "Cancel",
@@ -287,12 +299,6 @@
     "errName": "Enter a name",
     "errEmail": "Enter a valid email address",
     "errPassword": "Use at least 6 characters",
-    "statUsers": "Users",
-    "statAdmins": "Admins",
-    "statCourses": "Published courses",
-    "statRestricted": "Restricted courses",
-    "usersHeading": "Users",
-    "coursesHeading": "Courses",
     "colName": "Name",
     "colEmail": "Email",
     "colRole": "Role",
@@ -318,7 +324,208 @@
     "roleToast": "Role updated for {name}",
     "accessToast": "Course access saved for {name}",
     "publishedToast": "{title} is published",
-    "unpublishedToast": "{title} is now a draft"
+    "unpublishedToast": "{title} is now a draft",
+    "sections": "Admin sections",
+    "signedInAs": "Signed in as",
+    "overviewSubtitle": "What is in the system and what your role may change.",
+    "noStats": "Your role has no figures to show here. Use the menu to open the sections you can manage.",
+    "stat": {
+      "users": "Users",
+      "roles": "Roles",
+      "courses": "Published courses",
+      "restricted": "Restricted courses",
+      "lessons": "Lessons",
+      "labs": "Labs",
+      "menus": "Menu items"
+    },
+    "yourAccess": "Your access",
+    "yourAccessBody": "You are signed in with the role {role}. The API checks these permissions on every request.",
+    "allowed": "Allowed",
+    "notAllowed": "Not allowed",
+    "perm": {
+      "dashboard_view": "Open the admin console",
+      "users_manage": "Manage users",
+      "roles_manage": "Manage roles",
+      "courses_manage": "Manage courses",
+      "lessons_manage": "Manage lessons",
+      "labs_manage": "Manage labs",
+      "menus_manage": "Manage menus",
+      "settings_manage": "Manage system settings"
+    },
+    "permHelp": {
+      "dashboard_view": "See the overview and the admin menu.",
+      "users_manage": "Create accounts, change roles, assign course access.",
+      "roles_manage": "Create roles and choose what each can do.",
+      "courses_manage": "Create, edit, publish and delete courses.",
+      "lessons_manage": "Write and reorder lessons, in English and Thai.",
+      "labs_manage": "Edit the code, SQL, quiz and prediction labs of a lesson.",
+      "menus_manage": "Change the navigation: labels, order, visibility, who sees what.",
+      "settings_manage": "Site name, sign-up switch and the announcement banner."
+    },
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "colActions": "Actions",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "unsaved": "You have unsaved changes. Leave without saving?",
+    "slug": "Slug",
+    "slugHint": "Lowercase letters, numbers and hyphens. Leave empty to build it from the English title.",
+    "titleEn": "Title (English)",
+    "titleTh": "Title (Thai)",
+    "descriptionEn": "Description (English)",
+    "descriptionTh": "Description (Thai)",
+    "sectionEn": "Sidebar group (English)",
+    "sectionTh": "Sidebar group (Thai)",
+    "contentEn": "Content (English, Markdown)",
+    "contentTh": "Content (Thai, Markdown)",
+    "contentHint": "Saving rebuilds the AI tutor's index for this lesson when an embedding key is configured.",
+    "contentType": "Type",
+    "type": {
+      "article": "Article",
+      "video": "Video",
+      "advlab": "Advanced lab",
+      "ctf": "CTF"
+    },
+    "users": {
+      "title": "Users",
+      "subtitle": "Create accounts, give each one a role and choose which courses it can open."
+    },
+    "roles": {
+      "title": "Roles",
+      "subtitle": "A role is a named set of permissions. SYSTEM_ADMIN always holds all of them; you can only give out permissions you hold yourself.",
+      "new": "New role",
+      "name": "Name",
+      "nameHint": "Capital letters, numbers and underscores, for example CONTENT_EDITOR.",
+      "description": "Description",
+      "permissions": "Permissions",
+      "system": "System role",
+      "userCount": "{n} users",
+      "allPermissions": "Holds every permission. This cannot be changed.",
+      "noPermissions": "Learners have no admin permissions.",
+      "created": "Created role {name}",
+      "saved": "Saved {name}",
+      "deleted": "Deleted {name}",
+      "confirmDelete": "Delete the role {name}?",
+      "inUse": "Move its users to another role first",
+      "outranks": "This role has permissions you do not hold, so you cannot edit it."
+    },
+    "courses": {
+      "title": "Courses",
+      "subtitle": "Create, edit, publish and delete courses. A draft is visible to admins only.",
+      "new": "New course",
+      "edit": "Edit course",
+      "name": "Course name",
+      "slugChange": "Changing the slug changes the course's address.",
+      "manageLessons": "Lessons",
+      "created": "Created {title}",
+      "saved": "Saved {title}",
+      "deleted": "Deleted {title}",
+      "confirmDelete": "Delete \"{title}\" with its {n} lessons, progress and notes? This cannot be undone."
+    },
+    "lessons": {
+      "title": "Lessons",
+      "subtitle": "Write lessons and put them in order. Pick a course, then open a lesson to edit it.",
+      "new": "New lesson",
+      "newIn": "New lesson in {course}",
+      "empty": "This course has no lessons yet.",
+      "back": "Back to lessons",
+      "editLabs": "Labs ({n})",
+      "labCount": "{n} labs",
+      "created": "Created {title}",
+      "saved": "Saved {title}",
+      "deleted": "Deleted {title}",
+      "confirmDelete": "Delete the lesson \"{title}\" with its progress and notes? This cannot be undone."
+    },
+    "labs": {
+      "title": "Labs",
+      "subtitle": "Code, SQL, quiz and prediction exercises attached to lessons.",
+      "addTitle": "Add or edit labs of any lesson",
+      "addBody": "Lessons that already have labs are listed below. To add labs to another lesson, pick it here.",
+      "lesson": "Lesson",
+      "open": "Open",
+      "empty": "No lesson has labs yet.",
+      "back": "Back to labs",
+      "editing": "Labs of a lesson in {course}",
+      "add": "Add lab",
+      "none": "This lesson has no labs. Add one.",
+      "confirmRemove": "Remove the lab \"{title}\"? It is deleted when you save.",
+      "badJson": "The expected rows are not valid JSON.",
+      "saved": "Saved {n} labs",
+      "labId": "Lab id",
+      "labTitle": "Title",
+      "kind": "Kind",
+      "kinds": {
+        "code": "Code",
+        "sql": "SQL",
+        "quiz": "Quiz",
+        "predict": "Predict the output"
+      },
+      "level": "Level",
+      "levels": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced"
+      },
+      "instructions": "Instructions",
+      "starterCode": "Starter code",
+      "testCode": "Test code",
+      "solution": "Solution",
+      "setupSql": "Setup SQL",
+      "expected": "Expected result (JSON)",
+      "expectedHint": "{ \"columns\": [\"id\"], \"rows\": [[1]] }",
+      "orderMatters": "Row order matters",
+      "options": "Options",
+      "optionsHint": "One option per line.",
+      "answer": "Correct option",
+      "snippet": "Code to read",
+      "expectedOutput": "Expected output",
+      "expectedOutputHint": "One line of output per line.",
+      "hint": "Hint (costs points)",
+      "explanation": "Explanation"
+    },
+    "menus": {
+      "title": "Menus",
+      "subtitle": "The top bar and the admin sidebar. Changes show immediately for everyone.",
+      "new": "New item",
+      "edit": "Edit {label}",
+      "key": "Key",
+      "keyHint": "A unique id: lowercase letters, numbers and hyphens.",
+      "area": "Area",
+      "areas": {
+        "main": "Main menu",
+        "admin": "Admin sidebar"
+      },
+      "areaHelp": {
+        "main": "The top bar every learner sees.",
+        "admin": "The sections inside this console."
+      },
+      "labelEn": "Label (English)",
+      "labelTh": "Label (Thai)",
+      "path": "Destination",
+      "pathHint": "A path such as /courses, or a full https:// link.",
+      "icon": "Icon",
+      "permission": "Who sees it",
+      "permissionHint": "Only people whose role holds this permission see the item.",
+      "everyone": "Everyone",
+      "locked": "Locked",
+      "builtIn": "Built in",
+      "hide": "Hide",
+      "show": "Show",
+      "saved": "Menu saved",
+      "deleted": "Deleted {label}",
+      "confirmDelete": "Delete the menu item \"{label}\"?"
+    },
+    "settings": {
+      "title": "System settings",
+      "subtitle": "Site-wide switches. They apply as soon as you save.",
+      "siteName": "Site name",
+      "allowSignup": "Allow new sign-ups",
+      "allowSignupHelp": "When off, nobody can create an account by signup or first-time Google sign-in. Admins can still create users.",
+      "announcement": "Announcement banner",
+      "announcementHelp": "Shown across the top of every page. Leave empty for none.",
+      "saved": "Settings saved"
+    }
   },
   "myCourses": {
     "title": "My Courses",
@@ -366,7 +573,10 @@
     "start": "Start",
     "review": "Review",
     "loginPromptTitle": "Sign in to continue your learning",
-    "loginPromptBody": "Your lesson progress lives in this browser — log in to attach it to an account and pick up right where you left off."
+    "loginPromptBody": "Your lesson progress lives in this browser — log in to attach it to an account and pick up right where you left off.",
+    "tilePractice": "Warm up with practice",
+    "tileCourses": "Browse the catalog",
+    "tileMap": "See your skill map"
   },
   "badges": {
     "first-lesson": {
@@ -411,7 +621,9 @@
     "menu": "Menu",
     "progress": "Progress",
     "themeSwitch": "Theme",
-    "practice": "Practice"
+    "practice": "Practice",
+    "railLearn": "Learn",
+    "railManage": "Manage"
   },
   "practice": {
     "title": "Practice",
@@ -533,5 +745,12 @@
     "sql": "SQL",
     "typescript": "TypeScript",
     "vue": "Vue"
+  },
+  "coursePage": {
+    "lessons": "Lessons",
+    "about": "About this course",
+    "topics": "Topics",
+    "notFound": "Course not found",
+    "notFoundBody": "It may be unpublished or restricted."
   }
 }

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ layout: 'app' })
+
 // Daily practice: a short set of drills drawn from every course, ordered by a
 // spaced-repetition schedule. Answers come first, the explanation after — the
 // point is to retrieve and write things yourself, not to read them again.
