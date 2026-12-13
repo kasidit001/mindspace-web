@@ -57,7 +57,7 @@ const initials = computed(() => {
           <ShieldCheck :size="15" :stroke-width="2" aria-hidden="true" />
           {{ t('admin.title') }}
         </UiButton>
-        <UiButton v-if="user" variant="quiet" size="sm" block class="!justify-start" @click="logout(); close()">
+        <UiButton v-if="user" variant="quiet" size="sm" block class="!justify-start" @click="close(); logout()">
           <LogOut :size="15" :stroke-width="2" aria-hidden="true" />
           {{ t('auth.logOut') }}
         </UiButton>

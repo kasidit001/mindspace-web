@@ -82,6 +82,7 @@ export const useProgressStore = defineStore('progress', {
       this.completed = { ...this.completed, [lessonId]: new Date().toISOString() }
       this.persist()
       void this.pushRemote(lessonId)
+      if (import.meta.client) useToast().success(useLanguage().t('toast.lessonCompleted'))
     },
     /** Records one completion on the server (POST /api/lessons/:id/complete,
      *  an upsert). Silent no-op when logged out; a failure leaves the local

@@ -48,6 +48,7 @@ async function onGoogleCredential(credential: string) {
     await navigateTo('/dashboard')
   } catch (err) {
     googleError.value = authErrorKey(err)
+    toast.error(t(googleError.value))
   }
 }
 
@@ -78,6 +79,7 @@ const providers = [
 
 function handleClick(providerId: string) {
   pendingProvider.value = providerId
+  toast.info(t('auth.socialComingSoon', { provider: providerId }))
 }
 </script>
 
