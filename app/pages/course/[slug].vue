@@ -17,7 +17,18 @@ const { t, lang } = useLanguage()
 const { courseTitle, tagLabel } = useCourseLabels()
 
 const mounted = ref(false)
-onMounted(() => { mounted.value = true })
+// The server renders this page without the visitor's token, so a draft course (visible to admins only)
+// is missing from the list it fetched. Until the browser has restored the session and reloaded the
+// list with it, show the loading state instead of "not found", which also keeps the first client
+// render identical to the server's.
+const { token, syncFromStorage } = useAuth()
+const settled = ref(false)
+onMounted(async () => {
+  mounted.value = true
+  await syncFromStorage()
+  if (token.value) await refreshNuxtData('courses')
+  settled.value = true
+})
 
 const course = computed<Course | null>(() => (courses.value ?? []).find((c) => c.slug === route.params.slug) ?? null)
 const lessons = computed(() => [...(course.value?.lessons ?? [])].sort((a, b) => a.order - b.order))
@@ -53,7 +64,7 @@ useHead(() => ({ title: course.value ? courseTitle(course.value.slug, course.val
 
 <template>
   <div class="page">
-    <UiState v-if="status !== 'pending' && !course" :icon="Layers" :title="t('coursePage.notFound')" :body="t('coursePage.notFoundBody')">
+    <UiState v-if="settled && status !== 'pending' && !course" :icon="Layers" :title="t('coursePage.notFound')" :body="t('coursePage.notFoundBody')">
       <NuxtLink to="/courses" class="btn btn-primary btn-md">{{ t('dashboard.browseCourses') }}</NuxtLink>
     </UiState>
 
