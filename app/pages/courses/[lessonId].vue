@@ -68,6 +68,22 @@ const readingMinutes = computed(() => {
 const readPane = ref<HTMLElement | null>(null)
 const prose = ref<HTMLElement | null>(null)
 const { entries: outline, activeId, jumpTo } = useLessonOutline(prose, readPane)
+// Reference-page lessons (`rp-*`) carry their own controls: the tree's open/close
+// all buttons and the jump links, which must scroll the reading pane.
+function onProseClick(event: MouseEvent) {
+  const target = event.target as HTMLElement
+  const toggle = target.closest<HTMLElement>('[data-tree]')
+  if (toggle) {
+    const open = toggle.dataset.tree === 'open'
+    toggle.closest('.rp-card')?.querySelectorAll('details').forEach((d) => { d.open = open })
+    return
+  }
+  const link = target.closest<HTMLAnchorElement>('.rp-jump a')
+  if (link) {
+    event.preventDefault()
+    jumpTo(decodeURIComponent(link.hash.slice(1)))
+  }
+}
 const outlineDisclosure = ref<HTMLDetailsElement | null>(null)
 function jumpFromDisclosure(id: string) {
   if (outlineDisclosure.value) outlineDisclosure.value.open = false
@@ -176,7 +192,7 @@ watch(lessonId, () => {
                 <LessonOutline class="px-3 pb-3" :entries="outline" :active-id="activeId" @jump="jumpFromDisclosure" />
               </details>
 
-              <div ref="prose" class="prose mt-8 max-w-none px-1 sm:px-[18px]">
+              <div ref="prose" class="prose mt-8 max-w-none px-1 sm:px-[18px]" @click.capture="onProseClick">
                 <MDC :key="`${lesson.id}-${lang}`" :value="lessonContent" tag="div" />
               </div>
 

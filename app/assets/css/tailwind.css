@@ -1074,3 +1074,135 @@
   /* Lesson tree: the current lesson is a flat raised row with a coral edge, not a pressed button. */
   .dark .tree-row-current .tree-link { background: rgb(var(--raised)); color: rgb(var(--ink)); font-weight: 800; border-color: transparent; box-shadow: inset 3px 0 0 rgb(var(--action)); }
 }
+
+/* ---------------------------------------------------------------------
+   Reference-page lessons (`rp-*`): lesson text written as HTML with cards,
+   numbered badges and tag pills. Unlayered on purpose: the class names live
+   in the database, so Tailwind must not purge them.
+--------------------------------------------------------------------- */
+.prose .rp-badge,
+.prose .rp-chip,
+.prose .rp-tag,
+.prose .rp-jump a {
+  display: inline-block;
+  border: 1px solid rgb(var(--line-strong));
+  border-radius: 999px;
+  padding: 2px 11px;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.prose .rp-title { font-weight: 800; font-size: 1.35em; margin: 0.5em 0; }
+.prose .rp-chips, .prose .rp-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 1em 0; }
+.prose .rp-jump a { background: rgb(var(--raised)); text-decoration: none; }
+.prose .rp-jump a:hover { border-color: rgb(var(--ink)); }
+.prose .rp-ok { border-color: transparent; background: rgb(var(--done)); color: rgb(var(--done-ink)); }
+.prose .rp-doc { border-color: transparent; background: rgb(var(--note)); color: rgb(var(--note-ink)); }
+.prose .rp-note { color: rgb(var(--muted)); font-size: 0.9em; }
+
+.prose .rp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 2.5em 0 1em; }
+.prose .rp-head h2 { margin: 0; }
+.prose .rp-num,
+.prose .rp-dot,
+.prose .rp-n {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid rgb(var(--line-strong));
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.prose .rp-card {
+  border: 1px solid rgb(var(--line-strong));
+  border-radius: 14px;
+  background: rgb(var(--card));
+  padding: 14px 18px;
+}
+.prose .rp-card h3 { margin: 0; }
+.prose .rp-scroll { overflow-x: auto; }
+.prose .rp-scroll table { margin: 0; }
+
+/* the request ladder: one card per layer, numbered on the left */
+.prose ol.rp-ladder { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.prose li.rp-rung { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; }
+.prose .rp-rung .rp-card { display: flex; flex-direction: column; gap: 8px; }
+.prose .rp-rt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.prose .rp-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.prose .rp-lab,
+.prose .rp-lb { border-radius: 999px; font-size: 12px; text-align: center; }
+.prose .rp-do { background: rgb(var(--done)); color: rgb(var(--done-ink)); }
+.prose .rp-dont, .prose .rp-no { background: rgb(var(--problem)); color: rgb(var(--problem-ink)); }
+.prose .rp-ty { background: rgb(var(--note)); color: rgb(var(--note-ink)); }
+.prose .rp-zd { background: rgb(var(--tutor)); color: rgb(var(--tutor-ink)); }
+
+.prose .rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.prose .rp-mini { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.prose .rp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 1em 0; }
+.prose .rp-two ul, .prose ul.rp-flat { margin: 0.5em 0 0; }
+.prose .rp-foot { color: rgb(var(--muted)); font-size: 0.9em; }
+
+/* the collapsible tree */
+.prose .rp-tr-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.prose .rp-tr-bar button { border: 1px solid rgb(var(--line-strong)); border-radius: 999px; padding: 3px 14px; font-size: 13px; }
+.prose ul.rp-tr, .prose .rp-tr ul { list-style: none; margin: 0; padding: 0; }
+.prose .rp-tr ul { padding-left: 14px; margin-left: 8px; border-left: 1px dashed rgb(var(--tree-line)); }
+.prose .rp-tr li { margin: 0; padding: 4px 0; }
+.prose .rp-tr-root { display: inline-block; border: 1px solid rgb(var(--line-strong)); border-radius: 999px; padding: 2px 14px; font-weight: 700; }
+.prose .rp-tr summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; cursor: pointer; list-style: none; border: 1px solid rgb(var(--line)); border-radius: 12px; padding: 6px 12px; }
+.prose .rp-tr summary::-webkit-details-marker { display: none; }
+.prose .rp-tr .rp-n { width: 26px; height: 26px; font-size: 13px; }
+.prose .rp-nm { font-weight: 700; }
+.prose .rp-arr { margin-left: auto; color: rgb(var(--muted)); }
+.prose details[open] > summary .rp-arr { transform: rotate(90deg); }
+.prose li.rp-leaf { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.prose .rp-cap { font-size: 0.92em; color: rgb(var(--muted)); }
+.prose .rp-warn { border-color: transparent; background: rgb(var(--problem)); color: rgb(var(--problem-ink)); }
+.prose .rp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 1em 0; font-size: 13px; }
+.prose .rp-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.prose .rp-sq { width: 22px; height: 15px; border: 2px solid; border-radius: 5px; }
+.prose .rp-ln { width: 34px; border-top: 3px solid rgb(var(--ink)); }
+.prose .rp-ln.rp-r { border-top-style: dashed; border-color: rgb(var(--muted)); }
+.prose .rp-ln.rp-x { border-color: rgb(var(--tutor-ink)); }
+.prose .rp-ln.rp-n { border-top-width: 4px; border-color: rgb(var(--orange-ink)); }
+.prose .rp-sq.rp-ag { background: rgb(var(--orange)); border-color: rgb(var(--orange-ink)); }
+.prose .rp-sq.rp-sk { background: rgb(var(--done)); border-color: rgb(var(--done-ink)); }
+.prose .rp-sq.rp-fl { background: rgb(var(--raised)); border-color: rgb(var(--line-strong)); }
+.prose .rp-sq.rp-ex { background: rgb(var(--tutor)); border-color: rgb(var(--tutor-ink)); }
+.prose .rp-sq.rp-pe { background: rgb(var(--note)); border-color: rgb(var(--note-ink)); }
+.prose .rp-sq.rp-hk { background: rgb(var(--blue)); border-color: rgb(var(--blue-ink)); }
+.prose ol.rp-steps { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: rp-step; }
+.prose .rp-steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; margin: 0; counter-increment: rp-step; }
+.prose .rp-steps li::before { content: counter(rp-step); display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid rgb(var(--line-strong)); border-radius: 50%; font-weight: 700; }
+.prose .rp-steps li > div > b { display: block; }
+.prose .rp-panel { margin: 0; }
+.prose .rp-alert { border-color: rgb(var(--problem-ink) / 0.5); }
+
+/* the original drawings of the reference pages (see ~/utils/lessonDiagrams) */
+.hf-figure { display: block; width: 100%; height: auto; }
+.hf-figure .hf-bx { stroke-width: 2; }
+.hf-figure .hf-ag { fill: rgb(var(--orange)); stroke: rgb(var(--orange-ink)); }
+.hf-figure .hf-sk { fill: rgb(var(--done)); stroke: rgb(var(--done-ink)); }
+.hf-figure .hf-fl { fill: rgb(var(--raised)); stroke: rgb(var(--line-strong)); }
+.hf-figure .hf-bx.hf-ex { fill: rgb(var(--tutor)); stroke: rgb(var(--tutor-ink)); }
+.hf-figure .hf-pe { fill: rgb(var(--note)); stroke: rgb(var(--note-ink)); }
+.hf-figure .hf-hk { fill: rgb(var(--blue)); stroke: rgb(var(--blue-ink)); }
+.hf-figure .hf-zn { fill: rgb(var(--ink) / 0.03); stroke: rgb(var(--line-strong)); stroke-width: 1.5; stroke-dasharray: 6 6; }
+.hf-figure text { fill: rgb(var(--ink)); font-size: 11.5px; text-anchor: middle; }
+.hf-figure .hf-zl { font-weight: 600; text-anchor: start; }
+.hf-figure .hf-t1 { font-size: 14px; font-weight: 600; }
+.hf-figure .hf-t2 { fill: rgb(var(--muted)); }
+.hf-figure .hf-tg { font-size: 10.5px; font-weight: 600; text-anchor: start; }
+.hf-figure .hf-al { paint-order: stroke; stroke: rgb(var(--sheet)); stroke-width: 5px; stroke-linejoin: round; }
+.hf-figure .hf-al.hf-l { text-anchor: start; }
+.hf-figure .hf-al.hf-r { text-anchor: end; }
+.hf-figure .hf-ar { fill: none; stroke: rgb(var(--ink)); stroke-width: 2; }
+.hf-figure .hf-ar.hf-rd { stroke: rgb(var(--muted)); stroke-dasharray: 6 5; }
+.hf-figure .hf-ar.hf-ex { stroke: rgb(var(--tutor-ink)); }
+.hf-figure .hf-ar.hf-nx { stroke: rgb(var(--orange-ink)); stroke-width: 3; }
+.hf-figure .hf-m-w { fill: rgb(var(--ink)); }
+.hf-figure .hf-m-r { fill: rgb(var(--muted)); }
+.hf-figure .hf-m-x { fill: rgb(var(--tutor-ink)); }
+.hf-figure .hf-m-n { fill: rgb(var(--orange-ink)); }
